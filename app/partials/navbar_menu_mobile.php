@@ -150,6 +150,10 @@ $rol = $_SESSION['nivel_acceso'] ?? 0;
                     class="flex items-center text-gray-300 hover:text-white py-2 px-2 rounded text-sm transition">
                     <i class="fas fa-chart-pie w-5 text-center mr-2 text-gray-400"></i> Reporte Ejecutivo
                 </a>
+                <a href="<?= BASE_URL ?>reporteTiposDia"
+                    class="flex items-center text-gray-300 hover:text-white py-2 px-2 rounded text-sm transition">
+                    <i class="fas fa-calendar-days w-5 text-center mr-2 text-gray-400"></i> R. Tipos x Día
+                </a>
                 <a href="<?= BASE_URL ?>horaExtraAdmin"
                     class="flex items-center text-gray-300 hover:text-white py-2 px-2 rounded text-sm transition">
                     <i class="fas fa-clock w-5 text-center mr-2 text-gray-400"></i> Administrar Horas Extra
@@ -348,6 +352,10 @@ $rol = $_SESSION['nivel_acceso'] ?? 0;
             <a href="<?= BASE_URL ?>reporteTecnico"
                 class="block py-2 px-4 hover:text-white hover:bg-gray-700 rounded flex items-center">
                 <i class="fa-solid fa-book-open-reader mr-2"></i> R. Técnicos
+            </a>
+            <a href="<?= BASE_URL ?>reporteTiposDia"
+                class="block py-2 px-4 hover:text-white hover:bg-gray-700 rounded flex items-center">
+                <i class="fa-solid fa-calendar-days mr-2"></i> R. Tipos x Día
             </a>
             <a href="<?= BASE_URL ?>reporteRepuesto"
                 class="block py-2 px-4 hover:text-white hover:bg-gray-700 rounded flex items-center">

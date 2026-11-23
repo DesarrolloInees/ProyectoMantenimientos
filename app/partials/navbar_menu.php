@@ -147,6 +147,10 @@ $rol = $_SESSION['nivel_acceso'] ?? 0;
                     class="block px-4 py-2 text-sm text-gray-300 hover:bg-blue-600 hover:text-white">
                     <i class="fas fa-chart-pie w-5"></i> R. Ejecutivo
                 </a>
+                <a href="<?= BASE_URL ?>reporteTiposDia"
+                    class="block px-4 py-2 text-sm text-gray-300 hover:bg-blue-600 hover:text-white">
+                    <i class="fas fa-calendar-days w-5"></i> R. Tipos x Día
+                </a>
 
                 <a href="<?= BASE_URL ?>horaExtraAdmin"
                     class="block px-4 py-2 text-sm text-gray-300 hover:bg-blue-600 hover:text-white">
@@ -354,6 +358,10 @@ $rol = $_SESSION['nivel_acceso'] ?? 0;
             <a href="<?= BASE_URL ?>reporteTecnico"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 border-l-4 border-transparent hover:border-blue-500">
                 <i class="fa-solid fa-book-open-reader w-5 text-center mr-1"></i> R. Técnicos
+            </a>
+            <a href="<?= BASE_URL ?>reporteTiposDia"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 border-l-4 border-transparent hover:border-blue-500">
+                <i class="fa-solid fa-calendar-days w-5 text-center mr-1"></i> R. Tipos x Día
             </a>
             <a href="<?= BASE_URL ?>reporteRepuesto"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 border-l-4 border-transparent hover:border-blue-500">
