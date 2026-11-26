@@ -174,56 +174,70 @@ $esModoUnico = ($seccionesActivasCount === 1);
 
 
     <?php if ($this->seccionActiva('portada')): ?>
-        <div class="portada-container w-full rounded-none flex flex-col items-center justify-between py-12 relative mb-8 card-wrapper"
+        <div class="portada-container w-full rounded-none flex flex-col items-center justify-between py-8 relative mb-8 card-wrapper"
             style="min-height: 190mm; height: auto;">
 
-            <div class="z-10 text-center flex-shrink-0 mb-8">
+            <!-- CABECERA COMPACTA: logo + título en una línea + período -->
+            <div class="z-10 w-full px-8 flex items-center justify-between gap-6 border-b-2 border-slate-100 pb-4 shrink-0">
 
-                <div class="mb-6 flex justify-center">
-                    <img src="<?= $logoBase64 ?>" class="h-20 object-contain  opacity-80" alt="Logo Empresa">
+                <div class="flex items-center gap-5">
+                    <img src="<?= $logoBase64 ?>" class="h-16 object-contain opacity-80" alt="Logo Empresa">
+                    <div class="w-px h-12 bg-slate-200"></div>
+                    <div>
+                        <h1 class="text-4xl font-black text-green-600 tracking-tight leading-none">
+                            REPORTE <span class="text-blue-600">EJECUTIVO</span>
+                        </h1>
+                        <div class="flex items-center gap-3 mt-2">
+                            <div class="w-16 h-1.5 bg-blue-600 rounded-full"></div>
+                            <span class="text-[13px] text-slate-400 font-bold uppercase tracking-widest">Resumen operativo del período</span>
+                        </div>
+                    </div>
                 </div>
 
-
-                <h1 class="text-6xl font-black text-green-600 mb-2 tracking-tight leading-none">
-                    REPORTE<br>
-                    <span class="text-blue-600">EJECUTIVO</span>
-                </h1>
-
-                <div class="w-24 h-2 bg-blue-600 mx-auto my-6 rounded-full"></div>
-
-                <div class="mt-2 inline-block bg-slate-50 border border-slate-200 px-8 py-3 rounded-full">
-                    <span class="text-lg font-mono font-bold text-slate-600">📅 <?= date('d/m/Y', strtotime($inicio)) ?> —
-                        <?= date('d/m/Y', strtotime($fin)) ?></span>
+                <div class="text-right shrink-0">
+                    <div class="inline-block bg-slate-50 border border-slate-200 px-6 py-2.5 rounded-full">
+                        <span class="text-lg font-mono font-bold text-slate-600">📅 <?= date('d/m/Y', strtotime($inicio)) ?> —
+                            <?= date('d/m/Y', strtotime($fin)) ?></span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 uppercase tracking-widest mt-1.5 font-bold">
+                        Documento confidencial
+                    </div>
                 </div>
             </div>
 
             <div class="w-full px-8 mb-4 flex-1 flex items-end">
-                <div class="grid grid-cols-3 gap-4 w-full">
+                <div class="grid grid-cols-4 gap-4 w-full">
                     <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl shadow-sm">
-                        <div class="text-[10px] uppercase font-bold text-emerald-700 tracking-wide">Servicios Esperados (Meta)</div>
+                        <div class="text-[14px] uppercase font-bold text-emerald-700 tracking-wide">Servicios Esperados (Meta)</div>
                         <div class="text-3xl font-black text-emerald-700 mt-1"><?= number_format($metaServicios['esperados'] ?? 0) ?></div>
-                        <div class="text-[9px] text-emerald-600/80 mt-1">
+                        <div class="text-sm text-emerald-600 mt-1">
                             <?= number_format($metaServicios['dias_laborables'] ?? 0) ?> días laborables
                         </div>
                     </div>
 
                     <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-sm">
-                        <div class="text-[10px] uppercase font-bold text-blue-700 tracking-wide">Servicios Realizados</div>
+                        <div class="text-[14px] uppercase font-bold text-blue-700 tracking-wide">Servicios Realizados</div>
                         <div class="flex items-baseline gap-2 mt-1">
                             <div class="text-3xl font-black text-blue-700"><?= number_format($totalGlobalServicios) ?></div>
-                            <span class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full whitespace-nowrap">
                                 <?= number_format($totalServiciosFallidos ?? 0) ?> fallidos
                             </span>
                         </div>
-                        <div class="text-[9px] text-blue-600/80 mt-1">Total de servicios registrados en el período</div>
+                        <div class="text-sm text-blue-600 mt-1">Total de servicios registrados en el período</div>
                     </div>
 
                     <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
-                        <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wide">Cumplimiento de Meta</div>
+                        <div class="text-[14px] uppercase font-bold text-slate-500 tracking-wide">Cumplimiento de Meta</div>
                         <div class="text-3xl font-black mt-1 <?= ($cumplimientoMeta >= 100) ? 'text-emerald-600' : (($cumplimientoMeta >= 80) ? 'text-amber-600' : 'text-rose-600') ?>">
                             <?= number_format($cumplimientoMeta, 1) ?>%
                         </div>
-                        <div class="text-[9px] text-slate-400 mt-1">Realizados / Esperados del período</div>
+                        <div class="text-sm text-slate-500 mt-1">Realizados / Esperados del período</div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl shadow-sm">
+                        <div class="text-[14px] uppercase font-bold text-slate-600 tracking-wide">Delegaciones Activas</div>
+                        <div class="text-3xl font-black text-slate-700 mt-1"><?= count($kpisDelegacion) ?></div>
+                        <div class="text-sm text-slate-500 mt-1">Con servicios registrados en el período</div>
                     </div>
                 </div>
             </div>
@@ -232,23 +246,23 @@ $esModoUnico = ($seccionesActivasCount === 1);
                 <div class="grid grid-cols-4 gap-4 w-full items-stretch">
 
                     <div
-                        class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
+                        class="bg-white border border-slate-200 p-5 rounded-xl text-left flex flex-col shadow-sm min-h-[13rem]">
                         <div class="flex justify-between items-start border-b border-slate-100 pb-2 mb-2">
-                            <div class="text-xs uppercase font-bold text-slate-400">Total Servicios</div>
+                            <div class="text-[15px] uppercase font-bold text-slate-400">Total Servicios</div>
                             <div class="flex items-baseline gap-2">
                                 <div class="text-3xl font-black text-blue-600"><?= number_format($totalGlobalServicios) ?></div>
-                                <span class="text-[9px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                                <span class="text-[12px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-full whitespace-nowrap">
                                     <?= number_format($totalServiciosFallidos ?? 0) ?> fallidos
                                 </span>
                             </div>
                         </div>
-                        <div class="space-y-1.5 text-[10px] flex-1">
+                        <div class="space-y-1.5 text-[15px] leading-tight flex-1">
                             <?php foreach ($kpisDelegacion as $k): ?>
                                 <div class="flex items-center justify-between border-b border-slate-50 last:border-0 py-1">
-                                    <span class="truncate w-16 text-slate-600 font-medium"><?= $k['delegacion'] ?></span>
+                                    <span class="truncate w-28 text-slate-600 font-medium"><?= $k['delegacion'] ?></span>
                                     <div class="flex items-center gap-2">
                                         <span class="font-bold text-slate-800"><?= $k['total'] ?></span>
-                                        <span class="text-[9px] text-slate-400 w-8 text-right"><?= $k['porcentaje'] ?>%</span>
+                                        <span class="text-[13px] text-slate-400 w-12 text-right"><?= $k['porcentaje'] ?>%</span>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -256,21 +270,21 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div
-                        class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
-                        <div class="text-xs uppercase font-bold text-slate-400 mb-2 border-b border-slate-100 pb-2">
-                            Promedio / Téc. <span class="normal-case opacity-50">(Diario)</span>
+                        class="bg-white border border-slate-200 p-5 rounded-xl text-left flex flex-col shadow-sm min-h-[13rem]">
+                        <div class="text-[15px] uppercase font-bold text-slate-400 mb-2 border-b border-slate-100 pb-2">
+                            Promedio / Téc. <span class="normal-case opacity-70">(Diario)</span>
                         </div>
-                        <div class="space-y-1.5 text-[10px] flex-1">
+                        <div class="space-y-1.5 text-[15px] leading-tight flex-1">
                             <?php foreach ($kpisDelegacion as $k): ?>
                                 <div class="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
                                     <span class="text-slate-600"><?= $k['delegacion'] ?></span>
                                     <div class="flex items-center gap-2">
-                                        <div class="w-10 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="w-16 h-2.5 bg-slate-100 rounded-full overflow-hidden">
                                             <div class="h-full bg-emerald-500"
                                                 style="width: <?= ($k['promedio_diario'] / 8) * 100 ?>%"></div>
                                         </div>
                                         <span
-                                            class="font-bold text-emerald-600 w-6 text-right"><?= $k['promedio_diario'] ?></span>
+                                            class="font-bold text-emerald-600 w-14 text-right"><?= $k['promedio_diario'] ?></span>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -278,14 +292,14 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div
-                        class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
+                        class="bg-white border border-slate-200 p-5 rounded-xl text-left flex flex-col shadow-sm min-h-[13rem]">
                         <div class="flex justify-between items-start border-b border-slate-100 pb-2 mb-2">
-                            <div class="text-xs uppercase font-bold text-slate-400">Novedades</div>
+                            <div class="text-[15px] uppercase font-bold text-slate-400">Novedades</div>
                             <div class="text-3xl font-black text-red-500">
                                 <?= number_format($datosNovedad['con_novedad'] ?? 0) ?>
                             </div>
                         </div>
-                        <div class="space-y-1.5 text-[10px] flex-1">
+                        <div class="space-y-1.5 text-[15px] leading-tight flex-1">
                             <?php foreach ($kpisDelegacion as $k): ?>
                                 <div class="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
                                     <span class="text-slate-600"><?= $k['delegacion'] ?></span>
@@ -298,13 +312,13 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div
-                        class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
-                        <div class="text-xs uppercase font-bold text-slate-400 mb-3 border-b border-slate-100 pb-2">
+                        class="bg-white border border-slate-200 p-5 rounded-xl text-left flex flex-col shadow-sm min-h-[13rem]">
+                        <div class="text-[15px] uppercase font-bold text-slate-400 mb-3 border-b border-slate-100 pb-2">
                             Delegaciones</div>
                         <div class="flex flex-wrap gap-2 content-start">
                             <?php foreach ($kpisDelegacion as $k): ?>
                                 <span
-                                    class="bg-slate-50 border border-slate-200 text-slate-600 px-2 py-1 rounded text-[9px] font-medium">
+                                    class="bg-slate-50 border border-slate-200 text-slate-600 px-2.5 py-1.5 rounded text-[13px] font-medium">
                                     <?= $k['delegacion'] ?>
                                 </span>
                             <?php endforeach; ?>
@@ -333,11 +347,11 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="flex justify-between items-start mb-2">
                         <div class="flex items-center gap-2">
                             <div
-                                class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">
+                                class="w-11 h-11 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 text-2xl">
                                 📊</div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Participación por Delegación</h3>
-                                <p class="text-[9px] text-slate-400">Volumen, % Global y Fuerza Técnica</p>
+                                <h3 class="text-lg font-bold text-slate-800 leading-tight">Participación por Delegación</h3>
+                                <p class="text-xs text-slate-400">Volumen, % Global y Fuerza Técnica</p>
                             </div>
                         </div>
                         <div class="date-badge text-lg font-bold text-slate-700">
@@ -345,7 +359,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                         </div>
                     </div>
 
-                    <div class="relative h-96 w-full pl-8 pr-2 pt-6 pb-12 border-l border-b border-slate-200 mx-auto">
+                    <div class="relative h-[420px] w-full pl-8 pr-2 pt-6 pb-16 border-l border-b border-slate-200 mx-auto">
 
                         <div class="absolute inset-0 pl-8 pointer-events-none flex flex-col justify-between opacity-10">
                             <?php for ($i = 0; $i < 3; $i++): ?>
@@ -355,7 +369,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                         </div>
 
                         <div
-                            class="absolute left-0 top-0 h-full flex flex-col justify-between text-[8px] text-slate-300 font-bold pr-2 pb-12 pt-6">
+                            class="absolute left-0 top-0 h-full flex flex-col justify-between text-[11px] text-slate-300 font-bold pr-2 pb-16 pt-6">
                             <span>MAX</span>
                             <span>0</span>
                         </div>
@@ -376,7 +390,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                 $numTecnicos = $k['num_tecnicos'] ?? 0
                                     ?>
                                 <div class="flex flex-col items-center justify-end h-full flex-1 group max-w-[35px]">
-                                    <div class="mb-1 text-[9px] <?= $colorTexto ?>">
+                                    <div class="mb-1 text-sm <?= $colorTexto ?>">
                                         <?= $k['total'] ?>
                                     </div>
 
@@ -384,17 +398,17 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                         style="height: <?= $alturaBarra ?>%;">
                                     </div>
 
-                                    <div class="absolute -bottom-10 flex flex-col items-center w-full">
-                                        <div class="text-[7px] font-bold text-slate-600 uppercase truncate w-full text-center">
+                                    <div class="absolute -bottom-12 flex flex-col items-center w-full">
+                                        <div class="text-[11px] font-bold text-slate-600 uppercase leading-[1.15] text-center w-full break-all line-clamp-2">
                                             <?= substr($k['delegacion'], 0, 8) ?>
                                         </div>
 
                                         <div
-                                            class="text-[8px] font-bold text-indigo-600 bg-indigo-50 px-1 rounded-sm mt-0.5 border border-indigo-100">
+                                            class="text-xs font-bold text-indigo-600 bg-indigo-50 px-1.5 rounded-sm mt-0.5 border border-indigo-100">
                                             <?= $k['porcentaje'] ?>%
                                         </div>
 
-                                        <div class="flex items-center gap-0.5 mt-0.5 text-[7px] text-slate-400"
+                                        <div class="flex items-center gap-0.5 mt-0.5 text-xs text-slate-400"
                                             title="Técnicos Activos">
                                             <span>👷</span> <?= $numTecnicos ?>
                                         </div>
@@ -406,18 +420,18 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div
-                        class="mt-4 flex justify-between items-center text-[8px] text-slate-400 bg-slate-50/50 p-1.5 rounded-lg border border-slate-100">
+                        class="mt-4 flex justify-between items-center text-xs text-slate-400 bg-slate-50/50 p-1.5 rounded-lg border border-slate-100">
                         <div class="flex gap-3">
                             <div class="flex items-center gap-1">
-                                <span class="w-2 h-2 bg-indigo-600 rounded-xs"></span> > 20% Part.
+                                <span class="w-2.5 h-2.5 bg-indigo-600 rounded-xs"></span> > 20% Part.
                             </div>
                             <div class="flex items-center gap-1">
                                 👷 Técnicos Activos
                             </div>
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-sm uppercase tracking-wide text-slate-500 font-semibold">Total Global</span>
-                            <strong class="text-xl text-slate-800 tracking-tight">
+                            <span class="text-lg uppercase tracking-wide text-slate-500 font-semibold">Total Global</span>
+                            <strong class="text-2xl text-slate-800 tracking-tight">
                                 <?= number_format($totalGlobalServicios) ?>
                             </strong>
                         </div>
@@ -440,7 +454,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                             <div>
                                 <h3 class="text-lg font-bold text-slate-800 leading-tight">Evolución Diaria de Servicios
                                 </h3>
-                                <p class="text-[10px] text-slate-400">Detalle por semanas operativas del período</p>
+                                <p class="text-xs text-slate-400">Detalle por semanas operativas del período</p>
                             </div>
                         </div>
                         <div class="date-badge text-xs font-bold text-slate-700 px-3 py-1.5">
@@ -461,7 +475,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                             <div
                                 class="bg-slate-50 border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col justify-between h-fit break-inside-avoid">
                                 <h4
-                                    class="font-bold text-blue-600 uppercase mb-2 border-b border-blue-100 pb-1 text-[10px] tracking-wider shrink-0">
+                                    class="font-bold text-blue-600 uppercase mb-2 border-b border-blue-100 pb-1 text-xs tracking-wider shrink-0">
                                     <?= $nombreSemana ?>
                                 </h4>
 
@@ -471,9 +485,9 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                         $numTecnicosDia = $d['num_tecnicos'] ?? 0;
                                         ?>
                                         <div class="flex items-center gap-2">
-                                            <div class="w-9 font-bold text-slate-600 leading-none text-[10px]">
+                                            <div class="w-10 font-bold text-slate-600 leading-none text-sm">
                                                 <?= $d['dia_nombre'] ?>
-                                                <div class="text-[8px] font-normal text-slate-400 mt-0.5">
+                                                <div class="text-[10px] font-normal text-slate-400 mt-0.5">
                                                     <?= date('d', strtotime($d['fecha'])) ?>
                                                 </div>
                                             </div>
@@ -484,11 +498,11 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                                     style="width: <?= $pct ?>%"></div>
                                             </div>
 
-                                            <div class="w-5 text-right font-black text-slate-700 text-[10px]">
+                                            <div class="w-6 text-right font-black text-slate-700 text-sm">
                                                 <?= $d['total'] ?>
                                             </div>
 
-                                            <div class="flex items-center gap-0.5 text-[9px] text-slate-500 bg-slate-200/50 px-1 py-0.5 rounded"
+                                            <div class="flex items-center gap-0.5 text-xs text-slate-500 bg-slate-200/50 px-1 py-0.5 rounded"
                                                 title="Técnicos trabajando">
                                                 <span>👷</span>
                                                 <span class="font-bold"><?= $numTecnicosDia ?></span>
@@ -501,7 +515,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div
-                        class="mt-4 flex justify-end items-center text-[10px] text-slate-500 bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100 shrink-0">
+                        class="mt-4 flex justify-end items-center text-xs text-slate-500 bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100 shrink-0">
                         <div class="flex items-center gap-1 font-medium">
                             <span>👷</span> = Cantidad de técnicos activos operando ese día
                         </div>
@@ -516,22 +530,22 @@ $esModoUnico = ($seccionesActivasCount === 1);
         <?php if ($this->seccionActiva('mantenimiento')): ?>
             <div class="card-wrapper w-full"
                 style="page-break-before: always !important; break-before: page !important; margin-top: 0 !important; align-self: flex-start !important;">
-                <div class="card py-3 px-4 flex flex-col justify-between">
+                <div class="card py-3 px-4 flex flex-col justify-between" style="min-height: 148mm;">
 
                     <div class="flex justify-between items-start mb-2 border-b border-gray-100 pb-2 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <div
-                                class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 text-base">
+                                class="w-11 h-11 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 text-lg">
                                 🔧
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Servicios por Tipo de
+                                <h3 class="text-xl font-bold text-slate-800 leading-tight">Servicios por Tipo de
                                     Mantenimiento</h3>
-                                <p class="text-[9px] text-slate-400 leading-none">Distribución de cantidades y porcentajes
+                                <p class="text-xs text-slate-400 leading-none">Distribución de cantidades y porcentajes
                                     por delegación</p>
                             </div>
                         </div>
-                        <div class="date-badge text-[9px] font-bold text-slate-700 px-2 py-1">
+                        <div class="date-badge text-[10.5px] font-bold text-slate-700 px-2 py-1">
                             <?= date('d/m/Y', strtotime($inicio)) ?> - <?= date('d/m/Y', strtotime($fin)) ?>
                         </div>
                     </div>
@@ -544,22 +558,22 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     $granTotalMant = 0;
                     ?>
 
-                    <div class="overflow-hidden rounded-md border border-slate-200">
-                        <table class="w-full text-[9px] text-center border-collapse">
+                    <div class="overflow-hidden rounded-md border border-slate-200 flex-1 flex flex-col">
+                        <table class="w-full h-full text-sm text-center border-collapse">
                             <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider shrink-0">
                                 <tr>
-                                    <th class="px-2 py-1 text-left bg-slate-100 border-b border-slate-200 text-[9px] w-36">
+                                    <th class="px-2 py-1.5 text-left bg-slate-100 border-b border-slate-200 text-xs w-36">
                                         Delegación
                                     </th>
                                     <?php foreach ($todosTiposMant as $t): ?>
-                                        <th class="px-1 py-1 border-b border-slate-200 align-bottom">
-                                            <div class="text-[8px] leading-tight break-words w-14 mx-auto text-slate-500">
+                                        <th class="px-1 py-1.5 border-b border-slate-200 align-bottom">
+                                            <div class="text-[11px] leading-tight break-words w-14 mx-auto text-slate-500">
                                                 <?= $t['nombre_completo'] ?>
                                             </div>
                                         </th>
                                     <?php endforeach; ?>
                                     <th
-                                        class="px-2 py-1 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-[9px]">
+                                        class="px-2 py-1.5 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs">
                                         Total</th>
                                 </tr>
                             </thead>
@@ -572,7 +586,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                     ?>
                                     <tr class="hover:bg-slate-50">
                                         <td
-                                            class="px-2.5 py-0.5 text-left font-bold text-slate-700 bg-slate-50/50 text-[9px] border-r border-slate-100">
+                                            class="px-2.5 py-1 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100">
                                             <div class="truncate hover:text-clip hover:whitespace-normal transition-all duration-200"
                                                 title="<?= htmlspecialchars($del, ENT_QUOTES) ?>">
                                                 <?= $del ?>
@@ -591,17 +605,17 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                             } else {
                                                 $bgClass = $pct > 50 ? 'bg-purple-100 text-purple-900' : 'bg-purple-50 text-purple-700';
                                                 $cls = "font-black $bgClass";
-                                                $content = "<div class='text-[9px] leading-tight'>{$val}</div><div class='text-[7px] font-normal opacity-70 leading-none'>{$pct}%</div>";
+                                                $content = "<div class='leading-tight whitespace-nowrap'><span class='text-sm font-black'>{$val}</span> <span class='text-xs font-bold opacity-80'>{$pct}%</span></div>";
                                             }
                                             ?>
-                                            <td class="px-1 py-0.5 align-middle <?= $cls ?>">
+                                            <td class="px-1 py-1 align-middle <?= $cls ?>">
                                                 <?= $content ?>
                                             </td>
                                         <?php endforeach;
                                         $granTotalMant += $rowTotal;
                                         ?>
 
-                                        <td class="px-2.5 py-0.5 font-bold bg-slate-100 text-slate-800 text-[9px]">
+                                        <td class="px-2.5 py-1 font-bold bg-slate-100 text-slate-800 text-sm">
                                             <?= $rowTotal ?>
                                         </td>
                                     </tr>
@@ -609,19 +623,17 @@ $esModoUnico = ($seccionesActivasCount === 1);
                             </tbody>
 
                             <tfoot class="bg-slate-100 font-bold text-slate-800 border-t border-slate-200 shrink-0">
-                                <tr class="text-[9px]">
-                                    <td class="px-2.5 py-1 text-left font-bold">TOTAL</td>
+                                <tr class="text-sm">
+                                    <td class="px-2.5 py-1.5 text-left font-bold">TOTAL</td>
                                     <?php foreach ($todosTiposMant as $t):
                                         $totalCol = $totalesColumnaMant[$t['nombre_completo']];
                                         $pctGlobal = ($granTotalMant > 0) ? round(($totalCol / $granTotalMant) * 100, 1) : 0;
                                         ?>
-                                        <td class="px-1 py-1">
-                                            <div class="text-slate-800 text-[9px]"><?= $totalCol ?></div>
-                                            <div class="text-[7px] text-purple-600 font-normal leading-none"><?= $pctGlobal ?>%
-                                            </div>
+                                        <td class="px-1 py-1.5 whitespace-nowrap">
+                                            <div class="text-slate-800 text-sm"><?= $totalCol ?> <span class="text-xs text-purple-600 font-bold"><?= $pctGlobal ?>%</span></div>
                                         </td>
                                     <?php endforeach; ?>
-                                    <td class="px-2.5 py-1 bg-slate-200 text-purple-900 font-black text-xs">
+                                    <td class="px-2.5 py-1.5 bg-slate-200 text-purple-900 font-black text-xl">
                                         <?= $granTotalMant ?>
                                     </td>
                                 </tr>
@@ -665,25 +677,25 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     ?>
 
                     <div class="overflow-hidden rounded-xl border border-slate-200 flex-1">
-                        <table class="w-full text-xs text-center border-collapse h-full">
+                        <table class="w-full text-sm text-center border-collapse h-full">
                             <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider shrink-0">
                                 <tr>
-                                    <th class="px-3 py-2 text-left bg-slate-100 border-b border-slate-200 w-40 text-[10px]">
+                                    <th class="px-3 py-2.5 text-left bg-slate-100 border-b border-slate-200 w-40 text-[11px]">
                                         Delegación
                                     </th>
 
                                     <?php foreach ($tiposMaquinaCols as $tm): ?>
-                                        <th class="px-1 py-2 border-b border-slate-200 align-bottom"
+                                        <th class="px-1 py-2.5 border-b border-slate-200 align-bottom"
                                             title="<?= $tm['nombre_tipo_maquina'] ?>">
                                             <div
-                                                class="break-words text-[9px] w-16 mx-auto leading-tight font-extrabold text-slate-600">
+                                                class="break-words text-[10px] w-16 mx-auto leading-tight font-extrabold text-slate-600">
                                                 <?= $tm['nombre_tipo_maquina'] ?>
                                             </div>
                                         </th>
                                     <?php endforeach; ?>
 
                                     <th
-                                        class="px-3 py-2 border-b border-slate-200 bg-slate-100 font-bold text-slate-700 text-[10px] w-16">
+                                        class="px-3 py-2.5 border-b border-slate-200 bg-slate-100 font-bold text-slate-700 text-[11px] w-16">
                                         Total
                                     </th>
                                 </tr>
@@ -693,7 +705,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                     $rowT = 0; ?>
                                     <tr class="hover:bg-slate-50/80 transition-colors">
                                         <td
-                                            class="px-3 py-1.5 text-left font-bold text-slate-700 bg-slate-50/50 text-xs border-r border-slate-100">
+                                            class="px-3 py-3 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100">
                                             <div class="truncate max-w-[150px]" title="<?= $del ?>">
                                                 <?= $del ?>
                                             </div>
@@ -707,13 +719,13 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                             $cls = $val == 0 ? 'text-slate-200 font-normal' : 'text-teal-800 font-black bg-teal-50';
                                             ?>
                                             <td
-                                                class="px-1 py-1.5 align-middle border-r border-slate-100/50 last:border-r-0 text-xs <?= $cls ?>">
+                                                class="px-1 py-3 align-middle border-r border-slate-100/50 last:border-r-0 text-sm <?= $cls ?>">
                                                 <?= $val == 0 ? '-' : $val ?>
                                             </td>
                                         <?php endforeach;
                                         $granTotalGeneral += $rowT;
                                         ?>
-                                        <td class="px-3 py-1.5 font-extrabold bg-slate-100/50 text-slate-800 text-xs">
+                                        <td class="px-3 py-3 font-extrabold bg-slate-100/50 text-slate-800 text-sm">
                                             <?= $rowT ?>
                                         </td>
                                     </tr>
@@ -721,17 +733,17 @@ $esModoUnico = ($seccionesActivasCount === 1);
                             </tbody>
 
                             <tfoot class="bg-slate-100 font-black text-slate-800 border-t-2 border-slate-200 shrink-0">
-                                <tr class="text-xs">
+                                <tr class="text-sm">
                                     <td
-                                        class="px-3 py-2 text-left font-black tracking-wider border-r border-slate-200/50 text-[10px]">
+                                        class="px-3 py-3 text-left font-black tracking-wider border-r border-slate-200/50 text-[11px]">
                                         TOTALES</td>
                                     <?php foreach ($tiposMaquinaCols as $tm): ?>
                                         <td
-                                            class="px-1 py-2 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-xs">
+                                            class="px-1 py-3 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-sm">
                                             <?= $totalesColumna[$tm['nombre_tipo_maquina']] ?>
                                         </td>
                                     <?php endforeach; ?>
-                                    <td class="px-3 py-2 bg-teal-800 text-white font-black text-sm"><?= $granTotalGeneral ?>
+                                    <td class="px-3 py-3 bg-teal-800 text-white font-black text-lg"><?= $granTotalGeneral ?>
                                     </td>
                                 </tr>
                             </tfoot>
@@ -763,7 +775,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                         </div>
                     </div>
 
-                    <div class="space-y-5 flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full">
+                    <div class="space-y-6 flex-1 flex flex-col justify-center max-w-6xl mx-auto w-full">
                         <?php
                         $totalEstados = array_sum(array_column($datosEstadosFinales, 'total'));
 
@@ -786,23 +798,23 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                 $colorTexto = 'text-red-700 bg-red-50 border border-red-100';
                             }
                             ?>
-                            <div class="bg-slate-50/50 p-3.5 rounded-xl border border-slate-100">
-                                <div class="flex justify-between items-center text-xs mb-2">
-                                    <span class="font-extrabold text-slate-700 text-sm tracking-tight"><?= $nombre ?></span>
+                            <div class="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                <div class="flex items-center gap-3 flex-wrap mb-3">
+                                    <span class="font-extrabold text-slate-700 text-lg tracking-tight"><?= $nombre ?></span>
 
                                     <div class="flex items-center gap-2">
                                         <span
-                                            class="text-slate-400 font-bold bg-white px-2 py-0.5 rounded border border-slate-200">
+                                            class="text-slate-500 text-lg font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200">
                                             <?= $cantidad ?> serv.
                                         </span>
-                                        <span class="font-black px-2 py-0.5 rounded text-xs <?= $colorTexto ?>">
+                                        <span class="font-black px-2.5 py-1 rounded-lg text-lg <?= $colorTexto ?>">
                                             <?= $pct ?>%
                                         </span>
                                     </div>
                                 </div>
 
                                 <div
-                                    class="h-3.5 w-full bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner">
+                                    class="h-5 w-full bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner">
                                     <div class="h-full <?= $colorBarra ?> rounded-full transition-all duration-500"
                                         style="width: <?= $pct ?>%"></div>
                                 </div>
@@ -851,56 +863,56 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <div
-                                class="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 text-sm">
+                                class="w-11 h-11 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 text-lg">
                                 📍</div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Puntos Atendidos</h3>
-                                <p class="text-[10px] text-slate-400 leading-none">Detalle de cobertura geográfica por tipo
+                                <h3 class="text-[17px] font-bold text-slate-800 leading-tight">Puntos Atendidos</h3>
+                                <p class="text-[11px] text-slate-400 leading-none">Detalle de cobertura geográfica por tipo
                                     de máquina</p>
                             </div>
                         </div>
-                        <div class="date-badge text-[10px] font-bold text-slate-700">
+                        <div class="date-badge text-[11px] font-bold text-slate-700">
                             <?= date('d/m/Y', strtotime($inicio)) ?> - <?= date('d/m/Y', strtotime($fin)) ?>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2.5 mb-2.5 shrink-0">
                         <div
-                            class="flex items-center px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[10px] shadow-sm">
+                            class="flex items-center px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-sm shadow-sm">
                             <span class="mr-1">🛠️</span>
                             <span
                                 class="font-extrabold text-slate-800 mr-1"><?= number_format($totalGlobalServicios ?? 0) ?></span>
-                            <span class="text-[8.5px] text-slate-500">Servicios Atendidos</span>
+                            <span class="text-xs text-slate-500">Servicios Atendidos</span>
                         </div>
 
                         <div
-                            class="flex items-center px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-[10px] shadow-sm">
+                            class="flex items-center px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-sm shadow-sm">
                             <span class="mr-1">📍</span>
                             <span class="font-extrabold text-slate-800 mr-1"><?= number_format($granTotalPuntos) ?></span>
-                            <span class="text-[8.5px] text-rose-500 font-bold">Puntos Atendidos</span>
+                            <span class="text-xs text-rose-500 font-bold">Puntos Atendidos</span>
                         </div>
                     </div>
 
                     <div class="overflow-hidden rounded-lg border border-slate-200">
-                        <table class="w-full text-[9.5px] text-center border-collapse">
+                        <table class="w-full text-sm text-center border-collapse">
                             <thead class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider shrink-0">
                                 <tr>
                                     <th
-                                        class="px-2.5 py-2 text-left bg-slate-100 border-b border-slate-200 w-40 text-[9.5px]">
+                                        class="px-2.5 py-2 text-left bg-slate-100 border-b border-slate-200 w-44 text-xs">
                                         Delegación
                                     </th>
 
                                     <?php foreach ($tiposMaquinaCols as $tm): ?>
                                         <th class="px-1 py-2 border-b border-slate-200 align-bottom">
                                             <div
-                                                class="whitespace-normal break-words text-[8.5px] leading-tight w-14 mx-auto text-slate-500 font-extrabold">
+                                                class="whitespace-normal break-words text-[10px] leading-tight w-14 mx-auto text-slate-500 font-extrabold">
                                                 <?= $tm['nombre_tipo_maquina'] ?>
                                             </div>
                                         </th>
                                     <?php endforeach; ?>
 
                                     <th
-                                        class="px-2.5 py-2 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-[9.5px] w-16">
+                                        class="px-2.5 py-2 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs w-16">
                                         TOTAL
                                     </th>
                                 </tr>
@@ -911,7 +923,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                     ?>
                                     <tr class="hover:bg-slate-50 transition-colors">
                                         <td
-                                            class="px-2.5 py-1 text-left font-bold text-slate-700 bg-slate-50/50 text-[9.5px] border-r border-slate-100">
+                                            class="px-2.5 py-2 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100">
                                             <div class="truncate max-w-[140px]" title="<?= $del ?>">
                                                 <?= $del ?>
                                             </div>
@@ -925,12 +937,12 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                             $bg = $val > 0 ? 'bg-green-50 text-green-800 font-black' : 'text-slate-200 font-normal';
                                             ?>
                                             <td
-                                                class="px-0.5 py-1 <?= $bg ?> border-r border-slate-100/50 last:border-r-0 text-[9.5px]">
+                                                class="px-0.5 py-2 <?= $bg ?> border-r border-slate-100/50 last:border-r-0 text-sm">
                                                 <?= $val > 0 ? $val : '-' ?>
                                             </td>
                                         <?php endforeach; ?>
 
-                                        <td class="px-2.5 py-1 font-extrabold bg-slate-100 text-slate-800 text-[9.5px]">
+                                        <td class="px-2.5 py-2 font-extrabold bg-slate-100 text-slate-800 text-sm">
                                             <?= $rowTotal ?>
                                         </td>
                                     </tr>
@@ -938,19 +950,19 @@ $esModoUnico = ($seccionesActivasCount === 1);
                             </tbody>
 
                             <tfoot class="bg-slate-100 font-black text-slate-800 border-t-2 border-slate-200 shrink-0">
-                                <tr class="text-[9.5px]">
+                                <tr class="text-sm">
                                     <td
-                                        class="px-2.5 py-2 text-left font-black tracking-wider border-r border-slate-200/50 text-[9.5px]">
+                                        class="px-2.5 py-2.5 text-left font-black tracking-wider border-r border-slate-200/50 text-sm">
                                         TOTALES</td>
                                     <?php foreach ($tiposMaquinaCols as $tm):
                                         $val = $totalesColumnaPuntos[$tm['nombre_tipo_maquina']];
                                         ?>
                                         <td
-                                            class="px-0.5 py-2 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-[9.5px]">
+                                            class="px-0.5 py-2.5 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-sm">
                                             <?= $val ?>
                                         </td>
                                     <?php endforeach; ?>
-                                    <td class="px-2.5 py-2 bg-rose-900 text-white font-black text-xs w-16">
+                                    <td class="px-2.5 py-2.5 bg-rose-900 text-white font-black text-base w-16">
                                         <?= $granTotalPuntos ?>
                                     </td>
                                 </tr>
@@ -959,7 +971,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     </div>
 
                     <div class="mt-2 pt-1 border-t border-slate-100 flex justify-between items-center shrink-0">
-                        <p class="text-[8px] text-slate-400 font-medium">(-) = Sin actividad registrada en el período</p>
+                        <p class="text-xs text-slate-400 font-medium">(-) = Sin actividad registrada en el período</p>
                     </div>
 
                 </div>
@@ -975,16 +987,16 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-2.5 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <div
-                                class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-base border border-blue-100">
+                                class="w-11 h-11 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-lg border border-blue-100">
                                 📍
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Puntos Más Frecuentes</h3>
-                                <p class="text-[10px] text-slate-400 leading-tight">Global por delegación (Top 5 puntos con
+                                <h3 class="text-[17px] font-bold text-slate-800 leading-tight">Puntos Más Frecuentes</h3>
+                                <p class="text-xs text-slate-400 leading-tight">Global por delegación (Top 5 puntos con
                                     mayor recurrencia)</p>
                             </div>
                         </div>
-                        <div class="date-badge text-[10px] font-bold text-slate-700 px-2.5 py-1.5">
+                        <div class="date-badge text-[11px] font-bold text-slate-700 px-2.5 py-1.5">
                             <?= date('d/m/Y', strtotime($inicio)) ?> - <?= date('d/m/Y', strtotime($fin)) ?>
                         </div>
                     </div>
@@ -995,16 +1007,16 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                 class="bg-slate-50/60 rounded-xl border border-slate-200 p-3 flex flex-col justify-between h-fit">
 
                                 <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-200/60">
-                                    <h4 class="font-bold text-slate-800 text-[10px] uppercase truncate max-w-[70%]"
+                                    <h4 class="font-bold text-slate-800 text-sm uppercase truncate max-w-[70%]"
                                         title="<?= $delegacion ?>">
                                         <?= $delegacion ?>
                                     </h4>
-                                    <span class="text-[8px] font-black text-blue-600 bg-blue-100/80 px-2 py-0.5 rounded-full">
+                                    <span class="text-[11px] font-black text-blue-600 bg-blue-100/80 px-2 py-0.5 rounded-full">
                                         <?= count($puntos) ?> pts
                                     </span>
                                 </div>
 
-                                <div class="space-y-2">
+                                <div class="space-y-3">
                                     <?php
                                     $maxLocal = $puntos[0]['total'];
                                     $puntosMostrar = array_slice($puntos, 0, 5); // Top 5
@@ -1013,23 +1025,23 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                         $ancho = ($p['total'] / $maxLocal) * 100;
                                         ?>
                                         <div class="flex flex-col">
-                                            <div class="flex justify-between items-start text-[9.5px] mb-1">
+                                            <div class="flex justify-between items-start text-sm mb-1">
                                                 <div class="flex-1 min-w-0 pr-2">
                                                     <div class="font-bold text-slate-700 leading-snug truncate"
                                                         title="<?= $p['punto'] ?>">
                                                         <?= $p['punto'] ?>
                                                     </div>
                                                     <div
-                                                        class="text-[7.5px] font-medium text-slate-400 uppercase leading-none mt-0.5">
+                                                        class="text-[10px] font-medium text-slate-400 uppercase leading-none mt-0.5">
                                                         <?= $p['tipo'] ?>
                                                     </div>
                                                 </div>
-                                                <div class="font-extrabold text-blue-600 text-[10px] shrink-0">
+                                                <div class="font-extrabold text-blue-600 text-sm shrink-0">
                                                     <?= $p['total'] ?>
                                                 </div>
                                             </div>
 
-                                            <div class="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden shadow-inner">
+                                            <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden shadow-inner">
                                                 <div class="h-full bg-blue-500 rounded-full" style="width: <?= $ancho ?>%"></div>
                                             </div>
                                         </div>
@@ -1037,7 +1049,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
 
                                     <?php if (count($puntos) > 5): ?>
                                         <div
-                                            class="text-center text-[8px] font-bold text-slate-400 pt-1.5 border-t border-slate-100">
+                                            class="text-center text-[11px] font-bold text-slate-400 pt-1.5 border-t border-slate-100">
                                             +<?= count($puntos) - 5 ?> puntos más
                                         </div>
                                     <?php endif; ?>
@@ -1067,17 +1079,17 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="flex justify-between items-start mb-3 border-b border-gray-100 pb-2 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <div
-                                class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-base">
+                                class="w-11 h-11 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-lg">
                                 ⚙️
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Repuestos Usados en Servicios
+                                <h3 class="text-[17px] font-bold text-slate-800 leading-tight">Repuestos Usados en Servicios
                                 </h3>
-                                <p class="text-[9px] text-slate-400 leading-none">Distribución de consumos y origen de
+                                <p class="text-xs text-slate-400 leading-none">Distribución de consumos y origen de
                                     repuestos del período</p>
                             </div>
                         </div>
-                        <div class="date-badge text-[9px] font-bold text-slate-700 px-2 py-1">
+                        <div class="date-badge text-[10.5px] font-bold text-slate-700 px-2 py-1">
                             <?= date('d/m/Y', strtotime($inicio)) ?> - <?= date('d/m/Y', strtotime($fin)) ?>
                         </div>
                     </div>
@@ -1106,38 +1118,38 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="grid grid-cols-3 gap-3 flex-1">
 
                         <div
-                            class="break-inside-avoid bg-orange-50/20 rounded-xl border border-orange-100 p-2.5 flex flex-col justify-between h-fit min-h-[140px]">
+                            class="break-inside-avoid bg-orange-50/20 rounded-xl border border-orange-100 p-3.5 flex flex-col justify-between h-fit min-h-[210px]">
                             <div class="border-b border-orange-100/50 pb-1 mb-2 shrink-0">
-                                <h4 class="font-extrabold text-orange-700 text-[8.5px] uppercase tracking-wider">Origen de
+                                <h4 class="font-extrabold text-orange-700 text-sm uppercase tracking-wider">Origen de
                                     Repuestos</h4>
                             </div>
 
                             <div class="flex items-center justify-around gap-2.5 flex-1">
-                                <div class="relative w-14 h-14 rounded-full shadow-inner border-2 border-white shrink-0"
+                                <div class="relative w-28 h-28 rounded-full shadow-inner border-4 border-white shrink-0"
                                     style="background: conic-gradient(#f97316 <?= $pctInees ?>%, #3b82f6 0);">
                                     <div
-                                        class="absolute inset-0 m-auto w-8 h-8 bg-slate-50 rounded-full flex items-center justify-center text-[7px] font-bold text-slate-500 shadow-sm text-center leading-none">
+                                        class="absolute inset-0 m-auto w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center text-xs font-bold text-slate-500 shadow-sm text-center leading-none">
                                         Total<br><?= $totalRep ?>
                                     </div>
                                 </div>
 
-                                <div class="text-[8.5px] space-y-1 flex-1">
+                                <div class="text-sm space-y-1.5 flex-1">
                                     <div class="flex justify-between items-center border-b border-orange-100/30 pb-0.5">
                                         <div class="flex items-center gap-1 font-semibold text-slate-600">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> INEES
+                                            <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> INEES
                                         </div>
                                         <div class="text-right leading-none">
                                             <span class="font-bold text-slate-700"><?= $pctInees ?>%</span>
-                                            <span class="text-[7.5px] text-slate-400 block">(<?= $inees ?>)</span>
+                                            <span class="text-xs text-slate-400 block">(<?= $inees ?>)</span>
                                         </div>
                                     </div>
                                     <div class="flex justify-between items-center pt-0.5">
                                         <div class="flex items-center gap-1 font-semibold text-slate-600">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> PROSEGUR
+                                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> PROSEGUR
                                         </div>
                                         <div class="text-right leading-none">
                                             <span class="font-bold text-slate-700"><?= 100 - $pctInees ?>%</span>
-                                            <span class="text-[7.5px] text-slate-400 block">(<?= $prosegur ?>)</span>
+                                            <span class="text-xs text-slate-400 block">(<?= $prosegur ?>)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1145,29 +1157,29 @@ $esModoUnico = ($seccionesActivasCount === 1);
                         </div>
 
                         <?php foreach ($repuestosPorDelegacion as $nomDelegacion => $datos): ?>
-                            <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-2.5 h-fit">
+                            <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-3 h-fit">
 
-                                <div class="flex justify-between items-center mb-1.5 border-b border-slate-100 pb-1">
-                                    <h4 class="font-bold text-slate-700 text-[8.5px] uppercase truncate max-w-[65%]"
+                                <div class="flex justify-between items-center mb-2 border-b border-slate-100 pb-1.5">
+                                    <h4 class="font-bold text-slate-700 text-sm uppercase truncate max-w-[65%]"
                                         title="<?= $nomDelegacion ?>">
                                         <?= $nomDelegacion ?>
                                     </h4>
                                     <span
-                                        class="bg-orange-100 text-orange-700 text-[7.5px] px-1.5 py-0.5 rounded-full font-black leading-none">
+                                        class="bg-orange-100 text-orange-700 text-xs px-1.5 py-0.5 rounded-full font-black leading-none">
                                         Total: <?= $datos['total_gral'] ?>
                                     </span>
                                 </div>
 
-                                <ul class="space-y-[2px]">
+                                <ul class="space-y-1.5">
                                     <?php foreach (array_slice($datos['items'], 0, 5) as $item): ?>
                                         <li
-                                            class="flex justify-between items-start text-[8px] gap-2 py-0.5 border-b border-slate-50/50 last:border-0">
+                                            class="flex justify-between items-start text-sm gap-2 py-0.5 border-b border-slate-50/50 last:border-0">
                                             <span
                                                 class="text-slate-600 text-left leading-tight flex-1 break-words whitespace-normal pr-1">
                                                 <?= $item['nombre'] ?>
                                             </span>
                                             <span
-                                                class="font-bold text-slate-800 bg-slate-100 px-1 py-0 rounded shrink-0 text-[7.5px] leading-none">
+                                                class="font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded shrink-0 text-xs leading-none">
                                                 <?= $item['cantidad'] ?>
                                             </span>
                                         </li>
@@ -1191,11 +1203,11 @@ $esModoUnico = ($seccionesActivasCount === 1);
                 <div class="flex justify-between items-center mb-4 px-2">
                     <div class="flex items-center gap-2">
                         <div
-                            class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-lg border border-amber-200">
+                            class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-xl border border-amber-200">
                             ⭐</div>
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">Calidad de Atención</h3>
-                            <p class="text-xs text-slate-500">Satisfacción del cliente por Delegación</p>
+                            <h3 class="text-xl font-bold text-slate-800">Calidad de Atención</h3>
+                            <p class="text-sm text-slate-500">Satisfacción del cliente por Delegación</p>
                         </div>
                     </div>
                     <div class="date-badge text-xl font-bold text-slate-700">
@@ -1205,19 +1217,19 @@ $esModoUnico = ($seccionesActivasCount === 1);
 
                 <div class="columns-1 md:columns-2 lg:columns-3 gap-4 space-y-4">
                     <?php foreach ($calificacionesAgrupadas as $delegacion => $datos): ?>
-                        <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-3 mb-4">
+                        <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-4">
 
                             <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
-                                <h4 class="font-extrabold text-slate-700 text-xs uppercase tracking-wide">
+                                <h4 class="font-extrabold text-slate-700 text-lg uppercase tracking-wide">
                                     <?= $delegacion ?>
                                 </h4>
                                 <span
-                                    class="bg-amber-50 text-amber-700 text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-amber-100">
+                                    class="bg-amber-50 text-amber-700 text-[12.5px] font-bold px-1.5 py-0.5 rounded border border-amber-100">
                                     Total: <?= $datos['total_zona'] ?>
                                 </span>
                             </div>
 
-                            <div class="space-y-2">
+                            <div class="space-y-3">
                                 <?php foreach ($datos['items'] as $item):
                                     $totalZona = $datos['total_zona'];
                                     $pct = ($totalZona > 0) ? round(($item['total'] / $totalZona) * 100, 1) : 0;
@@ -1235,14 +1247,14 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                     }
                                     ?>
                                     <div>
-                                        <div class="flex justify-between text-[11px] mb-0.5">
+                                        <div class="flex justify-between text-[14.5px] mb-0.5">
                                             <span class="font-bold text-slate-600"><?= $item['nombre'] ?></span>
                                             <div class="flex gap-2">
-                                                <span class="text-slate-400 font-medium text-[9.5px]">(<?= $item['total'] ?>)</span>
-                                                <span class="font-extrabold <?= $colorTexto ?> text-[11px]"><?= $pct ?>%</span>
+                                                <span class="text-slate-400 font-medium text-[13px]">(<?= $item['total'] ?>)</span>
+                                                <span class="font-extrabold <?= $colorTexto ?> text-[15.5px]"><?= $pct ?>%</span>
                                             </div>
                                         </div>
-                                        <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
                                             <div class="h-full <?= $colorBarra ?>" style="width: <?= $pct ?>%"></div>
                                         </div>
                                     </div>
@@ -1287,45 +1299,49 @@ $esModoUnico = ($seccionesActivasCount === 1);
                     <div class="grid grid-cols-3 gap-4 flex-1">
 
                         <?php foreach ($puntosFallidosPorDelegacion as $nomDelegacion => $datos): ?>
-                            <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-rose-100 p-3.5 h-fit">
+                            <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-rose-100 p-4 h-fit">
 
-                                <!-- Nombre de Delegación más grande (text-xs font-extrabold) -->
                                 <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                                    <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]"
+                                    <h4 class="font-extrabold text-slate-800 text-lg uppercase truncate max-w-[70%]"
                                         title="<?= $nomDelegacion ?>">
                                         <?= $nomDelegacion ?>
                                     </h4>
-                                    <!-- Badge de total más grande (text-[9.5px]) -->
-                                    <span class="bg-rose-100 text-rose-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">
+                                    <span class="bg-rose-100 text-rose-700 text-xs px-2 py-0.5 rounded-full font-black">
                                         Tot: <?= $datos['total_zona'] ?>
                                     </span>
                                 </div>
 
-                                <!-- Lista de puntos críticos -->
-                                <ul class="space-y-2.5">
+                                <ul class="space-y-3">
                                     <?php
                                     // Top 5 puntos críticos de esta zona
                                     foreach (array_slice($datos['items'], 0, 5) as $item):
                                         $ancho = min(($item['cantidad'] / 5) * 100, 100);
                                         ?>
                                         <li class="flex flex-col">
-                                            <!-- Aumentamos la tipografía de la fila a text-[11px] -->
-                                            <div class="flex justify-between items-start text-[11px] mb-1">
-                                                <!-- Nombre del punto en negrita y más grande -->
+                                            <div class="flex justify-between items-start text-sm mb-1">
                                                 <span class="text-slate-700 font-bold flex-1 pr-2 break-all leading-tight"
                                                     title="<?= $item['nombre'] ?>">
                                                     <?= $item['nombre'] ?>
                                                 </span>
-                                                <!-- Cantidad de fallos más grande y en negrita -->
-                                                <span class="font-extrabold text-rose-600 text-[11px] shrink-0">
+                                                <span class="font-extrabold text-rose-600 text-sm shrink-0">
                                                     <?= $item['cantidad'] ?>
                                                 </span>
                                             </div>
-                                            <!-- Barra de progreso un poco más gruesa (h-1.5) para que haga juego -->
                                             <div
-                                                class="w-full h-1.5 bg-rose-50 rounded-full overflow-hidden border border-rose-100 shadow-inner">
+                                                class="w-full h-2.5 bg-rose-50 rounded-full overflow-hidden border border-rose-100 shadow-inner">
                                                 <div class="h-full bg-rose-500 rounded-full" style="width: <?= $ancho ?>%"></div>
                                             </div>
+                                            <?php if (!empty($item['novedades'])): ?>
+                                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                                    <?php foreach ($item['novedades'] as $nov): ?>
+                                                        <span class="inline-flex items-start gap-1 rounded-lg border border-rose-300 bg-white px-2 py-1 text-[13px] font-semibold text-slate-800 leading-tight"
+                                                            title="<?= htmlspecialchars($nov['nombre'], ENT_QUOTES) ?>">
+                                                            <span class="break-words text-left"><?= $nov['nombre'] ?></span>
+                                                            <span class="rounded-full bg-rose-700 px-1.5 py-0.5 text-[11px] font-black text-white shrink-0"><?= (int) $nov['total'] ?></span>
+                                                        </span>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -1383,32 +1399,32 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                 $totalZona = array_sum(array_column($items, 'total'));
                                 $maxZona = !empty($items) ? max(array_column($items, 'total')) : 1;
                                 ?>
-                                <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-indigo-100 p-3.5 h-fit">
+                                <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-indigo-100 p-4 h-fit">
                                     <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                                        <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]"
+                                        <h4 class="font-extrabold text-slate-800 text-lg uppercase truncate max-w-[70%]"
                                             title="<?= htmlspecialchars($nomDelegacion, ENT_QUOTES) ?>">
                                             <?= $nomDelegacion ?>
                                         </h4>
-                                        <span class="bg-indigo-100 text-indigo-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">
+                                        <span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-black">
                                             Tot: <?= $totalZona ?>
                                         </span>
                                     </div>
 
-                                    <ul class="space-y-2.5">
+                                    <ul class="space-y-3.5">
                                         <?php foreach ($items as $item):
                                             $ancho = $maxZona > 0 ? min(($item['total'] / $maxZona) * 100, 100) : 0;
                                             ?>
                                             <li class="flex flex-col">
-                                                <div class="flex justify-between items-start text-[11px] mb-1">
+                                                <div class="flex justify-between items-start text-sm mb-1">
                                                     <span class="text-slate-700 font-bold flex-1 pr-2 break-all leading-tight"
                                                         title="<?= htmlspecialchars($item['nombre'], ENT_QUOTES) ?>">
                                                         <?= $item['nombre'] ?>
                                                     </span>
-                                                    <span class="font-extrabold text-indigo-600 text-[11px] shrink-0">
+                                                    <span class="font-extrabold text-indigo-600 text-sm shrink-0">
                                                         <?= (int) $item['total'] ?>
                                                     </span>
                                                 </div>
-                                                <div class="w-full h-1.5 bg-indigo-50 rounded-full overflow-hidden border border-indigo-100 shadow-inner">
+                                                <div class="w-full h-2.5 bg-indigo-50 rounded-full overflow-hidden border border-indigo-100 shadow-inner">
                                                     <div class="h-full bg-indigo-500 rounded-full" style="width: <?= $ancho ?>%"></div>
                                                 </div>
                                             </li>
@@ -1451,12 +1467,12 @@ $esModoUnico = ($seccionesActivasCount === 1);
                         </div>
                     <?php else: ?>
                         <div class="overflow-hidden rounded-lg border border-rose-200 bg-white flex-1">
-                            <table class="w-full text-[10px] text-left">
+                            <table class="w-full text-sm text-left">
                                 <thead class="bg-rose-700 text-white">
                                     <tr>
-                                        <th class="px-3 py-2 uppercase tracking-wider text-[9px] w-48">Delegación</th>
-                                        <th class="px-3 py-2 uppercase tracking-wider text-[9px]">Principales novedades (Top 6)</th>
-                                        <th class="px-3 py-2 uppercase tracking-wider text-[9px] text-right w-24">Total</th>
+                                        <th class="px-3 py-3 uppercase tracking-wider text-xs w-48">Delegación</th>
+                                        <th class="px-3 py-3 uppercase tracking-wider text-xs w-24">Total</th>
+                                        <th class="px-3 py-3 uppercase tracking-wider text-xs">Principales novedades (Top 6)</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-rose-100">
@@ -1464,20 +1480,20 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                         $totalZona = array_sum(array_column($items, 'total'));
                                         ?>
                                         <tr class="break-inside-avoid hover:bg-rose-50/60">
-                                            <td class="px-3 py-2 align-top font-black text-rose-800 uppercase">
+                                            <td class="px-3 py-3 align-top font-black text-rose-800 uppercase text-sm">
                                                 <?= $nomDelegacion ?>
                                             </td>
-                                            <td class="px-3 py-2">
-                                                <div class="flex flex-wrap gap-1.5">
+                                            <td class="px-3 py-3 align-top font-black text-rose-700 text-base"><?= $totalZona ?></td>
+                                            <td class="px-3 py-3">
+                                                <div class="flex flex-wrap gap-2">
                                                     <?php foreach ($items as $item): ?>
-                                                        <span class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[9px] font-medium text-rose-700">
+                                                        <span class="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-2 py-1 text-[13px] font-semibold text-slate-800">
                                                             <span><?= $item['nombre'] ?></span>
-                                                            <span class="rounded-full bg-rose-600 px-1.5 py-0.5 text-[8px] font-black text-white"><?= (int) $item['total'] ?></span>
+                                                            <span class="rounded-full bg-rose-700 px-1.5 py-0.5 text-[11px] font-black text-white"><?= (int) $item['total'] ?></span>
                                                         </span>
                                                     <?php endforeach; ?>
                                                 </div>
                                             </td>
-                                            <td class="px-3 py-2 text-right align-top font-black text-rose-700"><?= $totalZona ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -1520,40 +1536,40 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                 $totalZona = array_sum(array_column($clientes, 'total'));
                                 $maxZona = !empty($clientes) ? max(array_column($clientes, 'total')) : 1;
                                 ?>
-                                <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-amber-100 p-3.5 h-fit">
+                                <div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-amber-100 p-4 h-fit">
                                     <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                                        <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]"
+                                        <h4 class="font-extrabold text-slate-800 text-lg uppercase truncate max-w-[70%]"
                                             title="<?= htmlspecialchars($nomDelegacion, ENT_QUOTES) ?>">
                                             <?= $nomDelegacion ?>
                                         </h4>
-                                        <span class="bg-amber-100 text-amber-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">
+                                        <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full font-black">
                                             Top: <?= $totalZona ?>
                                         </span>
                                     </div>
 
-                                    <ul class="space-y-3">
+                                    <ul class="space-y-4">
                                         <?php foreach ($clientes as $cli):
                                             $ancho = $maxZona > 0 ? min(($cli['total'] / $maxZona) * 100, 100) : 0;
                                             ?>
                                             <li class="flex flex-col">
-                                                <div class="flex justify-between items-start text-[10.5px] mb-1">
+                                                <div class="flex justify-between items-start text-sm mb-1">
                                                     <span class="text-slate-700 font-bold flex-1 pr-2 break-words leading-tight"
                                                         title="<?= htmlspecialchars($cli['cliente'], ENT_QUOTES) ?>">
                                                         <?= $cli['cliente'] ?>
                                                     </span>
-                                                    <span class="font-extrabold text-amber-600 text-[11px] shrink-0">
+                                                    <span class="font-extrabold text-amber-600 text-sm shrink-0">
                                                         <?= (int) $cli['total'] ?>
                                                     </span>
                                                 </div>
-                                                <div class="w-full h-1.5 bg-amber-50 rounded-full overflow-hidden border border-amber-100 shadow-inner">
+                                                <div class="w-full h-2.5 bg-amber-50 rounded-full overflow-hidden border border-amber-100 shadow-inner">
                                                     <div class="h-full bg-amber-500 rounded-full" style="width: <?= $ancho ?>%"></div>
                                                 </div>
                                                 <?php if (!empty($cli['novedades'])): ?>
                                                     <div class="flex flex-wrap gap-1 mt-1.5">
                                                         <?php foreach ($cli['novedades'] as $nov): ?>
-                                                            <span class="inline-flex items-center gap-1 rounded-full border border-amber-100 bg-amber-50 px-1.5 py-0.5 text-[8px] font-medium text-amber-800">
+                                                            <span class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[13px] font-semibold text-slate-800">
                                                                 <span><?= $nov['nombre'] ?></span>
-                                                                <span class="rounded-full bg-amber-600 px-1 py-0.5 text-[7.5px] font-black text-white"><?= (int) $nov['total'] ?></span>
+                                                                <span class="rounded-full bg-amber-600 px-1.5 py-0.5 text-[11px] font-black text-white"><?= (int) $nov['total'] ?></span>
                                                             </span>
                                                         <?php endforeach; ?>
                                                     </div>
@@ -1578,51 +1594,51 @@ $esModoUnico = ($seccionesActivasCount === 1);
         <?php if ($this->seccionActiva('tecnicos')): ?>
 
             <div class="card-wrapper">
-                <div class="card pt-4 pb-4 px-5 flex flex-col justify-between">
+                <div class="card pt-4 pb-4 px-5 flex flex-col justify-between" style="zoom: 1.2;">
 
                     <div class="flex justify-between items-start mb-3 border-b border-gray-100 pb-2.5 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <div
-                                class="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 text-lg border border-emerald-100">
+                                class="w-11 h-11 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl border border-emerald-100">
                                 👷
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-800 leading-tight">Promedio Servicio por Técnico
+                                <h3 class="text-[17px] font-bold text-slate-800 leading-tight">Promedio Servicio por Técnico
                                 </h3>
-                                <p class="text-[10px] text-slate-400">Desglose de servicios por tipo y promedios diarios de
+                                <p class="text-xs text-slate-400">Desglose de servicios por tipo y promedios diarios de
                                     productividad</p>
                             </div>
                         </div>
-                        <div class="date-badge text-[10px] font-bold text-slate-700 px-2.5 py-1.5">
+                        <div class="date-badge text-[11px] font-bold text-slate-700 px-2.5 py-1.5">
                             <?= date('d/m/Y', strtotime($inicio)) ?> - <?= date('d/m/Y', strtotime($fin)) ?>
                         </div>
                     </div>
 
                     <div class="overflow-hidden rounded-lg border border-slate-200 flex-1">
-                        <table class="w-full text-[10px] text-center border-collapse">
+                        <table class="w-full text-sm text-center border-collapse">
                             <thead>
                                 <tr
-                                    class="text-slate-500 text-[8.5px] uppercase tracking-wider text-left border-b border-slate-200 align-bottom bg-slate-50 font-bold shrink-0">
-                                    <th class="py-2 font-black pl-3 w-48 bg-slate-100">Técnico</th>
+                                    class="text-slate-500 text-[11px] uppercase tracking-wider text-left border-b border-slate-200 align-bottom bg-slate-50 font-bold shrink-0">
+                                    <th class="py-2.5 font-black pl-3 w-48 bg-slate-100">Técnico</th>
 
                                     <?php foreach ($todosTiposMant as $tm): ?>
                                         <th
-                                            class="py-2 text-center font-black text-emerald-700 bg-emerald-50 border-r border-white align-bottom">
+                                            class="py-2.5 text-center font-black text-emerald-700 bg-emerald-50 border-r border-white align-bottom">
                                             <div
-                                                class="w-16 mx-auto whitespace-normal break-words leading-tight text-[8px] flex items-end justify-center">
+                                                class="w-16 mx-auto whitespace-normal break-words leading-tight text-[10px] flex items-end justify-center">
                                                 <?= $tm['nombre_completo'] ?>
                                             </div>
                                         </th>
                                     <?php endforeach; ?>
 
                                     <th
-                                        class="py-2 text-center font-black w-14 border-l border-slate-200 align-bottom text-slate-700">
+                                        class="py-2.5 text-center font-black w-14 border-l border-slate-200 align-bottom text-slate-700">
                                         <div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>L-V</div>
                                     </th>
-                                    <th class="py-2 text-center font-black w-14 align-bottom text-slate-700">
+                                    <th class="py-2.5 text-center font-black w-14 align-bottom text-slate-700">
                                         <div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>Sáb</div>
                                     </th>
-                                    <th class="py-2 text-center font-black w-12 text-slate-700 bg-slate-100 align-bottom">
+                                    <th class="py-2.5 text-center font-black w-12 text-slate-700 bg-slate-100 align-bottom">
                                         Total
                                     </th>
                                 </tr>
@@ -1663,7 +1679,7 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                     ?>
                                     <tr class="hover:bg-slate-50 transition-colors">
                                         <td
-                                            class="py-1 pl-3 text-left text-slate-800 font-extrabold whitespace-nowrap text-[10px] border-r border-slate-100 bg-slate-50/50">
+                                            class="py-1.5 pl-3 text-left text-slate-800 font-extrabold whitespace-nowrap text-sm border-r border-slate-100 bg-slate-50/50">
                                             <?= $t['nombre_tecnico'] ?>
                                         </td>
 
@@ -1672,27 +1688,27 @@ $esModoUnico = ($seccionesActivasCount === 1);
                                             $styleCell = $cant > 0 ? 'text-slate-800 font-black bg-emerald-50/20' : 'text-slate-200 font-normal';
                                             ?>
                                             <td
-                                                class="py-1 text-center <?= $styleCell ?> border-r border-slate-100/50 last:border-r-0 text-[9.5px]">
+                                                class="py-1.5 text-center <?= $styleCell ?> border-r border-slate-100/50 last:border-r-0 text-sm">
                                                 <?= $cant > 0 ? $cant : '-' ?>
                                             </td>
                                         <?php endforeach; ?>
 
-                                        <td class="py-1 px-1.5 border-l border-slate-100">
+                                        <td class="py-1.5 px-1.5 border-l border-slate-100">
                                             <div class="flex items-center justify-center gap-1.5">
-                                                <span class="font-bold text-slate-700 text-[10px]"><?= $mediaLV ?></span>
-                                                <div class="w-2 h-2 rounded-full shrink-0 <?= $colorLV ?>"></div>
+                                                <span class="font-bold text-slate-700 text-sm"><?= $mediaLV ?></span>
+                                                <div class="w-3 h-3 rounded-full shrink-0 <?= $colorLV ?>"></div>
                                             </div>
                                         </td>
 
-                                        <td class="py-1 px-1.5">
+                                        <td class="py-1.5 px-1.5">
                                             <div class="flex items-center justify-center gap-1.5">
-                                                <span class="font-bold text-slate-700 text-[10px]"><?= $mediaSab ?></span>
-                                                <div class="w-2 h-2 rounded-full shrink-0 <?= $colorSab ?>"></div>
+                                                <span class="font-bold text-slate-700 text-sm"><?= $mediaSab ?></span>
+                                                <div class="w-3 h-3 rounded-full shrink-0 <?= $colorSab ?>"></div>
                                             </div>
                                         </td>
 
                                         <td
-                                            class="py-1 px-1.5 text-center font-black text-slate-900 bg-slate-50/50 text-[10px]">
+                                            class="py-1.5 px-1.5 text-center font-black text-slate-900 bg-slate-50/50 text-sm">
                                             <?= $t['total_general'] ?>
                                         </td>
                                     </tr>

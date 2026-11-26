@@ -135,11 +135,8 @@
         }
 
         $totalServiciosDia = (int)($dia['resumenTipos']['total'] ?? 0);
-        $serviciosSinFallidosDia = 0;
-        foreach ($dia['rendimiento'] as $r) {
-            $serviciosSinFallidosDia += (int)($r['sin_fallidos'] ?? 0);
-        }
-        $pctCumplimiento = ($metaTotalDia > 0) ? (int)round(($serviciosSinFallidosDia / $metaTotalDia) * 100) : 0;
+        // El % de cumplimiento cuenta TODOS los servicios del día (los fallidos cuentan como servicio realizado)
+        $pctCumplimiento = ($metaTotalDia > 0) ? (int)round(($totalServiciosDia / $metaTotalDia) * 100) : 0;
         if ($metaTotalDia <= 0) {
             $pctColor = 'text-slate-400';
         } elseif ($pctCumplimiento >= 100) {
@@ -173,7 +170,7 @@
                             Meta <?= number_format($metaTotalDia) ?>
                         </div>
                         <div class="text-[16px] font-black <?= $pctColor ?> leading-none mt-1"
-                            title="Cumplimiento calculado con servicios sin fallidos">
+                            title="Cumplimiento = Servicios del día ÷ Meta del día (fallidos incluidos)">
                             <?= $pctCumplimiento ?>% cumpl.
                         </div>
                     <?php else: ?>
@@ -451,7 +448,7 @@
             Meta = servicios esperados del técnico según el día: hábil 6, sábado 3, Nueva Arquitectura
             <?= (int)$dia['metaNuevaArquitectura'] ?> (<?= $dia['esSabado'] ? 'sábado' : 'día hábil' ?>).
             La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta.
-            Domingos y festivos no tienen meta. El porcentaje se calcula solo con servicios sin fallidos.
+            Domingos y festivos no tienen meta. El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado).
             Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico, descontando 1 hora de almuerzo (franja 12:00–14:00).
         </p>
     </div>

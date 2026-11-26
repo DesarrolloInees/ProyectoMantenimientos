@@ -357,6 +357,7 @@ class ReporteEjecutivoModelo
     {
         try {
             $sql = "SELECT 
+                        p.id_punto,
                         p.nombre_punto, 
                         d.nombre_delegacion, 
                         COUNT(os.id_ordenes_servicio) as total_fallidos
@@ -385,6 +386,39 @@ class ReporteEjecutivoModelo
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Novedades asociadas a los servicios fallidos de cada punto.
+     * Se usa para mostrar, junto a cada punto crítico del PDF, cuáles
+     * fueron las novedades reportadas en esos servicios fallidos.
+     */
+    public function getNovedadesDePuntosFallidos($fecha_inicio, $fecha_fin)
+    {
+        try {
+            $sql = "SELECT
+                        p.id_punto,
+                        tn.nombre_novedad,
+                        COUNT(DISTINCT os.id_ordenes_servicio) as total
+                    FROM ordenes_servicio os
+                    INNER JOIN punto p ON os.id_punto = p.id_punto
+                    INNER JOIN tipo_mantenimiento tm ON os.id_tipo_mantenimiento = tm.id_tipo_mantenimiento
+                    INNER JOIN orden_servicio_novedad osn ON os.id_ordenes_servicio = osn.id_orden_servicio
+                    INNER JOIN tipo_novedad tn ON osn.id_tipo_novedad = tn.id_tipo_novedad
+                    WHERE os.fecha_visita BETWEEN :inicio AND :fin
+                    AND UPPER(tm.nombre_completo) LIKE '%FALLID%'
+                    GROUP BY p.id_punto, tn.id_tipo_novedad, tn.nombre_novedad
+                    ORDER BY total DESC, tn.nombre_novedad ASC";
+
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindParam(':inicio', $fecha_inicio);
+            $stmt->bindParam(':fin', $fecha_fin);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log("Error en getNovedadesDePuntosFallidos: " . $e->getMessage());
             return [];
         }
     }

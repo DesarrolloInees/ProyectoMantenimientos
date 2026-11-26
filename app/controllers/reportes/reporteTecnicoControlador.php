@@ -326,7 +326,8 @@ class reporteTecnicoControlador
 
         // ── Rendimiento vs meta del día (por técnico) ──
         // La barra muestra los servicios SIN fallidos (color sólido) y los
-        // fallidos (tono claro). El % se calcula sobre los servicios sin fallidos.
+        // fallidos (tono claro). El % de cumplimiento cuenta todos los servicios
+        // del técnico (los fallidos cuentan como servicio realizado).
         // Reglas de meta: hábil 6 | sábado 3 | Nueva Arquitectura 3 (2 en sábado).
         // Domingos y festivos: sin meta.
         $rendimiento = [];
@@ -347,20 +348,23 @@ class reporteTecnicoControlador
                 $metaAmarilloTec = $metaAmarillo;
             }
 
-            $porcentajeMeta = ($metaTec > 0) ? ($sinFallidos / $metaTec) * 100 : 0;
+            // El % mostrado cuenta TODOS los servicios del técnico (los fallidos cuentan como servicio realizado)
+            $porcentajeMeta = ($metaTec > 0) ? ($servicios / $metaTec) * 100 : 0;
+            // La barra conserva el desglose: sólido = servicios sin fallidos, claro = fallidos
+            $porcentajeSolido = ($metaTec > 0) ? ($sinFallidos / $metaTec) * 100 : 0;
             $porcentajeFallidos = ($metaTec > 0) ? ($fallidosTec / $metaTec) * 100 : 0;
-            $anchoSolido = min($porcentajeMeta, 100);
+            $anchoSolido = min($porcentajeSolido, 100);
             $anchoFallidos = min(max(0, 100 - $anchoSolido), $porcentajeFallidos);
 
             if ($metaTec <= 0) {
                 $colorSem = 'bg-slate-300';
                 $txtSem = 'text-slate-500';
                 $semaforo = 'Sin meta';
-            } elseif ($sinFallidos >= $metaTec) {
+            } elseif ($servicios >= $metaTec) {
                 $colorSem = 'bg-emerald-500';
                 $txtSem = 'text-emerald-700';
                 $semaforo = 'Cumple meta';
-            } elseif ($sinFallidos >= $metaAmarilloTec) {
+            } elseif ($servicios >= $metaAmarilloTec) {
                 $colorSem = 'bg-amber-400';
                 $txtSem = 'text-amber-700';
                 $semaforo = 'Por debajo';

@@ -274,6 +274,23 @@ class generarReporteControlador
         // Ya el filtro de "> 2" está en el SQL, así que aquí llega limpio
         $rawFallidos = $this->modelo->getPuntosConMasFallidos($inicio, $fin);
 
+        // 1.1 Novedades de los servicios fallidos por punto (se muestran en el PDF)
+        $rawNovedadesPuntosFallidos = $this->modelo->getNovedadesDePuntosFallidos($inicio, $fin);
+        $novedadesPorPuntoFallido = [];
+
+        if ($rawNovedadesPuntosFallidos) {
+            foreach ($rawNovedadesPuntosFallidos as $npf) {
+                $idPunto = (int) ($npf['id_punto'] ?? 0);
+                if ($idPunto <= 0) {
+                    continue;
+                }
+                $novedadesPorPuntoFallido[$idPunto][] = [
+                    'nombre' => $npf['nombre_novedad'],
+                    'total'  => (int) $npf['total'],
+                ];
+            }
+        }
+
         // 2. Agrupamos por Delegación (Lógica estándar)
         $puntosFallidosPorDelegacion = [];
 
@@ -290,7 +307,9 @@ class generarReporteControlador
 
                 $puntosFallidosPorDelegacion[$del]['items'][] = [
                     'nombre' => $pf['nombre_punto'],
-                    'cantidad' => $pf['total_fallidos']
+                    'cantidad' => $pf['total_fallidos'],
+                    // Top 3 de novedades reportadas en los servicios fallidos de ese punto
+                    'novedades' => array_slice($novedadesPorPuntoFallido[(int) ($pf['id_punto'] ?? 0)] ?? [], 0, 3),
                 ];
 
                 $puntosFallidosPorDelegacion[$del]['total_zona'] += $pf['total_fallidos'];
