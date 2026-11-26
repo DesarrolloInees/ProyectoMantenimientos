@@ -1,16 +1,21 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Auth } from '../core/auth';
 import { Titulo } from '../core/ui';
 import { menuPorRol } from './menu';
 import { TurnoModal, TurnoService } from './turno-modal';
+import { ArmazonMotorizado } from '../motorizado/armazon';
 
 /** Port de app/views/plantillaVista.php (navbar + contenido + footer). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, TurnoModal],
+  imports: [RouterOutlet, RouterLink, TurnoModal, ArmazonMotorizado],
   template: `
+    @if (auth.nivel === 3) {
+    <app-armazon-motorizado />
+    } @else {
     <div class="min-h-screen flex flex-col">
       <nav class="bg-gray-900 text-white shadow-lg fixed w-full z-[9000] top-0">
         <div class="w-full px-4">
@@ -138,6 +143,7 @@ import { TurnoModal, TurnoService } from './turno-modal';
 
       <footer class="bg-white border-t border-gray-200 mt-auto py-4 text-center text-xs text-gray-500">&copy; 2026 INEES Mantenimientos - Todos los derechos reservados.</footer>
     </div>
+    }
 
     @if (auth.nivel === 3) {
       <app-turno-modal />
@@ -173,6 +179,7 @@ export class Layout {
 
 /** Página 404 (index.php: "Error 404 - Página no encontrada o acceso denegado."). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-no-encontrado',
   imports: [RouterLink],
   template: `

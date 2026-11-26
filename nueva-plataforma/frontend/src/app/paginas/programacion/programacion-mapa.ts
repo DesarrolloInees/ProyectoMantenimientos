@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as L from 'leaflet';
@@ -16,6 +16,7 @@ const icono = (color: string) =>
 
 /** Port de programacionMapaVista.php (sandbox: selección de puntos sobre el mapa) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-programacion-mapa',
   imports: [FormsModule],
   template: `

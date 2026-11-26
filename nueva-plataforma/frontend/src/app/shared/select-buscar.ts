@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, forwardRef } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 /**
@@ -6,6 +6,7 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
  * Uso: <app-select-buscar [opciones]="clientes" valor="id_cliente" texto="nombre_cliente" [(ngModel)]="x" />
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-select-buscar',
   imports: [FormsModule],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectBuscar), multi: true }],

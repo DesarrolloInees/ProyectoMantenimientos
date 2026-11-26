@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -13,6 +13,7 @@ function fechaLocal(f: string | null | undefined): Date | null {
 
 /** Port de programacionConsolidadoVista.php + js/programacion/{consolidado-export,consolidado-editar}.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-programacion-consolidado',
   imports: [FormsModule, SelectBuscar],
   template: `

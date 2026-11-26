@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -31,6 +31,7 @@ function badgeEstado(nombre: string) {
 // REPORTAR HORAS EXTRA — TÉCNICO (horaExtraCrearVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-hora-extra-crear',
   imports: [FormsModule, SelectBuscar],
   template: `
@@ -176,6 +177,7 @@ export class HoraExtraCrear implements OnInit {
 // MIS HORAS EXTRA — TÉCNICO (horaExtraHistorialVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-hora-extra-historial',
   imports: [FormsModule, RouterLink, DecimalPipe],
   template: `
@@ -388,6 +390,7 @@ export class HoraExtraHistorial implements OnInit {
 // APROBACIÓN DE HORAS EXTRA — ADMIN (horaExtraAdminVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-hora-extra-admin',
   imports: [FormsModule, DecimalPipe, SelectBuscar, DtArriba, DtAbajo],
   template: `

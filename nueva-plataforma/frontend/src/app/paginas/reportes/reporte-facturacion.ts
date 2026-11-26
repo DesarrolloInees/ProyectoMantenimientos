@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
 import { pdfMake } from '../../shared/pdfmake';
@@ -30,6 +30,7 @@ function extraerDatosHoja(hoja: XLSX.WorkSheet | undefined, clave: string): any[
 
 /** Port de reporteFacturacionVista.php (Analizador de Cotizaciones: todo se procesa en el navegador) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-facturacion',
   imports: [FormsModule, DtArriba, DtAbajo, Th],
   template: `

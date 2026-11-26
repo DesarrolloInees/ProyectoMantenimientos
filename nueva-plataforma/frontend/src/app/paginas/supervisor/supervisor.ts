@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api } from '../../core/api';
@@ -8,6 +8,7 @@ import { SelectBuscar } from '../../shared/select-buscar';
 // MONITOR DE SERVICIOS (panelSupervisorVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-panel-supervisor',
   imports: [FormsModule, SelectBuscar],
   styles: [`
@@ -189,6 +190,7 @@ export class PanelSupervisor implements OnInit, OnDestroy {
 // EMISIÓN DE ALERTAS LOGÍSTICAS (notificacionesLogisticaVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-notificaciones-logistica',
   template: `
     <div class="max-w-4xl mx-auto mt-4">

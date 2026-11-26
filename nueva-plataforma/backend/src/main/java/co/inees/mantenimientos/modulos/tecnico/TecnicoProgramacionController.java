@@ -56,6 +56,9 @@ public class TecnicoProgramacionController {
                             c.nombre_cliente,
                             p.nombre_punto,
                             p.direccion        AS direccion_punto,
+                            p.latitud,
+                            p.longitud,
+                            mu.nombre_municipio AS municipio,
                             m.device_id,
                             tm.nombre_tipo_maquina,
                             tmt.nombre_completo AS tipo_mantenimiento,
@@ -71,6 +74,7 @@ public class TecnicoProgramacionController {
                             AND t.estado      = 1
                         LEFT JOIN cliente c ON os.id_cliente = c.id_cliente
                         LEFT JOIN punto p ON os.id_punto = p.id_punto
+                        LEFT JOIN municipio mu ON p.id_municipio = mu.id_municipio
                         LEFT JOIN maquina m ON os.id_maquina = m.id_maquina
                         LEFT JOIN tipo_maquina tm ON m.id_tipo_maquina = tm.id_tipo_maquina
                         LEFT JOIN tipo_mantenimiento tmt ON os.id_tipo_mantenimiento = tmt.id_tipo_mantenimiento

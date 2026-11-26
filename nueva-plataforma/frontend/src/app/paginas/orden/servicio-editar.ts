@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../../core/api';
@@ -15,6 +15,7 @@ export function rutaImagenApp(rutaBD: string): string {
 
 /** Port de servicioEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-servicio-editar',
   imports: [FormsModule],
   template: `

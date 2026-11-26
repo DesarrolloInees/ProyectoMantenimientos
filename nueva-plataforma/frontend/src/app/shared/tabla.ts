@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 /**
@@ -139,6 +139,7 @@ export class TablaDatos<T = any> {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dt-arriba',
   imports: [FormsModule],
   template: `
@@ -166,6 +167,7 @@ export class DtArriba {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dt-abajo',
   template: `
     <div class="dt-bottom mt-3">
@@ -199,6 +201,7 @@ export class DtAbajo {
 
 /** Encabezado ordenable: <th app-th campo="x" [dt]="dt">Texto</th> */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'th[app-th]',
   host: { class: 'dt-sortable', '(click)': 'dt.ordenar(campo)' },
   template: `<ng-content></ng-content> <i class="fas ml-1 text-xs" [class]="dt.icono(campo)"></i>`

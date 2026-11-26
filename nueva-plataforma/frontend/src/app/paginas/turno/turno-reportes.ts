@@ -1,10 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
 import { fmt } from '../../core/ui';
 
 /** Port de app/views/turno/turnoReportesVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-turno-reportes',
   imports: [FormsModule],
   template: `

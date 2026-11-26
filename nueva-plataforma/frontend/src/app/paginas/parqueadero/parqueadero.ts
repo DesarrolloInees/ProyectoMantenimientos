@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,6 +28,7 @@ function pesos(v: any) {
 // REGISTRAR PARQUEADERO — TÉCNICO (parqueaderoCrearVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-parqueadero-crear',
   imports: [FormsModule, SelectBuscar],
   template: `
@@ -42,7 +43,7 @@ function pesos(v: any) {
       <div class="max-w-lg mx-auto p-3 space-y-4 mt-2 mb-24">
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 space-y-5">
           <div class="flex items-center gap-2 mb-1 border-b pb-2"><i class="fas fa-parking text-blue-500 text-lg"></i><h2 class="font-bold text-gray-700 text-sm uppercase">Datos de la Factura</h2></div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Fecha <span class="text-red-500">*</span></label><input type="date" [(ngModel)]="f.fecha_servicio" class="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 font-bold shadow-sm outline-none focus:border-blue-500"></div>
             <div class="grid grid-cols-2 gap-3">
               <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Hora Inicio <span class="text-red-500">*</span></label><input type="time" [(ngModel)]="f.hora_inicio" class="w-full bg-white border border-gray-300 rounded-lg p-2 text-sm text-gray-800 font-bold shadow-sm outline-none focus:border-blue-500"></div>
@@ -129,6 +130,7 @@ export class ParqueaderoCrear implements OnInit {
 // MIS PARQUEADEROS — TÉCNICO (parqueaderoHistorialVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-parqueadero-historial',
   imports: [FormsModule, RouterLink, SelectBuscar],
   template: `
@@ -310,6 +312,7 @@ export class ParqueaderoHistorial implements OnInit {
 // REPORTE DE PARQUEADEROS — ADMIN (parqueaderoAdminVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-parqueadero-admin',
   imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo],
   template: `

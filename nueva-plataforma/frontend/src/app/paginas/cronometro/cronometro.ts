@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -34,6 +34,7 @@ function ymd(d: Date) {
 // CRONÓMETRO — TÉCNICO (cronometroCrearVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cronometro-crear',
   imports: [FormsModule, SelectBuscar],
   styles: [`.cronometro-fuente { font-family: 'Courier New', Courier, monospace; }`],
@@ -214,6 +215,7 @@ export class CronometroCrear implements OnInit, OnDestroy {
 // HISTORIAL — TÉCNICO (cronometroHistorialVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cronometro-historial',
   imports: [RouterLink],
   template: `
@@ -318,6 +320,7 @@ export class CronometroHistorial implements OnInit {
 // RADAR — SUPERVISOR (cronometroAdminVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cronometro-admin',
   imports: [FormsModule, RouterLink, SelectBuscar, DtArriba, DtAbajo],
   styles: [`.reloj-fuente { font-family: 'Courier New', Courier, monospace; }`],
@@ -477,6 +480,7 @@ export class CronometroAdmin implements OnInit, OnDestroy {
 // REPORTES DE RENDIMIENTO (cronometroReportesVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cronometro-reportes',
   imports: [FormsModule, RouterLink],
   template: `

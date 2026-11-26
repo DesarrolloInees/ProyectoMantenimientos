@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -7,6 +7,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
 
 /** Port de clienteVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cliente-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -110,6 +111,7 @@ export class ClienteVer implements OnInit {
 
 /** Port de clienteCrearVista.php / clienteEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cliente-form',
   imports: [FormsModule, RouterLink],
   template: `

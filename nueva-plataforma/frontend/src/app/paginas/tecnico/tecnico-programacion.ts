@@ -1,6 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Api } from '../../core/api';
 import { SelectBuscar } from '../../shared/select-buscar';
@@ -13,6 +13,7 @@ function hoy() {
 
 /** Port de tecnicoProgramacionVista.php (programación diaria del técnico logueado) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tecnico-programacion',
   imports: [FormsModule, RouterLink, SelectBuscar, DtArriba, DtAbajo, Th],
   styles: [
@@ -200,6 +201,7 @@ function hoy() {
 export class TecnicoProgramacion implements OnInit {
   private api = inject(Api);
   private router = inject(Router);
+  private ruta = inject(ActivatedRoute);
 
   fecha = hoy();
   estado: 'pendientes' | 'finalizados' = 'pendientes';
@@ -232,6 +234,8 @@ export class TecnicoProgramacion implements OnInit {
   ngOnInit() {
     this.dt.campoOrden = 'nombre_cliente';
     this.cargar();
+    // Desde el menú del motorizado: «Servicio extra» abre directo el formulario.
+    if (this.ruta.snapshot.queryParamMap.get('extra')) this.abrirExtra();
   }
 
   async cargar() {

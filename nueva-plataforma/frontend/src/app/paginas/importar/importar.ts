@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -132,6 +132,7 @@ abstract class ImportacionPorLotes {
 // IMPORTACIÓN INTELIGENTE C2D (importarExcelVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-importar-excel',
   imports: [FormsModule],
   styles: [ESTILOS],
@@ -287,6 +288,7 @@ export class ImportarExcel extends ImportacionPorLotes {
 // IMPORTAR ESTADO DE MÁQUINAS (importarEstadoMaquinaVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-importar-estado-maquina',
   imports: [FormsModule, RouterLink],
   styles: [ESTILOS],
@@ -427,6 +429,7 @@ export class ImportarEstadoMaquina extends ImportacionPorLotes {
 // SIMULACIÓN Y ACTUALIZACIÓN DE ZONAS (importarMunicipiosVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-importar-municipios',
   imports: [FormsModule],
   styles: [ESTILOS + ' .bg-warning-light td { background-color: #fff3cd !important; }'],

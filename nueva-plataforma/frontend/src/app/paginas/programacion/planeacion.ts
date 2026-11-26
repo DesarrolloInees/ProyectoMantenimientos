@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
 import { SelectBuscar } from '../../shared/select-buscar';
@@ -13,6 +13,7 @@ function ymd(f: any) {
 
 /** Port de planeacionVista.php (Gantt de estrategias y tareas) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-planeacion',
   imports: [FormsModule, SelectBuscar],
   encapsulation: ViewEncapsulation.None,

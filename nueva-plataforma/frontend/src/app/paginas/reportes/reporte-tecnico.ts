@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
 import { Api } from '../../core/api';
@@ -28,6 +28,7 @@ function difHoras(ini: string, fin: string) {
 
 /** Port de reporteTecnicoVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-tecnico',
   imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `

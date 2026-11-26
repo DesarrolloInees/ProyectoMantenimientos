@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -31,6 +31,7 @@ function calcularDiferenciaHoras(ini: string, fin: string): string {
 
 /** Port de ordenReporteVista.php (Centro de Reportes: Excel de servicios y novedades) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-orden-reporte',
   imports: [FormsModule, RouterLink],
   template: `

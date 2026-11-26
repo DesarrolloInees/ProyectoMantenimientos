@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -15,6 +15,7 @@ const miles = (n: any) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3
 // HISTORIAL / CUMPLIMIENTO (reporteHistorialVIsta.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-historial',
   imports: [FormsModule, DtArriba, DtAbajo, Th],
   template: `
@@ -143,6 +144,7 @@ export class ReporteHistorial implements OnInit {
 // USO DE REPUESTOS (reporteRepuestoVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-repuesto',
   imports: [FormsModule, DtArriba, DtAbajo, Th],
   template: `
@@ -276,6 +278,7 @@ export class ReporteRepuesto implements OnInit {
 // INVENTARIO EN CALLE (PDF) – en PHP la página respondía directamente con el PDF
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-repuestos',
   template: `<div class="p-10 text-center text-gray-500"><i class="fas fa-spinner fa-spin text-3xl mb-3 block"></i> Generando reporte de inventario...</div>`
 })
@@ -294,6 +297,7 @@ export class ReporteRepuestosPdf implements OnInit {
 // TRAZABILIDAD (reporteTrazabilidadVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-trazabilidad',
   imports: [FormsModule, DtArriba, DtAbajo, Th],
   template: `

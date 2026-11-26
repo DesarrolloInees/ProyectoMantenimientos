@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -54,6 +54,7 @@ interface Fila {
 
 /** Port de ordenDetalleVista.php + ordenBusquedaVista.php + js/orden/ordenDetalle/*.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-orden-detalle',
   imports: [FormsModule, RouterLink, SelectBuscar, NgTemplateOutlet],
   styleUrls: ['./orden-detalle.css', './orden-busqueda.css'],

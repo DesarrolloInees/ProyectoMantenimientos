@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
 
 /** Port de repuestoVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repuesto-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -141,6 +142,7 @@ export class RepuestoVer implements OnInit {
 
 /** Port de repuestoCrearVista.php / repuestoEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repuesto-form',
   imports: [FormsModule, RouterLink],
   template: `
@@ -258,6 +260,7 @@ export class RepuestoForm implements OnInit {
 
 /** Port de tarifaVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tarifa-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th, DecimalPipe],
   template: `
@@ -351,6 +354,7 @@ export class TarifaVer implements OnInit {
 
 /** Port de tarifaCrearVista.php (tarifario multi-máquina) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tarifa-crear',
   imports: [FormsModule, RouterLink],
   template: `
@@ -498,6 +502,7 @@ export class TarifaCrear implements OnInit {
 
 /** Port de tarifaEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tarifa-editar',
   imports: [FormsModule, RouterLink],
   template: `
@@ -596,6 +601,7 @@ export class TarifaEditar implements OnInit {
 
 /** Port de tarifaMasivaVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tarifa-masiva',
   imports: [FormsModule, RouterLink],
   template: `

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { Api } from '../../core/api';
@@ -56,6 +56,7 @@ export function componerActividades(novedadIni: string, actividades: string): st
 // FIRMA (canvas)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-firma-canvas',
   template: `<canvas #c width="400" height="200" class="w-full h-48 bg-white cursor-crosshair block" style="touch-action: none"></canvas>`
 })
@@ -145,6 +146,7 @@ export class FirmaCanvas implements AfterViewInit {
 // EVIDENCIAS (subida inmediata por foto)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-evidencias-tecnico',
   template: `
     @for (g of grupos; track g.tipo) {
@@ -159,7 +161,7 @@ export class FirmaCanvas implements AfterViewInit {
           @for (f of deTipo(g.tipo); track f.id_evidencia) {
             <div class="relative w-16 h-16 rounded-md overflow-hidden border border-gray-300 shadow-sm">
               <img [src]="f.ruta_archivo" class="w-full h-full object-cover" />
-              <button type="button" (click)="eliminar(f.id_evidencia)" class="absolute top-0 right-0 bg-red-600 text-white w-6 h-6 rounded-bl-md flex items-center justify-center text-xs hover:bg-red-700 opacity-90 transition"><i class="fas fa-trash"></i></button>
+              <button type="button" (click)="eliminar(f.id_evidencia)" class="absolute top-0 right-0 bg-red-600 text-white w-9 h-9 rounded-bl-lg flex items-center justify-center text-sm hover:bg-red-700 opacity-90 transition"><i class="fas fa-trash"></i></button>
             </div>
           }
           @for (s of subiendo[g.tipo]; track $index) {
@@ -258,6 +260,7 @@ export interface RepTec {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repuestos-tecnico',
   imports: [FormsModule, SelectBuscar],
   template: `
@@ -425,6 +428,7 @@ export class RepuestosTecnico {
 // NOVEDADES (modal)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-novedades-tecnico',
   imports: [FormsModule, SelectBuscar],
   template: `

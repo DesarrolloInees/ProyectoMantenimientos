@@ -1,4 +1,4 @@
-﻿import { Component, Input, OnInit, inject } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -6,6 +6,7 @@ import { Auth } from '../../core/auth';
 
 /** Lista de requisitos de contraseÃ±a (misma lÃ³gica de cambiarPasswordValidacion.js). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-requisitos-pwd',
   template: `
     <ul class="text-sm space-y-1 text-gray-500" [class]="caja ? 'bg-gray-50 p-3 rounded-lg' : ''">
@@ -39,6 +40,7 @@ export function pwdValida(p: string, c: string): boolean {
 
 /** Port de cambiarPasswordVista.php (cambio de contraseÃ±a obligatorio). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-cambiar-password',
   imports: [FormsModule, RequisitosPwd],
   template: `
@@ -141,6 +143,7 @@ export class CambiarPassword implements OnInit {
 
 /** Port de solicitarCodigoVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-solicitar-codigo',
   imports: [FormsModule, RouterLink],
   template: `
@@ -188,6 +191,7 @@ export class SolicitarCodigo implements OnInit {
 
 /** Port de mensajeEnviadoVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-mensaje-enviado',
   imports: [RouterLink],
   template: `
@@ -210,6 +214,7 @@ export class MensajeEnviado implements OnInit {
 
 /** Port de resetPasswordVista.php + resetPasswordControlador */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reset-password',
   imports: [FormsModule, RequisitosPwd],
   template: `

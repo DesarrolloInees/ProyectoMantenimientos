@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { DecimalPipe, KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -8,6 +8,7 @@ import { Api } from '../../core/api';
 
 /** Port de configurarReporte.php (generarReporte?accion=configurar) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-generar-reporte',
   imports: [FormsModule],
   styles: [`
@@ -157,6 +158,7 @@ export class GenerarReporte implements OnInit {
 
 /** Port de reporteEjecutivoVista.php (Tablero Ejecutivo de Servicios) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-ejecutivo',
   imports: [FormsModule, RouterLink, DecimalPipe, KeyValuePipe],
   template: `

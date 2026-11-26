@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -10,6 +10,7 @@ import { DtAbajo, DtArriba, TablaDatos, TablaServidor, Th } from '../../shared/t
 
 /** Port de controlRemisionVerVista.php (DataTable serverSide) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-remision-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -115,6 +116,7 @@ export class RemisionVer implements OnInit {
 
 /** Port de controlRemisionCrearVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-remision-crear',
   imports: [FormsModule, RouterLink],
   template: `
@@ -206,6 +208,7 @@ export class RemisionCrear implements OnInit {
 
 /** Port de controlRemisionEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-remision-editar',
   imports: [FormsModule, RouterLink, SelectBuscar],
   template: `
@@ -283,15 +286,16 @@ export class RemisionEditar implements OnInit {
 
 /** Port de inventarioTecnicoVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-inventario-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
-    <div class="w-full px-4 md:px-6">
-      <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+    <div class="w-full px-0 sm:px-4 md:px-6">
+      <div class="bg-white p-4 md:p-6 rounded-xl shadow-md border border-gray-100">
         <div class="flex gap-2 items-center flex-wrap">
-          <form (submit)="pdf($event, fd.value, fh.value)" class="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
-            <input type="date" name="fecha_desde" #fd class="border rounded px-2 py-1 text-sm bg-white" placeholder="Desde" />
-            <input type="date" name="fecha_hasta" #fh class="border rounded px-2 py-1 text-sm bg-white" placeholder="Hasta" />
+          <form (submit)="pdf($event, fd.value, fh.value)" class="flex flex-wrap items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200 w-full sm:w-auto">
+            <input type="date" name="fecha_desde" #fd class="border rounded px-2 py-1 text-sm bg-white flex-1 min-w-[9rem]" placeholder="Desde" />
+            <input type="date" name="fecha_hasta" #fh class="border rounded px-2 py-1 text-sm bg-white flex-1 min-w-[9rem]" placeholder="Hasta" />
             <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-700 transition shadow-md flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
           </form>
           @if (dt.datos.length) {
@@ -405,6 +409,7 @@ export class InventarioVer implements OnInit {
 
 /** Port de inventarioTecnicoCrearVista.php (asignación masiva de stock) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-inventario-crear',
   imports: [FormsModule, RouterLink, SelectBuscar],
   template: `
@@ -515,6 +520,7 @@ export class InventarioCrear implements OnInit {
 
 /** Port de inventarioTecnicoEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-inventario-editar',
   imports: [FormsModule, RouterLink],
   template: `
@@ -584,6 +590,7 @@ export class InventarioEditar implements OnInit {
 
 /** Port de gestionDevolucionVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-gestion-devolucion',
   imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `

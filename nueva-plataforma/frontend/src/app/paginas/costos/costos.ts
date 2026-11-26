@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,6 +28,7 @@ const MENSAJES = `
 // COSTOS MOTORIZADOS — VER (costosVerVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-ver',
   imports: [RouterLink, DecimalPipe, DtArriba, DtAbajo, Th],
   template: `
@@ -125,6 +126,7 @@ export class CostosVer implements OnInit {
 const CAMPOS_MOTO = ['salario', 'auxilio_rodamiento', 'gasolina', 'bono_meta', 'horas_extra', 'auxilio_comunicacion'];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-crear',
   imports: [FormsModule, RouterLink],
   template: `
@@ -210,6 +212,7 @@ export class CostosCrear implements OnInit {
 // COSTOS MOTORIZADOS — EDITAR (costosEditarVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-editar',
   imports: [FormsModule, RouterLink, DecimalPipe],
   template: `
@@ -317,6 +320,7 @@ export class CostosEditar implements OnInit {
 // COSTOS ADMINISTRATIVOS — VER (costosAdministrativosVerVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-adm-ver',
   imports: [RouterLink, DecimalPipe, DtArriba, DtAbajo, Th],
   template: `
@@ -410,6 +414,7 @@ export class CostosAdministrativosVer implements OnInit {
 // COSTOS ADMINISTRATIVOS — CREAR (costosAdministrativosCrearVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-adm-crear',
   imports: [FormsModule, DecimalPipe],
   template: `
@@ -569,6 +574,7 @@ export class CostosAdministrativosCrear implements OnInit {
 // COSTOS ADMINISTRATIVOS — EDITAR (costosAdministrativosEditarVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-costos-adm-editar',
   imports: [FormsModule, RouterLink],
   template: `

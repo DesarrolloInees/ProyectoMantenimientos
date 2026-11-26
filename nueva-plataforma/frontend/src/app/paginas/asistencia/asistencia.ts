@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { Api } from '../../core/api';
 
 /**
@@ -7,6 +7,7 @@ import { Api } from '../../core/api';
  * y apuntan a los endpoints /api/asistencia?accion=...
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-asistencia',
   template: `
     <div class="asistencia-container">

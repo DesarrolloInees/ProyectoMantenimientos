@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -115,6 +115,7 @@ export const CATALOGOS: Record<string, CatUI> = {
 
 /** Listado (…VerVista.php) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-catalogo-ver',
   imports: [RouterLink, DtArriba, DtAbajo],
   template: `
@@ -210,6 +211,7 @@ export class CatalogoVer implements OnInit {
 
 /** Formulario Crear / Editar (…CrearVista.php / …EditarVista.php) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-catalogo-form',
   imports: [FormsModule, RouterLink],
   template: `

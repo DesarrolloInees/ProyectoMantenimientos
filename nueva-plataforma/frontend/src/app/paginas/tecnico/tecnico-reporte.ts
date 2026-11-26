@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
@@ -19,6 +19,7 @@ function fechaDmy(f: string) {
 
 /** Port de tecnicoReporteVIsta.php + js/tecnico/{tecnicoReporte,validaciones,autoGuardado,tecnicoNovedades}.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tecnico-reporte',
   imports: [FormsModule, SelectBuscar, FirmaCanvas, EvidenciasTecnico, RepuestosTecnico, NovedadesTecnico],
   template: `
@@ -122,7 +123,7 @@ function fechaDmy(f: string) {
           <textarea [(ngModel)]="f.novedad_estado_inicial" rows="2" maxlength="500" placeholder="Ej: máquina apagada, sin energía, no enciende..." class="w-full bg-white border border-gray-300 rounded-lg p-3 text-sm text-gray-800 shadow-sm outline-none focus:border-blue-500"></textarea>
           <div class="flex flex-wrap gap-2 mt-2">
             @for (r of rapidas; track r[0]) {
-              <button type="button" (click)="f.novedad_estado_inicial = r[1]" class="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-full px-3 py-1 transition">{{ r[0] }}</button>
+              <button type="button" (click)="f.novedad_estado_inicial = r[1]" class="text-[12px] font-bold bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-full px-3 py-1 min-h-[36px] transition">{{ r[0] }}</button>
             }
           </div>
         </div>
@@ -184,6 +185,7 @@ export class TecnicoReporte implements OnInit, OnDestroy {
   private api = inject(Api);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('rep') rep!: RepuestosTecnico;
   @ViewChild('nov') nov!: NovedadesTecnico;
@@ -230,6 +232,8 @@ export class TecnicoReporte implements OnInit, OnDestroy {
     this.f.hora_entrada = r.horaEntradaInicial || '';
     this.f.tiempo_servicio = '00:00';
 
+    // Pinta ya la orden para que existan novedades, repuestos, firma y evidencias antes de usarlos.
+    this.cdr.detectChanges();
     setTimeout(async () => {
       // Novedades ya registradas en el servidor
       const ids = await this.nov.consultar();
@@ -454,6 +458,7 @@ export class TecnicoReporte implements OnInit, OnDestroy {
 // EDITAR (tecnicoReporteEditarVista.php + validacionesEditar.js)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tecnico-reporte-editar',
   imports: [FormsModule, SelectBuscar, FirmaCanvas, EvidenciasTecnico, RepuestosTecnico, NovedadesTecnico],
   template: `
@@ -582,6 +587,7 @@ export class TecnicoReporteEditar implements OnInit {
   private api = inject(Api);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('rep') rep!: RepuestosTecnico;
   @ViewChild('nov') nov!: NovedadesTecnico;
@@ -639,6 +645,8 @@ export class TecnicoReporteEditar implements OnInit {
     (r.remisiones || []).forEach((x: any) => {
       if (x.numero_remision !== g.numero_remision) this.remisiones.push({ numero_remision: x.numero_remision, texto: x.numero_remision });
     });
+    // Pinta ya la orden para que existan novedades y repuestos antes de usarlos.
+    this.cdr.detectChanges();
     setTimeout(async () => {
       if (r.repuestosGuardados?.length > 0) this.rep.establecer(r.repuestosGuardados.map((x: any) => ({ id: x.id, nombre: x.nombre, cantidad: x.cantidad, origen: x.origen })));
       const ids = await this.nov.consultar();

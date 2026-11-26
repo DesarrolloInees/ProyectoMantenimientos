@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { KeyValuePipe } from '@angular/common';
 import { Api } from '../../core/api';
@@ -16,6 +16,7 @@ interface Herramienta {
  * y muestra el mismo resumen/reporte que mostraba la página PHP.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-herramientas-carga',
   imports: [FormsModule, KeyValuePipe],
   template: `

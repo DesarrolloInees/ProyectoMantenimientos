@@ -22,6 +22,8 @@
     "flatpickr": "^4.6.13",
     "frappe-gantt": "^0.6.1",
     "leaflet": "^1.9.4",
+    "lucide": "1.70.0",
+    "motion": "14.11.1",
     "pdfmake": "^0.3.14",
     "rxjs": "~7.8.0",
     "sweetalert2": "^11.26.25",

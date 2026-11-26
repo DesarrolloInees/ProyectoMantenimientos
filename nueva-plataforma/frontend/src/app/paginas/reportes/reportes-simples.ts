@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -18,6 +18,7 @@ function ymd(d: Date) {
 // REMISIONES SALTEADAS (remisionesPendientesVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-remisiones-pendientes',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -103,6 +104,7 @@ export class RemisionesPendientes implements OnInit {
 // DEVOLUCIONES (reporteDevolucionVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-devolucion',
   imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `
@@ -199,6 +201,7 @@ export class ReporteDevolucion implements OnInit {
 // MÁQUINAS POR TIPO (reporteMaquinasVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-maquinas',
   imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `
@@ -308,6 +311,7 @@ export class ReporteMaquinas implements OnInit {
 // TARIFAS MENSUALES (reporteTarifasVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reporte-tarifas',
   imports: [FormsModule, RouterLink],
   template: `

@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,6 +12,7 @@ import { SelectBuscar } from '../../shared/select-buscar';
 // ESTADO DE LA BASE DE DATOS (informacionBaseDatosVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-informacion-bd',
   imports: [DecimalPipe],
   template: `
@@ -113,6 +114,7 @@ export class InformacionBaseDatos implements OnInit, OnDestroy {
 // EXPORTAR REPORTE DE PUNTOS (exportarExcelVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-exportar-excel',
   imports: [RouterLink],
   template: `
@@ -197,6 +199,7 @@ export class ExportarExcel {
 // GEOLOCALIZAR PUNTOS (geolocalizarControlador.php - lote de prueba)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-geolocalizar',
   template: `
     <div class="w-full max-w-4xl mx-auto bg-white p-6 rounded-xl shadow border border-gray-100">
@@ -253,6 +256,7 @@ function icono(color: string) {
 const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c]!);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-rastreo-tecnico',
   imports: [FormsModule, SelectBuscar],
   styles: [`

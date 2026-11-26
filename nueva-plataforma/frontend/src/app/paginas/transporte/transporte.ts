@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
@@ -11,6 +11,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
  * Emite el id (si coincide con una opción) o el texto escrito, igual que el PHP.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-combo-libre',
   imports: [FormsModule],
   template: `
@@ -62,6 +63,7 @@ const ESTILOS = `
 // FORMULARIO CREAR / EDITAR (transporteCrearVista.php / transporteEditarVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-transporte-form',
   imports: [FormsModule, RouterLink, SelectBuscar, ComboLibre],
   styles: [ESTILOS],
@@ -335,6 +337,7 @@ export class TransporteForm implements OnInit {
 // GESTIÓN DE TRANSPORTES (transporteVerVista.php)
 // =====================================================================================
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-transporte-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `

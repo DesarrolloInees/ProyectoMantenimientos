@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -7,6 +7,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
 
 /** Port de serviciosPdfVista.php (listado + descarga masiva en ZIP por lotes) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-servicios-pdf',
   imports: [FormsModule, RouterLink, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `

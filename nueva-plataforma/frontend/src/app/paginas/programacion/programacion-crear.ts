@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -34,6 +34,7 @@ interface DiaCfg {
 
 /** Port de programacionCrearVista.php + js/programacion/{core,clientes-delegacion,calendario-semanal,maquinas-inactivas,modal-aledanios,previsualizacion}.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-programacion-crear',
   imports: [FormsModule, RouterLink],
   template: `

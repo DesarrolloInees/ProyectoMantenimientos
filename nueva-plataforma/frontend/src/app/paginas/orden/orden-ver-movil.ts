@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -10,6 +10,7 @@ const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP',
 
 /** Port de ordenVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-orden-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -102,6 +103,7 @@ export class OrdenVer implements OnInit {
 
 /** Port de ordenMovilVista.php (historial técnico móvil) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-orden-movil',
   imports: [FormsModule, SelectBuscar],
   template: `

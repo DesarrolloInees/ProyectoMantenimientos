@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import * as XLSX from 'xlsx';
@@ -23,6 +23,7 @@ const MODAL = `
 
 /** Port de maquinaVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-maquina-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -111,6 +112,7 @@ export class MaquinaVer implements OnInit {
 
 /** Port de maquinaCrearVista.php / maquinaEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-maquina-form',
   imports: [FormsModule, RouterLink, SelectBuscar],
   template: `
@@ -222,6 +224,7 @@ export class MaquinaForm implements OnInit {
 
 /** Port de puntoVerVista.php (con exportación Excel respetando el filtro) */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-punto-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -335,6 +338,7 @@ export class PuntoVer implements OnInit {
 
 /** Port de puntoCrearVista.php / puntoEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-punto-form',
   imports: [FormsModule, RouterLink],
   template: `

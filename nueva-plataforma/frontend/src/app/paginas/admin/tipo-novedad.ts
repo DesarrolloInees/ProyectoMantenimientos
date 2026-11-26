@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -7,6 +7,7 @@ import { DtAbajo, DtArriba, TablaDatos } from '../../shared/tabla';
 
 /** Port de tipoNovedadVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tipo-novedad-ver',
   imports: [RouterLink, DtArriba, DtAbajo],
   template: `
@@ -75,6 +76,7 @@ export class TipoNovedadVer implements OnInit {
 
 /** Port de tipoNovedadCrearVista.php y tipoNovedadEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tipo-novedad-form',
   imports: [FormsModule, RouterLink],
   template: `
@@ -171,6 +173,7 @@ export class TipoNovedadForm implements OnInit {
 
 /** Port de diasFestivosVerVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-festivos-ver',
   imports: [RouterLink],
   template: `
@@ -235,6 +238,7 @@ export class FestivosVer implements OnInit {
 
 /** Port de diasFestivosCrearVista.php / diasFestivosEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-festivos-form',
   imports: [FormsModule, RouterLink],
   template: `

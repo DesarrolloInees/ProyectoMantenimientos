@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -14,6 +14,7 @@ function fechaHora(f: any) {
 
 /** Port de solicitarInventarioTableroVista.php + solicitarInventarioVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-solicitar-inventario',
   imports: [FormsModule, RouterLink, SelectBuscar, DtArriba, DtAbajo, Th],
   template: `

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -7,6 +7,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
 
 /** Port de usuarioVerVista.php + js/usuario/usuarioVer.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuario-ver',
   imports: [RouterLink, DtArriba, DtAbajo, Th],
   template: `
@@ -111,6 +112,7 @@ const INPUT = 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md sha
 
 /** Port de usuarioCrearVista.php / usuarioEditarVista.php */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuario-form',
   imports: [FormsModule, RouterLink],
   template: `

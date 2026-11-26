@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
 import { SelectBuscar } from '../../shared/select-buscar';
@@ -73,6 +73,7 @@ function hoy(): string {
 
 /** Port de ordenCrearVista.php + js/orden/ordenCrear/*.js */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-orden-crear',
   imports: [FormsModule, SelectBuscar],
   styles: [
