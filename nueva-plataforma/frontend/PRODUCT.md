@@ -49,7 +49,8 @@ hojas de cálculo aparte.
   #2D7F3E, verde de Automatización #4BA844, grafito #182A36, azul claro #368ABA solo para detalles; tipografía
   Archivo; recurso gráfico de las tres franjas diagonales del corte de la nube; logos `public/marca/inees-logo.svg`
   (sobre claro) e `inees-logo-sobre-azul.svg`.
-- Se aplica primero a la experiencia del motorizado; las pantallas de oficina se pasan después.
+- Se aplicó primero a la experiencia del motorizado (23-11-2026) y el 26-11-2026 a toda la plataforma: ingreso,
+  pantallas de oficina y pantallas internas del motorizado (ver DESIGN.md › Oficina).
 - Los colores de estado conservan su significado con tonos de la marca; rojo y ámbar solo para alertas reales.
 
 ## Evidence on Hand

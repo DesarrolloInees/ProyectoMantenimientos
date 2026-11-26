@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { Api } from '../../core/api';
+import { temaGraficas } from '../../shared/marca';
 import { SelectBuscar } from '../../shared/select-buscar';
 import { DtAbajo, DtArriba, TablaDatos } from '../../shared/tabla';
 
@@ -44,7 +45,7 @@ function ymd(d: Date) {
       <div><h1 class="font-bold text-lg leading-tight">Control de Servicio</h1><p class="text-blue-200 text-xs">Monitoreo en tiempo real</p></div>
     </div>
     @if (error) {
-      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div></div>
+      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div></div>
     }
     @if (d && !error) {
       <div class="max-w-lg mx-auto p-3 space-y-4 mt-2 mb-24">
@@ -76,7 +77,7 @@ function ymd(d: Date) {
               }
             </div>
           </div>
-          <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] p-4 z-40 border-t border-gray-200">
+          <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(7,41,66,0.1)] p-4 z-40 border-t border-gray-200">
             <button type="button" (click)="finalizar()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-flag-checkered"></i> FINALIZAR SERVICIO</button>
           </div>
         } @else {
@@ -95,7 +96,7 @@ function ymd(d: Date) {
               <app-select-buscar [opciones]="d.tiposMantenimiento" valor="id_tipo_mantenimiento" texto="nombre_completo" placeholder="- Seleccione Tipo -" [(ngModel)]="idTipo" />
             </div>
           </div>
-          <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] p-4 z-40 border-t border-gray-200">
+          <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(7,41,66,0.1)] p-4 z-40 border-t border-gray-200">
             <button type="button" (click)="iniciar()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-play"></i> INICIAR CRONÓMETRO</button>
           </div>
         }
@@ -166,7 +167,7 @@ export class CronometroCrear implements OnInit, OnDestroy {
       alert('ℹ️ ' + r.message);
       this.bloqueado = true;
     } else if (r.status === 'limit_reached') {
-      alert('⚠️ ' + r.message);
+      alert(r.message);
       this.bloqueado = true;
     }
   }
@@ -182,7 +183,7 @@ export class CronometroCrear implements OnInit, OnDestroy {
   }
   async iniciar() {
     if (!this.idCliente || !this.idPunto || !this.idTipo) {
-      alert('⚠️ Por favor completa todos los campos para iniciar.');
+      alert('Por favor completa todos los campos para iniciar.');
       return;
     }
     if (!confirm('¿Estás seguro de iniciar el servicio ahora mismo?')) return;
@@ -195,7 +196,7 @@ export class CronometroCrear implements OnInit, OnDestroy {
   }
   async finalizar() {
     if (this.requiereJustificacion && !this.justificacion.trim()) {
-      alert('⚠️ El tiempo real supera el estimado para este servicio. Por favor, escribe la justificación del retraso.');
+      alert('El tiempo real supera el estimado para este servicio. Por favor, escribe la justificación del retraso.');
       return;
     }
     if (!confirm('¿Terminaste el servicio? Esto detendrá el cronómetro permanentemente.')) return;
@@ -228,7 +229,7 @@ export class CronometroCrear implements OnInit, OnDestroy {
     </div>
     <div class="max-w-lg mx-auto p-3 mt-2 space-y-4">
       @if (error) {
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div>
+        <div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div>
       } @else if (cargado && !lista.length) {
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center mt-10">
           <i class="fas fa-stopwatch text-gray-300 text-5xl mb-3"></i>
@@ -353,10 +354,10 @@ export class CronometroHistorial implements OnInit {
         </form>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-gradient-to-r from-green-500 to-green-700 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full animate-pulse"><i class="fas fa-motorcycle text-2xl"></i></div><div><p class="text-green-100 text-xs font-semibold uppercase">Técnicos Activos</p><h3 class="text-2xl font-bold">{{ r?.totalActivos ?? 0 }}</h3></div></div>
-        <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-check-double text-2xl"></i></div><div><p class="text-blue-100 text-xs font-semibold uppercase">Servicios Terminados</p><h3 class="text-2xl font-bold">{{ r?.totalFinalizados ?? 0 }}</h3></div></div>
-        <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-exchange-alt text-2xl"></i></div><div><p class="text-amber-100 text-xs font-semibold uppercase">Servicios Modificados</p><h3 class="text-2xl font-bold">{{ r?.totalModificados ?? 0 }}</h3></div></div>
-        <div class="bg-gradient-to-r from-red-500 to-rose-700 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-stopwatch text-2xl"></i></div><div><p class="text-red-100 text-xs font-semibold uppercase">Retrasos (Fuera Meta)</p><h3 class="text-2xl font-bold">{{ r?.totalRetrasados ?? 0 }}</h3></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-motorcycle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Técnicos activos</p><p class="o-cifra-valor">{{ r?.totalActivos ?? 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-check-double" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Servicios terminados</p><p class="o-cifra-valor">{{ r?.totalFinalizados ?? 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-ambar"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Servicios modificados</p><p class="o-cifra-valor">{{ r?.totalModificados ?? 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-rojo"><i class="fas fa-stopwatch" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Retrasos (fuera meta)</p><p class="o-cifra-valor">{{ r?.totalRetrasados ?? 0 }}</p></div></div>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="p-2 overflow-x-auto">
@@ -506,7 +507,7 @@ export class CronometroAdmin implements OnInit, OnDestroy {
             <button type="button" (click)="preset('semana')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-2 px-3 rounded-lg border border-gray-300 transition">Esta Semana</button>
             <button type="button" (click)="preset('mes')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-2 px-3 rounded-lg border border-gray-300 transition">Este Mes</button>
             <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm flex items-center gap-2 text-sm ml-2"><i class="fas fa-filter"></i> Generar</button>
-            <button type="button" (click)="pdf()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button type="button" (click)="pdf()" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-bold py-2 px-4 rounded-lg flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
             <button type="button" (click)="excel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-excel"></i> Excel</button>
           </div>
         </form>
@@ -629,6 +630,7 @@ export class CronometroReportes implements OnInit, OnDestroy {
   private dibujar() {
     this.chart?.destroy();
     if (!this.grafica) return;
+    temaGraficas(Chart);
     const metaRango = Number(this.r.metaTotalServicios);
     this.chart = new Chart(this.grafica.nativeElement, {
       type: 'bar',

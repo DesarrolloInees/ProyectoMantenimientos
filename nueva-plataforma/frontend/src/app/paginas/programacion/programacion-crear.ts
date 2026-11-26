@@ -40,10 +40,10 @@ interface DiaCfg {
   template: `
     <div class="w-full max-w-4xl mx-auto">
       @if (mensajeExito) {
-        <div class="bg-green-100 text-green-800 p-4 rounded-lg mb-4 shadow-md border-l-4 border-green-500"><i class="fas fa-check-circle mr-2"></i>{{ mensajeExito }}</div>
+        <div class="bg-green-100 text-green-800 p-4 rounded-lg mb-4 shadow-md"><i class="fas fa-check-circle mr-2"></i>{{ mensajeExito }}</div>
       }
       @if (errores.length) {
-        <div class="bg-red-100 text-red-800 p-4 rounded-lg mb-4 shadow-md border-l-4 border-red-500">
+        <div class="bg-red-100 text-red-800 p-4 rounded-lg mb-4 shadow-md">
           <i class="fas fa-exclamation-triangle mr-2"></i>
           @for (e of errores; track $index) { <div>{{ e }}</div> }
         </div>
@@ -52,7 +52,7 @@ interface DiaCfg {
       @if (propuesta.length) {
         <!-- ===================== PREVISUALIZACIÓN ===================== -->
         <div class="bg-white rounded-xl shadow-lg border-2 border-indigo-300 overflow-hidden">
-          <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 p-5 flex justify-between items-center text-white">
+          <div class="bg-blue-800 p-5 flex justify-between items-center text-white">
             <div>
               <h2 class="text-2xl font-bold"><i class="fas fa-calendar-check mr-2"></i> Previsualización de Rutas</h2>
               <p class="text-sm text-indigo-200 mt-1">Revise y edite antes de aprobar</p>
@@ -67,7 +67,7 @@ interface DiaCfg {
               <tbody>
                 @for (p of propuesta; track p._k; let i = $index) {
                   @if (i === 0 || propuesta[i - 1].fechaGrupo !== p.fechaGrupo) {
-                    <tr class="bg-gradient-to-r from-indigo-100 to-blue-50 border-y-2 border-indigo-300">
+                    <tr class="bg-blue-50 border-y border-blue-200">
                       <td colspan="5" class="px-6 py-3 font-bold text-gray-800 text-sm uppercase tracking-wide">
                         <i class="fas fa-calendar-day mr-2 text-indigo-600"></i> {{ encabezadoFecha(p.fechaGrupo) }}
                         <span class="ml-3 text-xs bg-indigo-600 text-white px-3 py-1 rounded-full">{{ conteoDia[p.fechaGrupo] }} servicio{{ conteoDia[p.fechaGrupo] != 1 ? 's' : '' }}</span>
@@ -97,7 +97,7 @@ interface DiaCfg {
           </div>
           <div class="p-6 bg-gray-50 border-t flex justify-between items-center">
             <button type="button" (click)="volverConfig()" class="px-6 py-3 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 rounded-lg font-bold transition"><i class="fas fa-arrow-left mr-2"></i> Volver para Agregar Más</button>
-            <button type="button" [disabled]="guardando" (click)="aprobar()" class="px-8 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 font-bold shadow-lg">
+            <button type="button" [disabled]="guardando" (click)="aprobar()" class="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold shadow">
               @if (guardando) { <i class="fas fa-spinner fa-spin mr-2"></i> Guardando... } @else { <i class="fas fa-check-circle mr-2"></i> Aprobar y Crear Órdenes }
             </button>
           </div>
@@ -111,7 +111,7 @@ interface DiaCfg {
               <span class="ml-2 text-sm font-normal text-red-600">({{ inactivas.length }} encontradas)</span>
               @if (selInactivas.size > 0) { <span class="ml-2 text-sm font-normal"><span class="bg-red-600 text-white px-2 py-1 rounded-full text-xs">{{ selInactivas.size }} seleccionada{{ selInactivas.size > 1 ? 's' : '' }}</span></span> }
             </h2>
-            <p class="text-sm text-gray-600 mb-4 bg-red-50 p-3 rounded border-l-4 border-red-400">
+            <p class="text-sm text-gray-600 mb-4 bg-red-50 p-3 rounded-md">
               <i class="fas fa-info-circle mr-1"></i> Selecciona una o varias máquinas para buscar <strong>puntos aledaños</strong> — si marcas máquinas de <strong>zonas distintas</strong>, aparece un botón abajo para verlas todas juntas en el mismo modal.
               <br /><span class="text-xs text-gray-500">Los puntos que no se programen tendrán su máquina restaurada automáticamente a "Operativo" al aprobar la programación.</span>
             </p>
@@ -137,7 +137,7 @@ interface DiaCfg {
                     @for (m of g.maquinas; track m.id_maquina) {
                       <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg mb-2 border border-red-100 hover:shadow-md transition">
                         <div class="flex items-center space-x-3">
-                          <input type="checkbox" class="w-5 h-5 text-red-600 rounded border-red-300" [checked]="selInactivas.has('' + m.id_punto)" (change)="alternarInactiva(m, $any($event.target).checked)" />
+                          <input type="checkbox" class="w-5 h-5 text-red-600 rounded border-red-300" [checked]="selInactivas.has(m.id_punto)" (change)="alternarInactiva(m, $any($event.target).checked)" />
                           <div>
                             <div class="font-bold text-gray-900 text-sm">{{ m.nombre_punto }} <span class="ml-1 text-xs bg-red-600 text-white px-1.5 rounded">FUERA DE SERVICIO</span></div>
                             <div class="text-xs text-gray-600">{{ m.nombre_cliente }} | {{ m.device_id }} | {{ m.nombre_tipo_maquina }}</div>
@@ -158,7 +158,7 @@ interface DiaCfg {
             </div>
           }
         } @else if (cargado) {
-          <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-lg mb-6">
+          <div class="bg-green-50 p-4 rounded-lg mb-6">
             <p class="font-bold text-green-800"><i class="fas fa-check-circle mr-1"></i> No hay maquinas fuera de servicio actualmente.</p>
             <p class="text-sm text-green-700">Puedes importar un Excel en <a routerLink="/importarEstadoMaquina" class="underline font-bold">Importar Estado Maquinas</a> para marcarlas.</p>
           </div>
@@ -188,7 +188,7 @@ interface DiaCfg {
                 <div class="border border-gray-300 rounded-lg p-3 bg-white max-h-48 overflow-y-auto">
                   @for (c of clientes; track c.id_cliente) {
                     <label class="flex items-start space-x-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
-                      <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded border-gray-300" [checked]="clientesMarcados.has('' + c.id_cliente)" (change)="alternarCliente(c.id_cliente, $any($event.target).checked)" />
+                      <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded border-gray-300" [checked]="clientesMarcados.has(c.id_cliente)" (change)="alternarCliente(c.id_cliente, $any($event.target).checked)" />
                       <span class="text-sm text-gray-700 flex-1"><strong>{{ c.nombre_cliente }}</strong> <span class="text-gray-500">({{ c.puntos_pendientes }} puntos pendientes)</span></span>
                     </label>
                   }
@@ -211,7 +211,7 @@ interface DiaCfg {
 
           <!-- ===================== PASO 2: CALENDARIO SEMANAL ===================== -->
           @if (delegacion && zonas.length) {
-            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border-2 border-blue-300 mb-6 mt-6">
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-200 mb-6 mt-6">
               <h3 class="font-bold text-blue-900 mb-4 text-lg"><i class="fas fa-calendar-week mr-2"></i> Configuración del Calendario Semanal</h3>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                 <div><label class="text-sm font-semibold text-gray-700 mb-2 block">Fecha de Inicio *</label><input type="date" [(ngModel)]="fechaInicio" class="w-full border border-gray-300 rounded-lg p-2" /></div>
@@ -220,7 +220,7 @@ interface DiaCfg {
               </div>
               <div class="bg-white p-6 rounded-lg shadow-md">
                 <h4 class="font-bold text-gray-800 mb-2 flex items-center"><i class="fas fa-route mr-2 text-indigo-600"></i> Planificación Semanal de Rutas</h4>
-                <p class="text-sm text-gray-600 mb-4 bg-blue-50 p-3 rounded border-l-4 border-blue-400">
+                <p class="text-sm text-gray-600 mb-4 bg-blue-50 p-3 rounded-md">
                   <i class="fas fa-info-circle mr-1"></i> <strong>Ejemplo:</strong> Juan Pérez puede trabajar <strong>Lunes: Sur + Sur Oriente</strong>, <strong>Martes: Sur Occidente + Sur</strong>, etc.
                   <br /><span class="text-xs">Cada día puede tener diferentes combinaciones de zonas para el mismo técnico.</span>
                 </p>
@@ -284,13 +284,13 @@ interface DiaCfg {
                 </div>
               </div>
               <div class="mt-6 text-center">
-                <button type="button" [disabled]="enviando" (click)="generar()" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-10 py-4 rounded-lg font-bold text-lg shadow-xl hover:from-blue-700 hover:to-blue-800">
+                <button type="button" [disabled]="enviando" (click)="generar()" class="bg-green-600 text-white px-10 py-4 rounded-lg font-bold text-lg shadow hover:bg-green-700">
                   <i class="fas mr-2" [class]="enviando ? 'fa-spinner fa-spin' : 'fa-magic'"></i> Generar Programación de Rutas
                 </button>
               </div>
             </div>
           } @else if (delegacion && cargado) {
-            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg"><p class="font-bold text-yellow-800">No hay zonas disponibles en esta delegación</p></div>
+            <div class="bg-yellow-50 p-6 rounded-lg"><p class="font-bold text-yellow-800">No hay zonas disponibles en esta delegación</p></div>
           }
         </div>
       }
@@ -300,7 +300,7 @@ interface DiaCfg {
     @if (modalAled) {
       <div class="fixed inset-0 z-50 bg-black bg-opacity-60 flex items-center justify-center p-4">
         <div class="bg-gray-50 rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-300">
-          <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-6 py-4 flex justify-between items-center shadow-md">
+          <div class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center shadow-md">
             <h3 class="font-bold text-lg flex items-center"><i class="fas fa-map-marked-alt mr-2 text-blue-200"></i> Puntos en Zona(s): <span class="text-blue-100 ml-1">{{ aledZonas }}</span></h3>
             <button type="button" (click)="modalAled = false" class="text-white hover:text-red-300 transition"><i class="fas fa-times text-2xl"></i></button>
           </div>
@@ -310,7 +310,7 @@ interface DiaCfg {
             } @else if (aledError) {
               <div class="bg-red-100 text-red-800 p-4 rounded-lg font-bold"><i class="fas fa-exclamation-triangle mr-2"></i> {{ aledError }}</div>
             } @else if (!aledPuntos.length) {
-              <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg shadow-sm"><p class="font-bold text-yellow-800 text-lg"><i class="fas fa-info-circle mr-2"></i> No hay puntos pendientes en esta zona.</p></div>
+              <div class="bg-yellow-50 p-6 rounded-lg shadow-sm"><p class="font-bold text-yellow-800 text-lg"><i class="fas fa-info-circle mr-2"></i> No hay puntos pendientes en esta zona.</p></div>
             } @else {
               <div class="flex justify-between items-center mb-5 bg-white p-3 rounded-lg shadow-sm border border-gray-200">
                 <p class="text-gray-800 font-semibold text-sm">Selecciona los puntos y asigna fecha/técnico:</p>
@@ -335,7 +335,7 @@ interface DiaCfg {
                         </div>
                       </div>
                       <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-[11px] text-gray-500 font-semibold">
-                        <span><i class="fas fa-calendar-check text-green-500 mr-1"></i> Último: {{ p.fecha_ultima_visita ? ('' + p.fecha_ultima_visita).split(' ')[0] : 'Sin Registro' }}</span>
+                        <span><i class="fas fa-calendar-check text-green-500 mr-1"></i> Último: {{ p.fecha_ultima_visita ? (p.fecha_ultima_visita).split(' ')[0] : 'Sin Registro' }}</span>
                         <span class="px-2 py-0.5 bg-orange-50 text-orange-600 rounded-full"><i class="fas fa-clock mr-1"></i> {{ p.dias_sin_visita || '0' }} días</span>
                       </div>
                     </div>
@@ -366,7 +366,7 @@ interface DiaCfg {
     @if (diaModal) {
       <div class="fixed inset-0 z-50 bg-black bg-opacity-60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-200">
-          <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white px-6 py-4 flex justify-between items-center shadow-md">
+          <div class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center shadow-md">
             <div>
               <h3 class="font-bold text-lg flex items-center"><i class="fas fa-calendar-check mr-2 text-indigo-200"></i> Seleccionar Puntos para <span class="text-yellow-300 ml-1 font-extrabold">{{ cap(diaModal) }}</span></h3>
               <p class="text-xs text-indigo-100 mt-0.5">Técnico: <strong class="text-white">{{ nombreTecnico(cal[diaModal].tecnico) }}</strong> | Zona(s): <strong class="text-white">{{ zonasDe(diaModal).join(', ') }}</strong></p>
@@ -389,7 +389,7 @@ interface DiaCfg {
             } @else if (diaError) {
               <div class="bg-red-100 text-red-800 p-4 rounded-lg font-bold"><i class="fas fa-exclamation-triangle mr-2"></i> {{ diaError }}</div>
             } @else if (!diaPuntos.length) {
-              <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg shadow-sm text-center">
+              <div class="bg-yellow-50 p-6 rounded-lg shadow-sm text-center">
                 <p class="font-bold text-yellow-800 text-base"><i class="fas fa-info-circle mr-2"></i> No se encontraron puntos pendientes en la(s) zona(s) seleccionada(s).</p>
                 <p class="text-xs text-yellow-700 mt-1">Verifica que los clientes tengan puntos pendientes o que no estén ya programados en otras órdenes activas.</p>
               </div>
@@ -417,7 +417,7 @@ interface DiaCfg {
                         </div>
                       </div>
                       <div class="mt-2.5 pt-2 border-t border-gray-100 flex justify-between items-center text-[11px] text-gray-500">
-                        <span><i class="fas fa-calendar-check text-green-500 mr-1"></i> Último: {{ p.fecha_ultima_visita ? ('' + p.fecha_ultima_visita).split(' ')[0] : 'Sin registro' }}</span>
+                        <span><i class="fas fa-calendar-check text-green-500 mr-1"></i> Último: {{ p.fecha_ultima_visita ? (p.fecha_ultima_visita).split(' ')[0] : 'Sin registro' }}</span>
                         <span class="px-2 py-0.5 bg-orange-50 text-orange-600 rounded-full font-semibold"><i class="fas fa-clock mr-1"></i> {{ p.dias_sin_visita || '0' }} días</span>
                       </div>
                     </div>
@@ -430,7 +430,7 @@ interface DiaCfg {
             <div class="text-sm font-semibold text-gray-700 flex items-center"><i class="fas fa-map-pin mr-2 text-indigo-600"></i> <span><strong>{{ seleccionadosModal }}</strong> punto(s) seleccionado(s)</span></div>
             <div class="flex space-x-2">
               <button type="button" (click)="cerrarModalDia()" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-bold text-sm transition">Cancelar</button>
-              <button type="button" (click)="guardarModalDia()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-sm shadow-md transition flex items-center"><i class="fas fa-check mr-2"></i> Confirmar Puntos para este Día</button>
+              <button type="button" (click)="guardarModalDia()" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold text-sm shadow-md transition flex items-center"><i class="fas fa-check mr-2"></i> Confirmar Puntos para este Día</button>
             </div>
           </div>
         </div>
@@ -577,7 +577,7 @@ export class ProgramacionCrear implements OnInit, OnDestroy {
   todasZonasDia(dia: string, m: boolean) {
     if (!this.zonas.length) return;
     if (!this.cal[dia].tecnico) {
-      alert('⚠️ Primero selecciona un técnico para este día; después podrás marcar las zonas.');
+      alert('Primero selecciona un técnico para este día; después podrás marcar las zonas.');
       return;
     }
     this.cal[dia].zonas = m ? new Set(this.zonas) : new Set();
@@ -592,12 +592,12 @@ export class ProgramacionCrear implements OnInit, OnDestroy {
 
   async abrirModalDia(dia: string) {
     if (!this.cal[dia].tecnico) {
-      alert('⚠️ Primero debes seleccionar un técnico para este día.');
+      alert('Primero debes seleccionar un técnico para este día.');
       return;
     }
     const zonas = this.zonasDe(dia);
     if (!zonas.length) {
-      alert('⚠️ Marca al menos una zona para este día antes de elegir los puntos.');
+      alert('Marca al menos una zona para este día antes de elegir los puntos.');
       return;
     }
     this.diaModal = dia;
@@ -658,17 +658,17 @@ export class ProgramacionCrear implements OnInit, OnDestroy {
       } else if (c.tecnico && c.zonas.size === 0) errs.push(`${cap(d)}: Tiene técnico seleccionado pero ninguna zona marcada.`);
     });
     if (!valida) {
-      alert('⚠️ Debes configurar al menos un día con técnico, zonas y puntos seleccionados para continuar.');
+      alert('Debes configurar al menos un día con técnico, zonas y puntos seleccionados para continuar.');
       return;
     }
     if (errs.length) {
-      alert('⚠️ Por favor completa los siguientes días antes de continuar:\n\n• ' + errs.join('\n• '));
+      alert('Por favor completa los siguientes días antes de continuar:\n\n• ' + errs.join('\n• '));
       return;
     }
     let resumen = 'Se generará la previsualización con la siguiente asignación:\n\n';
     DIAS.forEach((d) => {
       const c = this.cal[d];
-      if (c.tecnico && c.puntos.length > 0) resumen += `✓ ${cap(d)}: ${this.nombreTecnico(c.tecnico)} → ${c.puntos.length} punto(s) en [${this.zonasDe(d).join(' + ')}]\n`;
+      if (c.tecnico && c.puntos.length > 0) resumen += `${cap(d)}: ${this.nombreTecnico(c.tecnico)} → ${c.puntos.length} punto(s) en [${this.zonasDe(d).join(' + ')}]\n`;
     });
     resumen += `\nTotal de servicios a programar: ${total}\n\n¿Deseas continuar a la Previsualización de Rutas?`;
     if (!confirm(resumen)) return;
@@ -806,13 +806,13 @@ export class ProgramacionCrear implements OnInit, OnDestroy {
   async agregarAled() {
     const sel = this.aledPuntos.filter((p) => p._sel);
     if (!sel.length) return alert('No has seleccionado ningún punto.');
-    if (sel.some((p) => !p._fecha || !p._tecnico)) return alert('⚠️ Asigna Fecha de Visita y Técnico a todos los puntos seleccionados.');
+    if (sel.some((p) => !p._fecha || !p._tecnico)) return alert('Asigna Fecha de Visita y Técnico a todos los puntos seleccionados.');
     const nuevos = sel.map((p) => ({ id_punto: String(p.id_punto), fecha_visita: p._fecha, id_tecnico: p._tecnico }));
 
     // Con el calendario semanal visible (formCalendario) se vinculan como puntos extra
     if (!this.propuesta.length && this.delegacion && this.zonas.length) {
       this.extraAledanios = nuevos.map((n) => n.id_punto);
-      alert(`✅ Se vincularon ${nuevos.length} punto(s) inactivo(s) a la programación semanal.`);
+      alert(`Se vincularon ${nuevos.length} punto(s) inactivo(s) a la programación semanal.`);
       this.modalAled = false;
       return;
     }

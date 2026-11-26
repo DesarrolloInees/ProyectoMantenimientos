@@ -45,7 +45,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
                       <td class="py-4 px-4 text-center"><span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full border border-green-200">Activo</span></td>
                       <td class="py-4 px-4 text-center whitespace-nowrap">
                         <div class="flex justify-center items-center space-x-2">
-                          <a [routerLink]="'/clienteEditar/' + c.id_cliente" class="p-2 w-8 h-8 flex items-center justify-center bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200 transition-colors border border-yellow-200"><i class="fas fa-edit text-xs"></i></a>
+                          <a [routerLink]="'/clienteEditar/' + c.id_cliente" class="p-2 w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors border border-blue-200"><i class="fas fa-edit text-xs"></i></a>
                           <button (click)="idEliminar = c.id_cliente" class="p-2 w-8 h-8 flex items-center justify-center bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors border border-red-200"><i class="fas fa-trash-alt text-xs"></i></button>
                         </div>
                       </td>
@@ -128,7 +128,7 @@ export class ClienteVer implements OnInit {
             }
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm" role="alert">
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm" role="alert">
               <p class="font-bold">¡Error!</p>
               <ul class="list-disc list-inside ml-2 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
             </div>
@@ -170,7 +170,7 @@ export class ClienteVer implements OnInit {
               @if (editar) {
                 <button type="submit" class="px-8 py-3 bg-yellow-500 text-white font-bold rounded-lg shadow-md hover:bg-yellow-600 transition-all transform hover:-translate-y-1"><i class="fas fa-sync-alt mr-2"></i> Actualizar Cliente</button>
               } @else {
-                <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Cliente</button>
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Cliente</button>
               }
             </div>
           </form>

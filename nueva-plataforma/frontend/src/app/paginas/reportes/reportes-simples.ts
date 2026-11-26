@@ -64,7 +64,7 @@ function ymd(d: Date) {
                   <td class="px-6 py-4 text-center"><span class="bg-orange-100 text-orange-800 text-xs font-bold px-2.5 py-0.5 rounded border border-orange-200">Salteada</span></td>
                   <td class="px-6 py-4 text-right">
                     <div class="flex justify-end gap-2">
-                      <button (click)="cambiar(p, 'ANULADA', '¿Confirmas ANULAR la remisión #' + p.numero_remision + '?')" class="text-white bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded shadow text-xs font-bold transition flex items-center gap-1"><i class="fas fa-ban"></i> Anular</button>
+                      <button (click)="cambiar(p, 'ANULADA', '¿Confirmas ANULAR la remisión #' + p.numero_remision + '?')" class="text-red-700 bg-red-100 hover:bg-red-200 border border-red-200 px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1"><i class="fas fa-ban"></i> Anular</button>
                       <button (click)="cambiar(p, 'USADA', '¿Marcar #' + p.numero_remision + ' como USADA?')" class="text-green-600 hover:text-green-800 bg-green-50 hover:bg-green-100 p-2 rounded transition border border-green-200" title="Marcar como Usada"><i class="fas fa-check"></i></button>
                     </div>
                   </td>
@@ -126,7 +126,7 @@ export class RemisionesPendientes implements OnInit {
           </div>
           <div><label class="block text-sm font-bold text-gray-700 mb-1">Desde</label><input type="date" [(ngModel)]="f.fecha_inicio" class="w-full px-3 py-2 border border-gray-300 rounded-lg" /></div>
           <div><label class="block text-sm font-bold text-gray-700 mb-1">Hasta</label><input type="date" [(ngModel)]="f.fecha_fin" class="w-full px-3 py-2 border border-gray-300 rounded-lg" /></div>
-          <div><button type="button" (click)="consultar()" class="w-full py-2 px-4 bg-orange-600 text-white font-bold rounded-lg shadow hover:bg-orange-700 transition-all"><i class="fas fa-search mr-2"></i> Consultar Pendientes</button></div>
+          <div><button type="button" (click)="consultar()" class="w-full py-2 px-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition-all"><i class="fas fa-search mr-2"></i> Consultar Pendientes</button></div>
         </div>
       </div>
       @if (dt.datos.length) {

@@ -41,7 +41,7 @@ function difHoras(ini: string, fin: string) {
           </div>
           @if (dt.datos.length) {
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" (click)="pdf()" class="bg-red-600 text-white px-4 py-2 rounded font-bold hover:bg-red-700 shadow flex items-center gap-2 transform hover:scale-105 transition"><i class="fas fa-file-pdf"></i> PDF del Día</button>
+              <button type="button" (click)="pdf()" class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded font-bold hover:bg-gray-100 flex items-center gap-2 transition"><i class="fas fa-file-pdf"></i> PDF del Día</button>
               <button type="button" (click)="excel()" class="bg-green-600 text-white px-4 py-2 rounded font-bold hover:bg-green-700 shadow flex items-center gap-2 transform hover:scale-105 transition"><i class="fas fa-file-excel"></i> Exportar Excel</button>
             </div>
           }
@@ -97,7 +97,7 @@ function difHoras(ini: string, fin: string) {
                     <td class="py-3 px-4 font-mono font-bold text-blue-600">{{ r.numero_remision ?? 'N/A' }}</td>
                     <td class="py-3 px-4"><div class="font-bold text-gray-800">{{ r.nombre_cliente }}</div><div class="text-xs text-gray-500">{{ r.nombre_punto }}</div></td>
                     <td class="py-3 px-4"><div class="text-xs font-mono bg-gray-100 px-2 py-1 rounded inline-block">{{ r.device_id }}</div></td>
-                    <td class="py-3 px-4 text-gray-600 italic">{{ ('' + (r.actividades_realizadas ?? '')).substring(0, 50) }}...</td>
+                    <td class="py-3 px-4 text-gray-600 italic">{{ ((r.actividades_realizadas ?? '')).substring(0, 50) }}...</td>
                     <td class="py-3 px-4 text-right font-bold text-gray-700">\${{ n2(r.valor_servicio) }}</td>
                   </tr>
                 }
@@ -107,7 +107,7 @@ function difHoras(ini: string, fin: string) {
           <app-dt-abajo [dt]="dt" />
         </div>
       } @else if (mensaje) {
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded"><p class="text-yellow-700">{{ mensaje }}</p></div>
+        <div class="bg-yellow-50 p-4 rounded-md"><p class="text-yellow-700">{{ mensaje }}</p></div>
       }
     </div>
   `

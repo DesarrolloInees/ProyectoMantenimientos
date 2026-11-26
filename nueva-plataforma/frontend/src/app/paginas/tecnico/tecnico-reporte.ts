@@ -35,7 +35,7 @@ function fechaDmy(f: string) {
       <div class="max-w-lg mx-auto p-3 space-y-4 mt-2 mb-24">
         @if (modificado) {
           <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
-            <strong class="font-bold">⚠️ ¡Atención!</strong>
+            <strong class="font-bold">¡Atención!</strong>
             <span class="block sm:inline">Este servicio fue modificado por otro usuario. <a href="#" (click)="recargar($event)" class="underline font-bold">Recarga la página</a> para ver los cambios antes de guardar.</span>
           </div>
         }
@@ -68,7 +68,7 @@ function fechaDmy(f: string) {
           </div>
           <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
             <div>
-              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Hora (Entrada) @if (d.horaEntradaInicial) { <span class="text-green-600 text-[9px] font-bold ml-1">✅ Auto</span> }</label>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Hora (Entrada) @if (d.horaEntradaInicial) { <span class="text-green-600 text-[9px] font-bold ml-1">Auto</span> }</label>
               <input type="text" inputmode="numeric" placeholder="HH:MM (ej: 1330)" maxlength="5" [(ngModel)]="f.hora_entrada" (input)="soloHora($event, 'hora_entrada')" (blur)="blurHora('hora_entrada')" class="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 font-bold shadow-sm outline-none focus:border-blue-500" />
             </div>
             <div>
@@ -171,7 +171,7 @@ function fechaDmy(f: string) {
         </div>
       </div>
 
-      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] p-4 z-40 border-t border-gray-200">
+      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(7,41,66,0.1)] p-4 z-40 border-t border-gray-200">
         <button type="button" [disabled]="enviando" (click)="validarYEnviar()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2">
           @if (enviando) { <i class="fas fa-spinner fa-spin"></i> PROCESANDO... } @else { <i class="fas fa-check-circle"></i> GUARDAR Y FINALIZAR }
         </button>
@@ -316,8 +316,8 @@ export class TecnicoReporte implements OnInit, OnDestroy {
       text: 'Tienes información sin guardar de una visita anterior a esta orden. ¿Quieres recuperarla o empezar de cero?',
       icon: 'info',
       showCancelButton: true,
-      confirmButtonColor: '#2563eb',
-      cancelButtonColor: '#d33',
+      confirmButtonColor: '#0b5591',
+      cancelButtonColor: '#c2362b',
       confirmButtonText: '<i class="fas fa-undo"></i> Sí, recuperar datos',
       cancelButtonText: '<i class="fas fa-trash"></i> No, empezar de cero',
       allowOutsideClick: false
@@ -360,36 +360,36 @@ export class TecnicoReporte implements OnInit, OnDestroy {
     const hayFirma = this.firma.tieneFirma();
     if (hayFirma) this.firmaBase64 = this.firma.dataUrl();
     if (!hayFirma && !this.firmaBase64) {
-      alert('⚠️ Por favor, realiza la firma del cliente en el cuadro de arriba.');
+      alert('Por favor, realiza la firma del cliente en el cuadro de arriba.');
       return;
     }
     let tiempo = this.f.tiempo_servicio;
     if (tiempo === '00:00') {
       tiempo = this.f.tiempo_servicio = calcularTiempo(this.f.hora_entrada, this.f.hora_salida);
       if (tiempo === '00:00' && !(this.f.hora_entrada && this.f.hora_salida)) {
-        alert('⚠️ Por favor, selecciona la hora de entrada y salida antes de guardar.');
+        alert('Por favor, selecciona la hora de entrada y salida antes de guardar.');
         return;
       }
     }
-    if (!this.f.id_tipo_mantenimiento) return alert('⚠️ Por favor, selecciona el Tipo de Servicio.');
-    if (!this.f.numero_remision) return alert('⚠️ Por favor, selecciona un número de remisión.');
+    if (!this.f.id_tipo_mantenimiento) return alert('Por favor, selecciona el Tipo de Servicio.');
+    if (!this.f.numero_remision) return alert('Por favor, selecciona un número de remisión.');
     const totalFotos = this.ev?.total || 0;
-    if (totalFotos < 8 && !confirm('⚠️ Solo has subido ' + totalFotos + ' fotos. Se recomiendan mínimo 8 fotos (Antes, Remisión, Después). ¿Deseas continuar?')) return;
-    if (!this.f.id_estado_maquina) return alert('⚠️ Por favor, selecciona el Estado Final de la máquina.');
+    if (totalFotos < 8 && !confirm('Solo has subido ' + totalFotos + ' fotos. Se recomiendan mínimo 8 fotos (Antes, Remisión, Después). ¿Deseas continuar?')) return;
+    if (!this.f.id_estado_maquina) return alert('Por favor, selecciona el Estado Final de la máquina.');
     this.f.actividades_realizadas = componerActividades(this.f.novedad_estado_inicial, this.f.actividades_realizadas);
-    if (!this.f.actividades_realizadas.trim()) return alert('⚠️ Por favor, describe las actividades realizadas.');
+    if (!this.f.actividades_realizadas.trim()) return alert('Por favor, describe las actividades realizadas.');
     const tipoTxt = this.texto(this.d.tiposManto, 'id_tipo_mantenimiento', 'nombre_completo', this.f.id_tipo_mantenimiento);
     if (tipoTxt.toUpperCase().trim().includes('CORRECTIVO') && this.repuestos.length === 0) {
-      if (!confirm('⚠️ ¡ADVERTENCIA!\n\nEste servicio es Mantenimiento CORRECTIVO pero NO has agregado repuestos.\nEsto es inusual.\n\n¿Estás seguro de guardar sin repuestos?')) return;
+      if (!confirm('¡ADVERTENCIA!\n\nEste servicio es Mantenimiento CORRECTIVO pero NO has agregado repuestos.\nEsto es inusual.\n\n¿Estás seguro de guardar sin repuestos?')) return;
     }
     const novRes = (this.f.novedad_estado_inicial || '').trim();
-    let resumen = '📋 Resumen del Servicio:\n\n';
-    resumen += '🕐 Tiempo: ' + this.f.tiempo_servicio + ' hrs\n';
-    resumen += '📸 Fotos: ' + totalFotos + '\n';
-    resumen += '🔧 Tipo: ' + tipoTxt + '\n';
-    resumen += '📦 Remisión: ' + this.f.numero_remision + '\n';
-    resumen += '✅ Estado Final: ' + this.texto(this.d.estados, 'id_estado', 'nombre_estado', this.f.id_estado_maquina) + '\n';
-    if (!confirm(resumen + (novRes ? '🔔 Novedad inicial: ' + novRes + '\n' : '') + '\n¿Guardar este servicio?')) return;
+    let resumen = 'Resumen del Servicio:\n\n';
+    resumen += 'Tiempo: ' + this.f.tiempo_servicio + ' hrs\n';
+    resumen += 'Fotos: ' + totalFotos + '\n';
+    resumen += 'Tipo: ' + tipoTxt + '\n';
+    resumen += 'Remisión: ' + this.f.numero_remision + '\n';
+    resumen += 'Estado Final: ' + this.texto(this.d.estados, 'id_estado', 'nombre_estado', this.f.id_estado_maquina) + '\n';
+    if (!confirm(resumen + (novRes ? 'Novedad inicial: ' + novRes + '\n' : '') + '\n¿Guardar este servicio?')) return;
     this.enviando = true;
     this.capturarGpsYEnviar();
   }
@@ -668,15 +668,15 @@ export class TecnicoReporteEditar implements OnInit {
     const firma = this.firma.tieneFirma() ? this.firma.dataUrl() : '';
     let tiempo = this.f.tiempo_servicio;
     if (tiempo === '00:00' || !tiempo) tiempo = this.f.tiempo_servicio = calcularTiempo(this.f.hora_entrada, this.f.hora_salida);
-    if (tiempo === '00:00') return alert('⚠️ Selecciona la hora de entrada y salida.');
-    if (!this.f.id_tipo_mantenimiento) return alert('⚠️ Selecciona el Tipo de Servicio.');
-    if (!this.f.numero_remision) return alert('⚠️ Selecciona un número de remisión.');
-    if (!this.f.id_estado_maquina) return alert('⚠️ Selecciona el Estado Final.');
+    if (tiempo === '00:00') return alert('Selecciona la hora de entrada y salida.');
+    if (!this.f.id_tipo_mantenimiento) return alert('Selecciona el Tipo de Servicio.');
+    if (!this.f.numero_remision) return alert('Selecciona un número de remisión.');
+    if (!this.f.id_estado_maquina) return alert('Selecciona el Estado Final.');
     this.f.actividades_realizadas = componerActividades(this.f.novedad_estado_inicial, this.f.actividades_realizadas);
-    if (!this.f.actividades_realizadas.trim()) return alert('⚠️ Describe las actividades.');
+    if (!this.f.actividades_realizadas.trim()) return alert('Describe las actividades.');
     const tipoTxt = String(this.d.tiposManto?.find((x: any) => String(x.id_tipo_mantenimiento) === String(this.f.id_tipo_mantenimiento))?.nombre_completo ?? '');
     if (tipoTxt.toUpperCase().trim().includes('CORRECTIVO') && this.repuestos.length === 0) {
-      if (!confirm('⚠️ ¡ADVERTENCIA!\n\nEste servicio es Mantenimiento CORRECTIVO pero NO has agregado repuestos.\nEsto es inusual.\n\n¿Estás seguro de guardar sin repuestos?')) return;
+      if (!confirm('¡ADVERTENCIA!\n\nEste servicio es Mantenimiento CORRECTIVO pero NO has agregado repuestos.\nEsto es inusual.\n\n¿Estás seguro de guardar sin repuestos?')) return;
     }
     if (!confirm('¿Estás seguro de guardar estos cambios?')) return;
 

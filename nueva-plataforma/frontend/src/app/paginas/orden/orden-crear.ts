@@ -88,7 +88,7 @@ function hoy(): string {
   template: `
     <div class="w-full bg-white shadow-xl rounded-lg p-2 md:p-6">
       <!-- HEADER CON FECHA -->
-      <div class="bg-gradient-to-r from-gray-800 to-gray-700 p-4 rounded-lg mb-6 flex flex-wrap gap-4 items-center text-white shadow-md">
+      <div class="bg-blue-800 p-4 rounded-lg mb-6 flex flex-wrap gap-4 items-center text-white shadow-md">
         <div>
           <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Fecha del Reporte</label>
           <input type="date" name="fecha_reporte" [(ngModel)]="fechaReporte" (change)="cambioFecha()" class="text-gray-900 border-none p-2 rounded w-40 font-bold focus:ring-2 focus:ring-blue-500" />
@@ -228,7 +228,7 @@ function hoy(): string {
 
       <!-- BOTÓN GUARDAR -->
       <div class="mt-8 text-center pb-8">
-        <button type="button" [disabled]="guardando || recuperando" (click)="procesarGuardado()" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-4 px-12 rounded-xl shadow-xl transform hover:scale-105 transition text-lg disabled:opacity-60">
+        <button type="button" [disabled]="guardando || recuperando" (click)="procesarGuardado()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-12 rounded-xl shadow-xl transform hover:scale-105 transition text-lg disabled:opacity-60">
           @if (recuperando) {
             <i class="fas fa-spinner fa-spin"></i> RECUPERANDO DATOS...
           } @else {
@@ -243,7 +243,7 @@ function hoy(): string {
       <div class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 transform scale-100 transition-transform">
           <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex justify-between">
-            <span>🛠️ Gestión de Repuestos</span>
+            <span>Gestión de Repuestos</span>
             <button type="button" (click)="cerrarModal()" class="text-gray-400 hover:text-red-500"><i class="fas fa-times"></i></button>
           </h3>
           <div class="flex gap-2 items-center">
@@ -422,7 +422,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       case 'sinTec':
         return '- Seleccione Técnico -';
       case 'vacio':
-        return '🚫 Sin remisiones';
+        return 'Sin remisiones';
       default:
         return 'Escriba remisión...';
     }
@@ -442,7 +442,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       f.remEstado = 'ok';
     } else {
       f.remEstado = 'vacio';
-      alert('⚠️ Este técnico no tiene remisiones disponibles.');
+      alert('Este técnico no tiene remisiones disponibles.');
     }
   }
 
@@ -509,7 +509,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       if (res && res.precio !== undefined) {
         if (parseInt(res.precio) === -1) {
           f.valor = '';
-          f.valorPlaceholder = '🚫 SIN TARIFA';
+          f.valorPlaceholder = 'SIN TARIFA';
           f.sinTarifa = true;
         } else {
           f.valor = new Intl.NumberFormat('es-CO').format(Number(res.precio));
@@ -660,7 +660,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
     }
     const valida = await this.validarRemisionEnBD(numero, f.id_tecnico);
     if (!valida) {
-      mostrarNotificacion(`⚠️ Remisión YA USADA: ${numero}<br>📋 Esta remisión fue registrada anteriormente en la BD`, 'error', 5000);
+      mostrarNotificacion(`Remisión YA USADA: ${numero}<br>Esta remisión fue registrada anteriormente en la BD`, 'error', 5000);
       this.marcarRemError(f);
       return;
     }
@@ -680,7 +680,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       if (f.id_tecnico && !(await this.validarRemisionEnBD(n, f.id_tecnico))) errores.push(`• Fila #${f.id}: Remisión ${n} ya fue usada anteriormente`);
     }
     if (errores.length > 0) {
-      alert('⚠️ ERRORES EN REMISIONES:\n\n' + errores.join('\n') + '\n\n❌ Corrija estos errores antes de guardar.');
+      alert('ERRORES EN REMISIONES:\n\n' + errores.join('\n') + '\n\nCorrija estos errores antes de guardar.');
       Notif.error(`${errores.length} remisión(es) con problemas`);
       return false;
     }
@@ -698,7 +698,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
 
   async abrirModal(f: Fila) {
     if (!f.id_tecnico) {
-      alert('⚠️ Seleccione primero un TÉCNICO para verificar su inventario.');
+      alert('Seleccione primero un TÉCNICO para verificar su inventario.');
       return;
     }
     if (!this.almacen[f.id]) {
@@ -722,7 +722,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
         const stock = this.stockModal[String(g.id_repuesto)] || 0;
         return {
           id: String(g.id_repuesto),
-          texto: stock > 0 ? `✅ ${g.nombre_repuesto} (Stock: ${stock})` : `📦 ${g.nombre_repuesto} (Sin Stock)`,
+          texto: stock > 0 ? `${g.nombre_repuesto} (Stock: ${stock})` : `${g.nombre_repuesto} (Sin Stock)`,
           stock,
           nombre: g.nombre_repuesto
         };
@@ -743,7 +743,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
     if (!f) return;
     const op = this.opcionesModal.find((o) => o.id === String(this.modalRepuesto));
     if (!this.modalRepuesto || !op) {
-      alert('⚠️ Por favor seleccione un repuesto.');
+      alert('Por favor seleccione un repuesto.');
       return;
     }
     const origen = this.modalOrigen;
@@ -759,12 +759,12 @@ export class OrdenCrear implements OnInit, OnDestroy {
       const total = enUso + cant;
       if (total > op.stock) {
         alert(
-          `🛑 ERROR DE INVENTARIO (INEES)\n\n` +
+          `ERROR DE INVENTARIO (INEES)\n\n` +
             `El técnico solo tiene: ${op.stock} unidades.\n` +
             `Ya agregó: ${enUso}\n` +
             `Intenta agregar: ${cant}\n\n` +
             `Total requerido: ${total} > Disponible: ${op.stock}\n\n` +
-            `👉 SOLUCIÓN: Si el repuesto lo suministró el cliente, cambie el Origen a "PROSEGUR".`
+            `SOLUCIÓN: Si el repuesto lo suministró el cliente, cambie el Origen a "PROSEGUR".`
         );
         return;
       }
@@ -789,7 +789,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
     if (this.ignorarCambios) return;
     const texto = String(this.mantos.find((m) => String(m.id_tipo_mantenimiento) === String(f.tipo_servicio))?.nombre_completo || '- Resultado Mantenimiento -').toUpperCase();
     if (texto.includes('PREVENTIVO') && (this.almacen[f.id]?.length || 0) > 0) {
-      setTimeout(() => alert('🤔 AVISO: Mantenimiento PREVENTIVO con repuestos.\n\nVerifica si deberías cambiar a Correctivo.'), 300);
+      setTimeout(() => alert('AVISO: Mantenimiento PREVENTIVO con repuestos.\n\nVerifica si deberías cambiar a Correctivo.'), 300);
     }
   }
 
@@ -849,7 +849,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       localStorage.removeItem(CLAVE_GUARDADO);
       return this.iniciarLimpio();
     }
-    if (!confirm(`📂 RECUPERACIÓN DE DATOS\n\nHay un reporte pendiente con ${datos.filas.length} servicios del último cierre inesperado.\n\n¿Quieres recuperarlos?`)) {
+    if (!confirm(`RECUPERACIÓN DE DATOS\n\nHay un reporte pendiente con ${datos.filas.length} servicios del último cierre inesperado.\n\n¿Quieres recuperarlos?`)) {
       localStorage.removeItem(CLAVE_GUARDADO);
       return this.iniciarLimpio();
     }
@@ -914,7 +914,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
 
   async procesarGuardado() {
     if (this.filas.length === 0) {
-      mostrarNotificacion('⚠️ No hay servicios para guardar.', 'error');
+      mostrarNotificacion('No hay servicios para guardar.', 'error');
       return;
     }
     if (!(await this.validarTodasRemisiones())) return;
@@ -943,11 +943,11 @@ export class OrdenCrear implements OnInit, OnDestroy {
       }
     }
     if (bloqueantes) {
-      mostrarNotificacion('⛔ No se puede guardar: Hay datos incompletos o servicios SIN TARIFA (marcados en rojo).', 'error');
+      mostrarNotificacion('No se puede guardar: Hay datos incompletos o servicios SIN TARIFA (marcados en rojo).', 'error');
       return;
     }
     const mensaje = advertencias
-      ? '⚠️ <b>¡ADVERTENCIA!</b><br><br>Hay mantenimientos <b>CORRECTIVOS que NO tienen repuestos</b>.<br>Esto es inusual.<br><br>¿Deseas guardar de todas formas?'
+      ? '<b>¡ADVERTENCIA!</b><br><br>Hay mantenimientos <b>CORRECTIVOS que NO tienen repuestos</b>.<br>Esto es inusual.<br><br>¿Deseas guardar de todas formas?'
       : '¿Estás seguro de que deseas guardar y enviar este reporte?';
     if (!this.validarCamposEstrictos()) return;
     Notif.confirmar(mensaje, () => {
@@ -977,7 +977,7 @@ export class OrdenCrear implements OnInit, OnDestroy {
       }
     });
     if (msgs.length) {
-      mostrarNotificacion(`❌ Error antes de guardar:<br>${msgs.join('<br>')}`, 'error', 6000);
+      mostrarNotificacion(`Error antes de guardar:<br>${msgs.join('<br>')}`, 'error', 6000);
       return false;
     }
     return true;
@@ -1009,17 +1009,17 @@ export class OrdenCrear implements OnInit, OnDestroy {
     try {
       const data: any = await this.api.post('ordenCrear', 'ajaxGuardarJSON', { fecha_reporte: this.fechaReporte, json_data: JSON.stringify(filasData) });
       if (data.status === 'ok') {
-        alert('✅ ' + data.msg);
+        alert(data.msg);
         window.location.reload();
       } else if (data.status === 'warning') {
-        alert('⚠️ ' + data.msg);
+        alert(data.msg);
         window.location.reload();
       } else {
-        alert('❌ Error: ' + data.msg);
+        alert('Error: ' + data.msg);
       }
     } catch (e) {
       console.error('Error guardando:', e);
-      alert('❌ Ocurrió un error de conexión con el servidor.');
+      alert('Ocurrió un error de conexión con el servidor.');
     } finally {
       this.guardando = false;
     }

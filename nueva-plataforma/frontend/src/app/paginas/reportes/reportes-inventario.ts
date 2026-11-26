@@ -70,7 +70,7 @@ const miles = (n: any) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3
           <app-dt-abajo [dt]="dt" />
         </div>
       } @else if (mensaje) {
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mt-4"><p class="text-yellow-700">{{ mensaje }}</p></div>
+        <div class="bg-yellow-50 p-4 mt-4"><p class="text-yellow-700">{{ mensaje }}</p></div>
       }
     </div>
   `
@@ -213,7 +213,7 @@ export class ReporteHistorial implements OnInit {
           <app-dt-abajo [dt]="dt" />
         </div>
       } @else if (mensaje) {
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm"><div class="flex"><div class="flex-shrink-0"><i class="fas fa-exclamation-circle text-yellow-400"></i></div><div class="ml-3"><p class="text-sm text-yellow-700">{{ mensaje }}</p></div></div></div>
+        <div class="bg-yellow-50 p-4 rounded-md shadow-sm"><div class="flex"><div class="flex-shrink-0"><i class="fas fa-exclamation-circle text-yellow-400"></i></div><div class="ml-3"><p class="text-sm text-yellow-700">{{ mensaje }}</p></div></div></div>
       }
     </div>
   `
@@ -319,7 +319,7 @@ export class ReporteRepuestosPdf implements OnInit {
         </div>
       </div>
       @if (mensaje && !det.datos.length) {
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm mb-6"><p class="text-sm text-yellow-700">{{ mensaje }}</p></div>
+        <div class="bg-yellow-50 p-4 rounded-md shadow-sm mb-6"><p class="text-sm text-yellow-700">{{ mensaje }}</p></div>
       }
       @if (det.datos.length || top.datos.length) {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">

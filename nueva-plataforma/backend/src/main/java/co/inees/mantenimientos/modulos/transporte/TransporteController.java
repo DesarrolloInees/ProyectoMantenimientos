@@ -25,6 +25,7 @@ import co.inees.mantenimientos.core.Db;
 import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 
 /** Port de app/controllers/transporte/* (transporteVer, transporteCrear, transporteEditar, transportePdf) y modelos. */
@@ -35,11 +36,13 @@ public class TransporteController {
     private final Db db;
     private final Archivos archivos;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public TransporteController(Db db, Archivos archivos, Pdf pdf) {
+    public TransporteController(Db db, Archivos archivos, Pdf pdf, PdfMarca marca) {
         this.db = db;
         this.archivos = archivos;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     private List<Map<String, Object>> lista(String sql, Object... kv) {
@@ -396,7 +399,7 @@ public class TransporteController {
         }
         if (i == null) return Descarga.html("Error: No se encontró el registro o fue eliminado.");
 
-        String logo = archivos.existe("app/logos/logoInees.jpg") ? pdf.dataUri("app/logos/logoInees.jpg") : "";
+        String logo = marca.logoInees();
         String firma = "";
         if (!Conv.empty(i.get("ruta_firma"))) {
             String ruta = Conv.str(i.get("ruta_firma"));
@@ -418,12 +421,11 @@ public class TransporteController {
             css = "";
         }
         StringBuilder s = new StringBuilder();
-        s.append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Reporte de Transporte #").append(i.get("id_instalacion"))
-                .append("</title><style>").append(css).append("</style></head><body><div class=\"header\"><div class=\"header-col\">")
-                .append(logo.isEmpty() ? "<h2 style=\"margin:0; color:#1e3a8a;\">SISTEMA LOGÍSTICO</h2>" : "<img src=\"" + logo + "\" class=\"logo\" alt=\"Logo\">")
-                .append("</div><div class=\"header-col title-box\"><h1 class=\"title\">Reporte de Operación</h1><p class=\"subtitle\">Consecutivo: <strong>#")
-                .append(String.format("%05d", Conv.toInt(i.get("id_instalacion")))).append("</strong></p><p class=\"subtitle\" style=\"margin-top:2px;\">Fecha Realización: ")
-                .append(F.dmy(i.get("fecha_instalacion"))).append("</p></div></div>")
+        s.append("<!DOCTYPE html><html lang=\"es\"><head>").append(marca.cabeza("Reporte de Transporte #" + i.get("id_instalacion")))
+                .append("<style>").append(css).append("</style>").append(marca.pagina("Letter", null, null)).append("</head><body class=\"mx\">")
+                .append(marca.banda(logo, false, "Reporte de Operación", null,
+                        "<div class=\"mx-meta-grande\">Consecutivo: #" + String.format("%05d", Conv.toInt(i.get("id_instalacion"))) + "</div><div>Fecha Realización: <b>"
+                                + F.dmy(i.get("fecha_instalacion")) + "</b></div>"))
                 .append("<div class=\"section\"><div class=\"section-title\">1. Información General</div><div class=\"section-body\"><div class=\"row\"><div class=\"col\"><span class=\"label\">Categoría del Servicio</span><span class=\"badge ")
                 .append(clase).append("\">").append(textoCat).append("</span></div><div class=\"col\"><span class=\"label\">Tipo de Servicio</span><span class=\"value font-bold\">")
                 .append(h(i.get("tipo_servicio_nombre"), "N/A")).append("</span></div></div><div class=\"row\"><div class=\"col\"><span class=\"label\">Técnico Asignado</span><span class=\"value\">")
@@ -457,7 +459,7 @@ public class TransporteController {
         s.append("<div class=\"section\"><div class=\"section-title\">Observaciones</div><div class=\"section-body\" style=\"padding-top: 5px;\"><div class=\"observaciones\">")
                 .append(nl2br(h(i.get("notas"), "Ninguna observación registrada."))).append("</div></div></div>");
         if (evRem != null || evMaq != null || evCh != null) {
-            s.append("<div class=\"section no-break\"><div class=\"section-title\"><i class=\"fas fa-camera\"></i> Evidencias del Servicio</div><div class=\"section-body\"><div class=\"evidencia-container\">");
+            s.append("<div class=\"section no-break\"><div class=\"section-title\">" + marca.icono("camera") + " Evidencias del Servicio</div><div class=\"section-body\"><div class=\"evidencia-container\">");
             if (evRem != null) s.append("<div class=\"evidencia-box\"><div class=\"evidencia-titulo\">Remisión</div>")
                     .append(evRem.contains("application/pdf") ? "<span style=\"font-size:10px; color:#666;\">(Documento PDF Adjunto)</span>" : "<img src=\"" + evRem + "\" class=\"evidencia-img\">").append("</div>");
             if (evMaq != null) s.append("<div class=\"evidencia-box\"><div class=\"evidencia-titulo\">Máquina</div><img src=\"").append(evMaq).append("\" class=\"evidencia-img\"></div>");
@@ -473,7 +475,7 @@ public class TransporteController {
                 .append(Conv.h(i.get("numero_remision") == null ? "N/A" : i.get("numero_remision"))).append("</span><span>Generado el: ")
                 .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))).append("</span></div></div></body></html>");
         try {
-            byte[] b = pdf.generar(s.toString(), "size: Letter; margin: 10mm");
+            byte[] b = pdf.generar(s.toString());
             String rem = Conv.empty(i.get("numero_remision")) ? "SinRemision" : Conv.str(i.get("numero_remision"));
             return Descarga.pdf(b, "Transporte_" + rem + ".pdf", true);
         } catch (Exception e) {

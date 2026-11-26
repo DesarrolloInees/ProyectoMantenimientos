@@ -3,13 +3,13 @@ import { Injectable, signal } from '@angular/core';
 
 export { Swal };
 
-/** Helpers de SweetAlert2 (igual a los usados en las vistas PHP). */
+/** Helpers de SweetAlert2 (igual a los usados en las vistas PHP). Colores de la marca; el resto del tema está en styles.css. */
 export const ui = {
   ok(titulo: string, texto = '', icon: SweetAlertIcon = 'success') {
-    return Swal.fire({ icon, title: titulo, text: texto, confirmButtonColor: '#2563eb' });
+    return Swal.fire({ icon, title: titulo, text: texto, confirmButtonColor: '#0b5591' });
   },
   error(titulo: string, texto = '') {
-    return Swal.fire({ icon: 'error', title: titulo, text: texto, confirmButtonColor: '#dc2626' });
+    return Swal.fire({ icon: 'error', title: titulo, text: texto, confirmButtonColor: '#0b5591' });
   },
   info(titulo: string, texto = '') {
     return Swal.fire({ icon: 'info', title: titulo, text: texto });
@@ -28,8 +28,8 @@ export const ui = {
       showCancelButton: true,
       confirmButtonText: confirmar,
       cancelButtonText: cancelar,
-      confirmButtonColor: '#2563eb',
-      cancelButtonColor: '#6b7280',
+      confirmButtonColor: '#0b5591',
+      cancelButtonColor: '#5c6976',
       ...opts
     } as SweetAlertOptions);
     return r.isConfirmed;
@@ -51,7 +51,7 @@ export class Titulo {
   readonly valor = signal<string>('Panel de Control');
   set(t: string) {
     this.valor.set(t);
-    document.title = t ? `${t} - INEES` : 'INEES Mantenimientos';
+    document.title = t ? `${t} · INEES Técnicos` : 'INEES Técnicos';
   }
 }
 

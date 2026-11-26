@@ -128,7 +128,7 @@ export function rutaImagenApp(rutaBD: string): string {
           </div>
 
           <div class="mt-8 flex justify-end">
-            <button type="submit" [disabled]="enviando" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition transform hover:scale-105 flex items-center gap-2 disabled:opacity-60">
+            <button type="submit" [disabled]="enviando" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition transform hover:scale-105 flex items-center gap-2 disabled:opacity-60">
               <i class="fas" [class.fa-save]="!enviando" [class.fa-spinner]="enviando" [class.fa-spin]="enviando"></i> Guardar Cambios
             </button>
           </div>
@@ -200,7 +200,7 @@ export class ServicioEditar implements OnInit {
     const otros = this.total - this.archivos[campo].length;
     const totalActual = otros + lista.length;
     if (totalActual > MAX_FOTOS) {
-      alert(`❌ Límite excedido. Solo puedes subir un máximo de ${MAX_FOTOS} imágenes en total. Actualmente seleccionaste ${totalActual}.`);
+      alert(`Límite excedido. Solo puedes subir un máximo de ${MAX_FOTOS} imágenes en total. Actualmente seleccionaste ${totalActual}.`);
       input.value = '';
       this.archivos[campo] = [];
       this.previews[campo] = [];
@@ -236,7 +236,7 @@ export class ServicioEditar implements OnInit {
       alert(r.msg);
       if (r.status === 'ok') this.router.navigateByUrl('/serviciosPdf');
     } catch {
-      alert('❌ Error al actualizar la información.');
+      alert('Error al actualizar la información.');
     } finally {
       this.enviando = false;
     }

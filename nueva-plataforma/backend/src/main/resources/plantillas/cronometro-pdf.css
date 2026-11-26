@@ -1,319 +1,192 @@
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+/* Rendimiento de flota (cronómetro), A4 horizontal. Variables y banda en marca/marca-pdf.css. */
 
-        body {
-            font-family: 'Inter', sans-serif;
-            font-size: 10px;
-            color: #0f172a;
-            background: #f1f5f9;
-            display: flex;
-            justify-content: center;
-            padding: 15px 0;
-        }
+body.mx {
+  font-size: 9pt;
+  line-height: 1.45;
+}
 
-        .page {
-            width: 297mm; /* Ancho landscape */
-            min-height: 210mm; /* Alto landscape */
-            background: #ffffff;
-            padding: 8mm 12mm;
-            border-radius: 14px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
-        }
+/* --------------------------------------------------------- resumen */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 5mm;
+  border: 1px solid var(--linea);
+  border-radius: 2.4mm;
+  overflow: hidden;
+}
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 12px;
-            border-bottom: 3px solid;
-            border-image: linear-gradient(90deg, #4f46e5, #7c3aed, #4f46e5) 1;
-            margin-bottom: 16px;
-        }
+.summary-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 3mm;
+  align-items: center;
+  padding: 3.4mm 4.4mm;
+  background: #fff;
+}
 
-        .header img {
-            height: 48px;
-            width: auto;
-            object-fit: contain;
-        }
+.summary-card + .summary-card {
+  border-left: 1px solid var(--linea);
+}
 
-        .header-text {
-            text-align: right;
-        }
+.summary-card .icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 9mm;
+  height: 9mm;
+  border-radius: 2mm;
+  background: var(--azul-tinte);
+  color: var(--azul-nube);
+  font-size: 12pt;
+}
 
-        .header-text h1 {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            background: linear-gradient(135deg, #3730a3, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin: 0;
-        }
+.summary-card .number {
+  color: var(--azul-noche);
+  font-size: 18pt;
+  font-weight: 600;
+  font-stretch: 106%;
+  line-height: 1.05;
+}
 
-        .header-text .sub {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 2px;
-            font-weight: 500;
-        }
+.summary-card .number.green { color: var(--verde); }
+.summary-card .number.amber { color: var(--aviso-texto); }
+.summary-card .number.rose { color: var(--azul-noche); }
 
-        .header-text .sub strong {
-            color: #0f172a;
-            font-weight: 700;
-        }
+.summary-card .label {
+  color: var(--mut);
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
-        .header-text .meta-badge {
-            display: inline-block;
-            background: #eef2ff;
-            color: #3730a3;
-            padding: 3px 14px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 10px;
-            margin-top: 4px;
-            border: 1px solid #c7d2fe;
-        }
+/* --------------------------------------------------------- gráfico */
+.chart-container {
+  margin-bottom: 5mm;
+  padding: 3mm;
+  border: 1px solid var(--linea);
+  border-radius: 2.4mm;
+  break-inside: avoid;
+}
 
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
-        }
+.chart-container svg {
+  display: block;
+  margin: 0 auto;
+}
 
-        .summary-card {
-            background: #f8fafc;
-            border-radius: 10px;
-            padding: 10px 14px;
-            border: 1px solid #e9edf4;
-            text-align: center;
-        }
+/* --------------------------------------------------------- tabla */
+.table-wrapper {
+  border: 1px solid var(--linea);
+  border-radius: 2.4mm;
+  overflow: hidden;
+}
 
-        .summary-card .number {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 24px;
-            font-weight: 800;
-            color: #1e293b;
-            line-height: 1.2;
-        }
+.table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
 
-        .summary-card .number.primary { color: #4f46e5; }
-        .summary-card .number.green { color: #16a34a; }
-        .summary-card .number.amber { color: #d97706; }
-        .summary-card .number.rose { color: #dc2626; }
+.table-wrapper th {
+  padding: 2mm 1.4mm;
+  background: var(--azul-noche);
+  color: #fff;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
 
-        .summary-card .label {
-            font-size: 9px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: #64748b;
-            margin-top: 2px;
-        }
+.table-wrapper td {
+  padding: 1.6mm 1.4mm;
+  border-top: 1px solid var(--linea);
+  text-align: center;
+}
 
-        .summary-card .icon {
-            font-size: 16px;
-            display: block;
-            margin-bottom: 2px;
-        }
+.table-wrapper tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
 
-        .chart-container {
-            width: 100%;
-            margin-bottom: 16px;
-            text-align: center;
-            background: #fafcff;
-            border-radius: 12px;
-            padding: 5px;
-            border: 1px solid #e9edf4;
-        }
+.table-wrapper tr {
+  break-inside: avoid;
+}
 
-        .chart-container svg {
-            width: 100%;
-            height: auto;
-            max-height: 320px;
-        }
+.table-wrapper .text-left {
+  text-align: left;
+  font-weight: 600;
+}
 
-        .table-wrapper {
-            /* 🔥 FORZA A QUE LA TABLA COMIENCE SIEMPRE EN UNA PÁGINA NUEVA */
-            page-break-before: always;
-            break-before: page;
-            
-            border-radius: 10px;
-            border: 1px solid #e9edf4;
-            overflow: hidden;
-            margin-top: 10px;
-        }
+.table-wrapper td strong {
+  color: var(--azul-noche);
+  font-weight: 650;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  justify-content: center;
+}
 
-        th {
-            background: #f1f5f9;
-            color: #1e293b;
-            font-weight: 700;
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 7px 5px;
-            text-align: center;
-            border-bottom: 2px solid #d1d9e6;
-        }
+.progress-bar-bg {
+  width: 13mm;
+  height: 2mm;
+  border-radius: 1mm;
+  background: var(--linea);
+  overflow: hidden;
+}
 
-        th.text-left {
-            text-align: left;
-        }
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 1mm;
+}
 
-        td {
-            padding: 7px 5px;
-            border-bottom: 1px solid #eef2f6;
-            text-align: center;
-            font-size: 9px;
-            vertical-align: middle;
-        }
+.progress-label {
+  min-width: 9mm;
+  font-size: 8pt;
+  font-weight: 650;
+  text-align: right;
+}
 
-        td.text-left {
-            text-align: left;
-            font-weight: 600;
-            color: #0f172a;
-        }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  padding: 0.7mm 2.2mm;
+  border-radius: 1.2mm;
+  font-size: 7.5pt;
+  font-weight: 650;
+  white-space: nowrap;
+}
 
-        tr:last-child td {
-            border-bottom: none;
-        }
+.badge-green { background: var(--verde-tinte); color: var(--verde-oscuro); }
+.badge-amber { background: var(--aviso-fondo); color: var(--aviso-texto); }
+.badge-red { background: var(--error-fondo); color: var(--error-texto); }
 
-        .progress-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            justify-content: center;
-        }
+/* --------------------------------------------------------- cierre */
+.footer-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  margin-top: 4mm;
+  padding: 2.6mm 4mm;
+  border-radius: 1.8mm;
+  background: var(--azul-noche);
+  color: var(--sobre-azul);
+  font-size: 8.5pt;
+}
 
-        .progress-bar-bg {
-            width: 60px;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 4px;
-            overflow: hidden;
-        }
+.footer-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6mm;
+}
 
-        .progress-bar-fill {
-            height: 100%;
-            border-radius: 4px;
-        }
-
-        .progress-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 9px;
-            min-width: 35px;
-            text-align: right;
-        }
-
-        .badge {
-            padding: 2px 10px;
-            border-radius: 20px;
-            font-size: 8px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            display: inline-block;
-            white-space: nowrap;
-        }
-
-        .badge-green {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .badge-amber {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-red {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .footer-stats {
-            margin-top: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8fafc;
-            border-radius: 10px;
-            padding: 10px 18px;
-            border: 1px solid #e9edf4;
-            font-size: 10px;
-            color: #475569;
-        }
-
-        .footer-stats strong {
-            color: #0f172a;
-            font-weight: 700;
-        }
-
-        .footer-stats .highlight {
-            color: #4f46e5;
-            font-weight: 800;
-            font-size: 13px;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 12mm 15mm; /* Márgenes nativos del PDF */
-            }
-            
-            body {
-                background: white;
-                padding: 0;
-                margin: 0;
-            }
-            
-            .page {
-                box-shadow: none;
-                border-radius: 0;
-                padding: 0; /* Quitamos padding interno para evitar saltos raros */
-                width: 100%;
-                min-height: auto;
-            }
-
-            /* Reglas estrictas para evitar que la tabla se rompa mal */
-            table {
-                page-break-inside: auto;
-            }
-            
-            tr {
-                page-break-inside: avoid; /* Evita que una fila se corte por la mitad */
-                page-break-after: auto;
-            }
-            
-            thead {
-                display: table-header-group; /* Repite el encabezado en cada página nueva */
-            }
-            
-            tfoot {
-                display: table-footer-group;
-            }
-
-            /* Preservar colores de fondo en Chrome/Puppeteer */
-            .summary-card, .badge, .progress-bar-fill, th, .meta-badge {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-
-            /* Quitar la sombra y borde de la gráfica en PDF para ahorrar espacio */
-            .chart-container {
-                border: none;
-                padding: 0;
-                margin-bottom: 25px;
-            }
-        }
+.footer-stats strong,
+.footer-stats .highlight {
+  color: #fff;
+  font-weight: 650;
+}

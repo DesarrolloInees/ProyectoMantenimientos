@@ -63,7 +63,9 @@
               "node_modules/flatpickr/dist/flatpickr.min.css",
               "node_modules/frappe-gantt/dist/frappe-gantt.css",
               "src/styles.css",
-              "src/motorizado.css"
+              "src/motorizado.css",
+              "src/acceso.css",
+              "src/oficina.css"
             ],
             "scripts": ["node_modules/frappe-gantt/dist/frappe-gantt.min.js"]
           },

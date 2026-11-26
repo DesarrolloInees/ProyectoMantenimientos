@@ -148,7 +148,7 @@ export const CATALOGOS: Record<string, CatUI> = {
                       <td class="py-3 px-4 font-bold text-gray-600">#{{ f[ui.id] }}</td>
                       <td class="py-3 px-4 font-medium text-gray-900">{{ f[ui.campo] }}</td>
                       <td class="py-3 px-4 text-center flex justify-center space-x-2">
-                        <a [routerLink]="'/' + clave + 'Editar/' + f[ui.id]" class="p-2 bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200"><i class="fas fa-edit"></i></a>
+                        <a [routerLink]="'/' + clave + 'Editar/' + f[ui.id]" class="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200"><i class="fas fa-edit"></i></a>
                         <button (click)="idEliminar = f[ui.id]" class="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200"><i class="fas fa-trash-alt"></i></button>
                       </td>
                     </tr>
@@ -229,7 +229,7 @@ export class CatalogoVer implements OnInit {
           </div>
 
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm">
               <p class="font-bold">¡Error!</p>
               <ul class="list-disc list-inside ml-2 text-sm">
                 @for (e of errores; track $index) { <li>{{ e }}</li> }

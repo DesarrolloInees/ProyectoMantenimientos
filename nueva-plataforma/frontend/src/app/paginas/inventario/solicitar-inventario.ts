@@ -28,8 +28,8 @@ function fechaHora(f: any) {
             </div>
             <a routerLink="/solicitarInventario" [queryParams]="{ vista: 'crear' }" class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold px-3 py-2 rounded-lg transition flex items-center gap-1 border border-purple-200"><i class="fas fa-plus"></i> Nueva Solicitud</a>
           </div>
-          @if (r.mensajeExito) { <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div> }
-          @if (r.errores?.length) { <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm"><p class="font-bold">Error:</p><ul class="list-disc list-inside ml-4 text-sm mt-1">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div> }
+          @if (r.mensajeExito) { <div class="bg-green-100 text-green-700 p-4 mb-6 rounded-md shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div> }
+          @if (r.errores?.length) { <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm"><p class="font-bold">Error:</p><ul class="list-disc list-inside ml-4 text-sm mt-1">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div> }
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-center justify-between"><div><p class="text-xs text-indigo-600 font-semibold uppercase tracking-wider">Total Solicitudes</p><h3 class="text-2xl font-black text-indigo-900 mt-1">{{ dt.datos.length }}</h3></div><div class="bg-indigo-200 text-indigo-700 p-3 rounded-lg"><i class="fas fa-boxes-stacked text-xl"></i></div></div>
             <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 flex items-center justify-between"><div><p class="text-xs text-amber-600 font-semibold uppercase tracking-wider">Pendientes</p><h3 class="text-2xl font-black text-amber-900 mt-1">{{ contar('Pendiente') }}</h3></div><div class="bg-amber-200 text-amber-700 p-3 rounded-lg"><i class="fas fa-clock text-xl"></i></div></div>
@@ -71,10 +71,10 @@ function fechaHora(f: any) {
       </div>
     } @else if (r) {
       <div class="w-full px-4 md:px-6">
-        <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-200 max-w-5xl mx-auto">
+        <div class="bg-white p-4 md:p-8 rounded-xl shadow-lg border border-gray-200 max-w-5xl mx-auto">
           <div class="mb-6 border-b pb-4 flex items-center justify-between">
             <div>
-              <h1 class="text-2xl font-bold text-gray-800 flex items-center"><i class="fas fa-clipboard-list text-purple-600 mr-3"></i> Solicitud de Inventario / Repuestos</h1>
+              <h1 class="text-xl md:text-2xl font-bold text-gray-800 flex items-start gap-3"><i class="fas fa-clipboard-list text-blue-600 mt-1" aria-hidden="true"></i><span>Solicitud de repuestos</span></h1>
               <p class="text-gray-500 mt-1 text-sm">Registra y solicita repuestos requeridos directamente a logística y almacén.</p>
             </div>
             <div class="flex items-center gap-2">
@@ -83,12 +83,12 @@ function fechaHora(f: any) {
             </div>
           </div>
           @if (r.mensajeExito) {
-            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm flex items-center justify-between">
+            <div class="bg-green-100 text-green-700 p-4 mb-6 rounded-md shadow-sm flex items-center justify-between">
               <div><i class="fas fa-check-circle mr-2 text-lg"></i> {{ r.mensajeExito }}</div>
               <a [routerLink]="r.esTecnico ? '/inicio' : '/solicitarInventario'" class="text-xs bg-green-200 hover:bg-green-300 text-green-800 font-bold px-3 py-1.5 rounded-lg transition">{{ r.esTecnico ? 'Volver al Inicio' : 'Ir al Tablero' }}</a>
             </div>
           }
-          @if (r.errores?.length) { <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm"><p class="font-bold">Hubo errores en la solicitud:</p><ul class="list-disc list-inside ml-4 text-sm mt-1">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div> }
+          @if (r.errores?.length) { <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm"><p class="font-bold">Hubo errores en la solicitud:</p><ul class="list-disc list-inside ml-4 text-sm mt-1">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div> }
           <form (ngSubmit)="enviar()">
             <div class="bg-purple-50 p-4 rounded-lg mb-6 border border-purple-100 shadow-sm">
               <label class="block text-sm font-bold text-purple-900 mb-1"><i class="fas fa-user-check text-purple-600 mr-1"></i> Técnico / Usuario Solicitante</label>

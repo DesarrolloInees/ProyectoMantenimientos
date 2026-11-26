@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
-import { pdfMake } from '../../shared/pdfmake';
+import { COLOR, documentoMarca, estiloTh, tablaMarca, tituloSeccion } from '../../shared/pdf-marca';
 import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
 
 const moneda = (v: any) => '$' + (parseFloat(String(v).replace(/[^0-9.-]+/g, '')) || 0).toLocaleString('es-CO');
@@ -44,7 +44,7 @@ function extraerDatosHoja(hoja: XLSX.WorkSheet | undefined, clave: string): any[
           <div class="flex gap-2">
             <input #archivo type="file" accept=".xlsx, .xls, .csv" class="hidden" (change)="leer($event)" />
             <button type="button" (click)="archivo.click()" class="bg-green-600 text-white px-4 py-2 rounded font-bold hover:bg-green-700 shadow flex items-center gap-2 transform hover:scale-105 transition"><i class="fas fa-upload"></i> Subir Excel</button>
-            <button type="button" [disabled]="!cargado" (click)="pdfTresHojas()" class="bg-red-600 text-white px-4 py-2 rounded font-bold shadow flex items-center gap-2 transition" [class]="cargado ? 'hover:bg-red-700' : 'opacity-50 cursor-not-allowed'"><i class="fas fa-file-pdf"></i> Exportar PDF (IM FAC, COT, Q)</button>
+            <button type="button" [disabled]="!cargado" (click)="pdfTresHojas()" class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded font-bold flex items-center gap-2 transition" [class]="cargado ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'"><i class="fas fa-file-pdf"></i> Exportar PDF (IM FAC, COT, Q)</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end mt-4">
@@ -72,7 +72,7 @@ function extraerDatosHoja(hoja: XLSX.WorkSheet | undefined, clave: string): any[
       <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
         <div class="flex gap-2 mb-3">
           <button type="button" (click)="excelLista()" class="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700 transition-colors text-sm"><i class="fas fa-file-excel mr-1"></i> Excel</button>
-          <button type="button" (click)="pdfLista()" class="bg-red-600 text-white px-4 py-2 rounded shadow hover:bg-red-700 transition-colors text-sm"><i class="fas fa-file-pdf mr-1"></i> PDF Lista</button>
+          <button type="button" (click)="pdfLista()" class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded hover:bg-gray-100 transition-colors text-sm"><i class="fas fa-file-pdf mr-1"></i> PDF Lista</button>
         </div>
         <app-dt-arriba [dt]="dt" />
         <div class="overflow-x-auto">
@@ -196,19 +196,17 @@ export class ReporteFacturacion {
 
   /** Botón "PDF Lista" de DataTables (pdfHtml5) */
   async pdfLista() {
-    const pm = await pdfMake();
-    pm.createPdf({
-      content: [
-        { text: document.title || 'Reporte', style: 'title' },
-        { table: { headerRows: 1, body: [this.enc.map((t) => ({ text: t, style: 'tableHeader' })), ...this.filasVisibles()] }, layout: 'noBorders' }
-      ],
-      styles: { title: { fontSize: 15, bold: true, alignment: 'center', margin: [0, 0, 0, 10] }, tableHeader: { bold: true, fontSize: 11, color: 'white', fillColor: '#2d4154' } },
-      defaultStyle: { fontSize: 10 }
-    }).download((document.title || 'Reporte') + '.pdf');
+    // Línea gráfica de la marca (shared/pdf-marca.ts): el título va en la banda azul; la tabla, igual que antes.
+    const titulo = document.title || 'Reporte';
+    const pdf = await documentoMarca(titulo, [
+      { table: { headerRows: 1, body: [this.enc.map((t) => ({ text: t, ...estiloTh })), ...this.filasVisibles()] }, layout: tablaMarca }
+    ]);
+    pdf.download(titulo + '.pdf');
   }
 
   async pdfTresHojas() {
-    const th = (t: string) => ({ text: t, style: 'th' });
+    const th = (t: string) => ({ text: t, ...estiloTh, alignment: 'center' });
+    const total = { fillColor: COLOR.tinte, color: COLOR.noche };
     const bodyFac: any[] = [['N° FACTURA', 'N° COTIZACION', 'N° OC', 'FECHA DE FACTURA', 'DATAICO', 'TOTAL COT'].map(th)];
     let tFac = 0;
     this.fac.forEach((r) => {
@@ -233,24 +231,17 @@ export class ReporteFacturacion {
       bodyQ.push([{ text: r['N° COTIZACION'] || '', bold: true }, r['N° REMISION'] || '', r['FECHA DE REALIZACION'] || '', { text: moneda(v), alignment: 'right' }]);
     });
     bodyQ.push([{ text: 'Total general', colSpan: 3, alignment: 'right', bold: true }, {}, {}, { text: moneda(tQ), alignment: 'right', bold: true }]);
-    const pm = await pdfMake();
-    pm.createPdf({
-      pageSize: 'A4',
-      pageOrientation: 'portrait',
-      pageMargins: [30, 40, 30, 40],
-      content: [
-        { text: 'REPORTE DE FACTURAS', style: 'titulo' },
-        { table: { headerRows: 1, widths: ['15%', '15%', '25%', '15%', '15%', '15%'], body: bodyFac }, layout: 'lightHorizontalLines', margin: [0, 0, 0, 30] },
-        { text: 'COTIZACIONES PENDIENTES', style: 'titulo' },
-        { table: { headerRows: 1, widths: ['15%', '20%', '15%', '15%', '15%', '20%'], body: bodyCot }, layout: 'lightHorizontalLines', margin: [0, 0, 0, 30] },
-        { text: 'COTIZACIONES Q PENDIENTES', style: 'titulo' },
-        { table: { headerRows: 1, widths: ['25%', '25%', '25%', '25%'], body: bodyQ }, layout: 'lightHorizontalLines', margin: [0, 0, 0, 30] }
-      ],
-      styles: {
-        titulo: { fontSize: 14, bold: true, color: '#1e3a8a', margin: [0, 10, 0, 10], alignment: 'center' },
-        th: { fillColor: '#1e3a8a', color: 'white', bold: true, alignment: 'center', fontSize: 10 }
-      },
-      defaultStyle: { fontSize: 9 }
-    }).download('Reportes_Gerenciales.pdf');
+    // la fila «Total general» de cada tabla se resalta en azul tinte
+    // (las celdas vacías que cubre el colSpan deben quedar como {})
+    [bodyFac, bodyCot, bodyQ].forEach((b) => b[b.length - 1].forEach((celda: any) => celda.text !== undefined && Object.assign(celda, total)));
+    const pdf = await documentoMarca('Reportes Gerenciales', [
+      tituloSeccion('REPORTE DE FACTURAS'),
+      { table: { headerRows: 1, widths: ['15%', '15%', '25%', '15%', '15%', '15%'], body: bodyFac }, layout: tablaMarca, margin: [0, 0, 0, 24] },
+      tituloSeccion('COTIZACIONES PENDIENTES'),
+      { table: { headerRows: 1, widths: ['15%', '20%', '15%', '15%', '15%', '20%'], body: bodyCot }, layout: tablaMarca, margin: [0, 0, 0, 24] },
+      tituloSeccion('COTIZACIONES Q PENDIENTES'),
+      { table: { headerRows: 1, widths: ['25%', '25%', '25%', '25%'], body: bodyQ }, layout: tablaMarca, margin: [0, 0, 0, 24] }
+    ]);
+    pdf.download('Reportes_Gerenciales.pdf');
   }
 }

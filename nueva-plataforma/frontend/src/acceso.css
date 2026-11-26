@@ -1,0 +1,580 @@
+/* =====================================================================
+   Ingreso y recuperación de contraseña — marca inees.com.co
+   Campo azul noche con las franjas del corte de la nube + hoja blanca
+   con el formulario. Celular: la hoja queda abajo, al alcance del pulgar.
+   Escritorio (≥ 960 px): la hoja es una columna pegada a la derecha.
+   Variables, letra, selección y foco vienen de .m-app (motorizado.css).
+   Ver .impeccable/surfaces/src-app-paginas-login-login-ts.md
+   ===================================================================== */
+
+.ac {
+  display: flex;
+  flex-direction: column;
+  background: var(--azul-noche);
+}
+
+/* ---------------------------------------------------------- campo azul */
+.ac-campo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 200px;
+  padding: calc(20px + env(safe-area-inset-top)) 20px 28px;
+  color: #fff;
+}
+
+.ac-logo {
+  display: block;
+  width: 132px;
+  height: auto;
+}
+
+.ac-presenta {
+  margin-top: auto;
+}
+
+.ac-nombre {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  font-stretch: 115%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ac-nombre span {
+  display: block;
+}
+
+.ac-bajada {
+  display: none;
+  margin: 0;
+  color: var(--sobre-azul);
+}
+
+.ac-hoy {
+  margin: 12px 0 0;
+  color: var(--sobre-azul-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las tres franjas del corte de la nube: salen de detrás de la hoja. */
+.ac-franjas {
+  position: absolute;
+  z-index: -1;
+  right: 20px;
+  bottom: 0;
+  height: min(210px, 78%);
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.ac-franjas span {
+  width: 24px;
+  transform: skewX(-32deg);
+  transform-origin: 0 100%;
+}
+
+.ac-franjas span:nth-child(1) { background: var(--verde-auto); }
+.ac-franjas span:nth-child(2) { background: var(--azul-nube); }
+.ac-franjas span:nth-child(3) { background: var(--azul-nube); opacity: 0.45; }
+
+/* ---------------------------------------------------------------- hoja */
+.ac-hoja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie);
+  border-radius: 16px 16px 0 0;
+  padding: 28px 20px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 40px -24px rgb(4 27 44 / 0.7);
+}
+
+.ac-hoja-in {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.ac-pie {
+  margin: 28px auto 0;
+  width: 100%;
+  max-width: 400px;
+  color: var(--mut);
+  font-size: 12px;
+  text-align: center;
+}
+
+.ac-titulo {
+  margin: 0;
+  color: var(--azul-noche);
+  font-size: 24px;
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.ac-ayuda {
+  margin: 8px 0 0;
+  color: var(--tinta-2);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.ac-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -12px 0 6px -6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--azul-nube);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ac-volver:hover {
+  background: var(--azul-tinte);
+}
+
+.ac-sello {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--azul-tinte);
+  color: var(--azul-nube);
+  font-size: 24px;
+}
+
+/* ---------------------------------------------------------- formulario */
+.ac-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.ac-grupo label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--tinta-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ac-input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--linea-2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 16px;
+  caret-color: var(--azul-nube);
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.ac-input::placeholder {
+  color: var(--mut);
+}
+
+.ac-input:hover {
+  border-color: var(--sobre-azul-2);
+}
+
+.ac-input:focus,
+.ac-input:focus-visible {
+  outline: none;
+  border-color: var(--azul-nube);
+  box-shadow: 0 0 0 3px rgb(54 138 186 / 0.35);
+}
+
+.ac-input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.ac-input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgb(194 54 43 / 0.22);
+}
+
+/* El autocompletado del navegador no pinta el campo de amarillo o azul. */
+.ac-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--tinta);
+  box-shadow: inset 0 0 0 40px #fff;
+}
+
+.ac-input:-webkit-autofill:focus {
+  box-shadow: inset 0 0 0 40px #fff, 0 0 0 3px rgb(54 138 186 / 0.35);
+}
+
+.ac-codigo {
+  font-size: 20px;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-con-boton {
+  position: relative;
+}
+
+.ac-con-boton .ac-input {
+  padding-right: 96px;
+}
+
+.ac-ver {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  height: 44px;
+  min-width: 80px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--azul-nube);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ac-ver:hover {
+  background: var(--azul-tinte);
+}
+
+.ac-error-campo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--error-texto);
+  font-size: 14px;
+}
+
+.ac-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--azul-tinte);
+  color: var(--azul-nube-oscuro);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ac-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--verde-tinte);
+  color: var(--verde-oscuro);
+  font-size: 14px;
+  line-height: 1.38;
+}
+
+.ac-ok app-icono,
+.ac-form .m-error app-icono {
+  margin-top: 1px;
+  font-size: 16px;
+}
+
+.ac-form .m-error {
+  margin-top: 0;
+}
+
+/* Requisitos de la contraseña nueva */
+.ac-requisitos {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.ac-requisitos li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ac-requisitos app-icono {
+  font-size: 13px;
+}
+
+.ac-requisitos .ac-cumple {
+  color: var(--verde-oscuro);
+}
+
+.ac-coincide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--verde-oscuro);
+  font-size: 14px;
+}
+
+.ac-coincide.ac-no {
+  color: var(--error-texto);
+}
+
+/* -------------------------------------------------------------- botones */
+.ac-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--verde);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(7 41 66 / 0.12), 0 10px 20px -14px rgb(35 100 49 / 0.9);
+  transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+}
+
+.ac-btn:hover {
+  background: var(--verde-oscuro);
+}
+
+.ac-btn:active {
+  transform: translateY(1px);
+}
+
+.ac-btn:disabled {
+  background: var(--linea);
+  color: var(--mut);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Verificando: las tres franjas recorren el botón. */
+.ac-btn[aria-busy='true'] {
+  background: var(--verde-oscuro);
+  color: #fff;
+  cursor: progress;
+}
+
+.ac-btn-franjas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  gap: 14px;
+  animation: ac-recorrer 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.ac-btn-franjas i {
+  flex: none;
+  width: 16px;
+  background: rgb(255 255 255 / 0.18);
+  transform: skewX(-32deg);
+}
+
+@keyframes ac-recorrer {
+  0% { transform: translateX(-90px); }
+  78%, 100% { transform: translateX(100%); }
+}
+
+.ac-enlace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--azul-nube);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.ac-enlace:hover {
+  color: var(--azul-nube-oscuro);
+  text-decoration: underline;
+}
+
+/* Celulares bajos (SE, o acostados): el campo azul se encoge para que el
+   botón quede a la vista sin desplazar. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .ac-campo {
+    min-height: 0;
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+
+  .ac-logo {
+    width: 104px;
+  }
+
+  .ac-nombre {
+    font-size: 26px;
+  }
+
+  .ac-hoy {
+    margin-top: 6px;
+  }
+
+  .ac-franjas {
+    height: 88%;
+  }
+
+  .ac-franjas span {
+    width: 18px;
+  }
+
+  .ac-hoja {
+    padding-top: 22px;
+  }
+
+  .ac-form {
+    margin-top: 18px;
+    gap: 14px;
+  }
+}
+
+/* ---------------------------------------------------------- escritorio */
+@media (min-width: 960px) {
+  .ac {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  .ac-campo {
+    padding: 52px 56px 56px 64px;
+  }
+
+  .ac-logo {
+    width: 176px;
+  }
+
+  .ac-nombre {
+    font-size: clamp(56px, 5.4vw, 80px);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+
+  .ac-bajada {
+    display: block;
+    max-width: 30ch;
+    margin-top: 22px;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .ac-hoy {
+    margin-top: 28px;
+    color: var(--sobre-azul);
+    font-size: 15px;
+  }
+
+  .ac-franjas {
+    right: auto;
+    left: max(300px, 46%);
+    bottom: -1px;
+    height: calc(100% + 2px);
+    gap: 26px;
+  }
+
+  .ac-franjas span {
+    width: 56px;
+  }
+
+  .ac-hoja {
+    border-radius: 16px 0 0 16px;
+    padding: 48px 48px 28px;
+    box-shadow: -30px 0 60px -30px rgb(4 27 44 / 0.7);
+  }
+
+  .ac-hoja-in {
+    max-width: 340px;
+    margin: auto 0;
+  }
+
+  .ac-pie {
+    max-width: none;
+    text-align: left;
+  }
+
+  .ac-titulo {
+    font-size: 28px;
+  }
+
+  .ac-form {
+    margin-top: 28px;
+  }
+
+  .ac-enlace {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ac {
+    grid-template-columns: minmax(0, 1fr) 480px;
+  }
+
+  .ac-campo {
+    padding: 56px 64px 64px 72px;
+  }
+
+  .ac-franjas {
+    gap: 34px;
+  }
+
+  .ac-franjas span {
+    width: 72px;
+  }
+
+  .ac-hoja {
+    padding: 56px 56px 32px;
+  }
+
+  .ac-hoja-in {
+    max-width: 368px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-btn-franjas {
+    justify-content: center;
+    animation: none;
+  }
+
+  .ac-input,
+  .ac-btn {
+    transition: none;
+  }
+}

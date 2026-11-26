@@ -47,8 +47,8 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
                       <td class="py-4 px-4">{{ u.rol }}</td>
                       <td class="py-4 px-4 text-center whitespace-nowrap">
                         <div class="flex justify-center items-center space-x-2">
-                          <a [routerLink]="'/usuarioEditar/' + u.usuario_id" class="p-2 w-9 h-9 flex items-center justify-center bg-yellow-400 text-white rounded-full hover:bg-yellow-500 transition-colors" title="Editar"><i class="fa-solid fa-user-pen"></i></a>
-                          <button (click)="idEliminar = u.usuario_id" class="p-2 w-9 h-9 flex items-center justify-center bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors" title="Eliminar"><i class="fa-solid fa-user-minus"></i></button>
+                          <a [routerLink]="'/usuarioEditar/' + u.usuario_id" class="p-2 w-9 h-9 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors" title="Editar"><i class="fa-solid fa-user-pen"></i></a>
+                          <button (click)="idEliminar = u.usuario_id" class="p-2 w-9 h-9 flex items-center justify-center bg-red-100 text-red-700 rounded-full hover:bg-red-200 transition-colors" title="Eliminar"><i class="fa-solid fa-user-minus"></i></button>
                         </div>
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ const INPUT = 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md sha
               }
             </div>
             @if (errores.length) {
-              <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded" role="alert">
+              <div class="bg-red-100 text-red-700 p-4 mb-6 rounded-md" role="alert">
                 <p class="font-bold">{{ editar ? 'Error:' : '¡Error!' }}</p>
                 <ul class="list-disc pl-5">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
               </div>
@@ -177,7 +177,7 @@ const INPUT = 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md sha
                 @if (editar) {
                   <button type="submit" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transition-all transform hover:scale-105">Actualizar Usuario</button>
                 } @else {
-                  <button type="submit" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 transform hover:scale-105">Guardar Usuario</button>
+                  <button type="submit" class="px-6 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 transform hover:scale-105">Guardar Usuario</button>
                 }
               </div>
             </form>

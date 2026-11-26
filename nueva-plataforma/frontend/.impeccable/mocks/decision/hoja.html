@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{font-family:Archivo,system-ui,sans-serif;color:#0f1f2c;display:grid;grid-template-columns:1fr 480px;background:#072942}
+.campo-azul{position:relative;color:#fff;padding:56px 72px;display:flex;flex-direction:column;overflow:hidden}
+.marca{display:flex;align-items:center;gap:14px}
+.nube{position:relative;width:54px;height:36px}
+.nube i{position:absolute;border-radius:50%}
+.nube .a{width:30px;height:30px;left:5px;top:0;background:#0b5591}
+.nube .b{width:28px;height:26px;right:0;top:10px;background:#4ba844}
+.nube .c{left:0;right:4px;bottom:0;height:16px;border-radius:8px;background:#0b5591}
+.ws{font-weight:700;font-size:40px;font-stretch:118%;letter-spacing:-.03em;line-height:1}
+.titulo{margin-top:auto;font-size:76px;font-weight:600;font-stretch:115%;letter-spacing:-.035em;line-height:.95;max-width:9ch}
+.bajada{margin-top:22px;font-size:19px;color:#c3d3e1;max-width:34ch;line-height:1.45}
+.dato{margin-top:40px;display:flex;gap:40px;font-size:14px;color:#9fb6c9}
+.dato b{display:block;color:#fff;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.franjas{position:absolute;right:-80px;top:-60px;bottom:-60px;display:flex;gap:34px}
+.franjas span{display:block;width:70px;transform:skewX(-32deg)}
+.franjas span:nth-child(1){background:#4ba844}
+.franjas span:nth-child(2){background:#0b5591}
+.franjas span:nth-child(3){background:#0b5591;opacity:.45}
+.hoja{background:#fff;border-radius:16px 0 0 16px;padding:64px 56px;display:flex;flex-direction:column;justify-content:center;box-shadow:-30px 0 60px -30px rgb(4 27 44/.7)}
+h2{font-size:28px;font-weight:600;font-stretch:108%;letter-spacing:-.02em}
+.p{margin-top:8px;font-size:15px;color:#435260}
+form{margin-top:36px;display:grid;gap:20px}
+label{display:block;font-size:13px;font-weight:600;color:#435260;margin-bottom:6px}
+.in{height:54px;border:1px solid #c7d0d9;border-radius:10px;display:flex;align-items:center;padding:0 16px;font-size:16px}
+.in.foco{border-color:#0b5591;box-shadow:0 0 0 3px rgb(54 138 186/.35)}
+.in em{margin-left:auto;font-style:normal;font-size:13px;color:#0b5591;font-weight:600}
+.btn{height:54px;border-radius:10px;background:#2d7f3e;color:#fff;font-weight:600;font-size:17px;display:grid;place-items:center;margin-top:8px}
+.olv{margin-top:20px;text-align:center;font-size:14px;color:#0b5591;font-weight:600}
+.pie{margin-top:auto;padding-top:40px;font-size:12px;color:#5c6976}
+</style></head><body>
+<section class="campo-azul">
+  <div class="franjas"><span></span><span></span><span></span></div>
+  <div class="marca"><div class="nube"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="ws">inees</div></div>
+  <div class="titulo">INEES Técnicos</div>
+  <p class="bajada">Programación, servicios en campo y reportes del mantenimiento de equipos de efectivo.</p>
+  <div class="dato"><span><b>26/11/2026</b>Hoy</span><span><b>10:42</b>Hora</span></div>
+</section>
+<section class="hoja">
+  <h2>Ingresar</h2>
+  <p class="p">Use el usuario y la contraseña que le asignó la oficina.</p>
+  <form>
+    <div><label>Usuario</label><div class="in foco">EdinsonR</div></div>
+    <div><label>Contraseña</label><div class="in">••••••••••<em>Mostrar</em></div></div>
+    <div class="btn">Ingresar</div>
+  </form>
+  <div class="olv">¿Olvidó su contraseña?</div>
+  <div class="pie">INEES S.A.S. · Electrónica, IT y seguridad · © 2026</div>
+</section>
+</body></html>

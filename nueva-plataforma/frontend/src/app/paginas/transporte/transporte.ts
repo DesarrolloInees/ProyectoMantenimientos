@@ -50,13 +50,13 @@ const TIPOS_NOCOBRO = ['Maquinas Para Bodegaje', 'Máquinas Para Recuperar'];
 const TIPOS_INEES = ['Malaver', 'Internos Don Antonio Osorio', 'Internos Inees'];
 
 const ESTILOS = `
-  .form-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .form-section-title { font-weight: 700; color: #4f46e5; font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #e0e7ff; padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  .form-label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
-  .form-control { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; }
-  .form-control:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.2); }
-  .req { color: #ef4444; }
-  .caja-tarifa { background: #ecfdf5; border-color: #a7f3d0; }
+  .form-section { background: #fff; border: 1px solid #e0e6ec; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgb(7 41 66 / .06), 0 8px 24px -16px rgb(7 41 66 / .28); }
+  .form-section-title { font-weight: 600; color: #072942; font-size: 15px; font-stretch: 104%; border-bottom: 1px solid #e0e6ec; padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: #435260; margin-bottom: 4px; }
+  .form-control { width: 100%; border: 1px solid #c7d0d9; border-radius: 10px; padding: 9px 12px; font-size: 14px; background: #fff; }
+  .form-control:focus { outline: none; border-color: #0b5591; box-shadow: 0 0 0 3px rgb(54 138 186 / .35); }
+  .req { color: #d0483b; }
+  .caja-tarifa { background: #f2f8f3; border-color: #cbe5d0; }
 `;
 
 // =====================================================================================
@@ -69,10 +69,10 @@ const ESTILOS = `
   styles: [ESTILOS],
   template: `
     <div class="w-full max-w-5xl mx-auto px-2 py-4 md:py-6">
-      <div class="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl p-5 mb-6 shadow-lg flex items-center justify-between">
+      <div class="bg-blue-800 rounded-xl p-5 mb-6 shadow-lg flex items-center justify-between">
         @if (editar) {
           <div>
-            <h1 class="text-white font-bold text-xl"><i class="fas fa-edit mr-2 text-amber-400"></i> Editar Transporte #{{ f.id_instalacion }}</h1>
+            <h1 class="text-white font-bold text-xl"><i class="fas fa-edit mr-2 text-blue-300"></i> Editar Transporte #{{ f.id_instalacion }}</h1>
             <p class="text-gray-300 text-sm mt-1">Revisa los datos del técnico y asigna la tarifa de cobro correspondiente.</p>
           </div>
           <a routerLink="/transporteVer" class="text-white bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded-lg text-sm font-bold transition"><i class="fas fa-arrow-left mr-1"></i> Regresar</a>
@@ -198,7 +198,7 @@ const ESTILOS = `
           }
 
           <div class="flex justify-center mt-6 mb-10">
-            <button type="submit" [disabled]="guardando" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition">
+            <button type="submit" [disabled]="guardando" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg shadow transition">
               @if (guardando) { <i class="fas fa-spinner fa-spin mr-2"></i> {{ editar ? 'Actualizando...' : 'Guardando...' }} }
               @else { <i class="fas fa-save mr-2"></i> {{ editar ? 'ACTUALIZAR REGISTRO Y TARIFA' : 'GUARDAR REGISTRO' }} }
             </button>
@@ -304,11 +304,11 @@ export class TransporteForm implements OnInit {
   }
   async guardar() {
     if (!this.f.categoria_servicio || !this.f.id_tecnico || !this.f.fecha_instalacion) {
-      alert('⚠️ Faltan datos requeridos (Categoría, Técnico o Fecha).');
+      alert('Faltan datos requeridos (Categoría, Técnico o Fecha).');
       return;
     }
     if (!this.editar && this.esProsegur() && this.f.es_maquina === '1' && ['foto_remision', 'foto_maquina', 'foto_chazos'].some((k) => !this.fotos[k])) {
-      alert('⚠️ Las fotos de remisión, máquina y chazos son obligatorias cuando se transporta una máquina.');
+      alert('Las fotos de remisión, máquina y chazos son obligatorias cuando se transporta una máquina.');
       return;
     }
     const fd = new FormData();
@@ -415,13 +415,13 @@ export class TransporteVer implements OnInit {
   async eliminar(id: any) {
     const c = await Swal.fire({
       title: '¿Estás seguro?', text: 'Esta acción anulará el registro #' + id + ' y no se mostrará en esta lista.', icon: 'warning',
-      showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#6b7280', confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar'
+      showCancelButton: true, confirmButtonColor: '#c2362b', cancelButtonColor: '#5c6976', confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar'
     });
     if (!c.isConfirmed) return;
     try {
       const r: any = await this.api.postForm('transporteVer', 'eliminar', { id });
       if (r.status === 'success') {
-        Swal.fire({ title: '¡Eliminado!', text: r.message, icon: 'success', confirmButtonColor: '#10b981' });
+        Swal.fire({ title: '¡Eliminado!', text: r.message, icon: 'success', confirmButtonColor: '#2d7f3e' });
         this.cargar();
       } else Swal.fire('Error', r.message, 'error');
     } catch {

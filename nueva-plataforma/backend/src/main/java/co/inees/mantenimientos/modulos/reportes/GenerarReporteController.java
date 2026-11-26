@@ -20,6 +20,7 @@ import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -36,10 +37,12 @@ public class GenerarReporteController {
 
     private final ReporteEjecutivoModelo modelo;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public GenerarReporteController(ReporteEjecutivoModelo modelo, Pdf pdf) {
+    public GenerarReporteController(ReporteEjecutivoModelo modelo, Pdf pdf, PdfMarca marca) {
         this.modelo = modelo;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     private static String primeroMes() {
@@ -82,7 +85,7 @@ public class GenerarReporteController {
         semanas.forEach((k, v) -> semanasGroup.add(Excel.fila("nombre", k, "dias", v)));
         d.put("semanasGroup", semanasGroup);
 
-        d.put("logo", pdf.dataUri("app/logos/logoInees.jpg"));
+        d.put("logo", marca.logoInees());
 
         // 2. Matriz tipo de máquina por delegación
         d.put("tiposMaquinaCols", modelo.getTiposMaquinaActivos(inicio, fin));
@@ -243,8 +246,11 @@ public class GenerarReporteController {
                 plantilla = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             String json = JSON.writeValueAsString(d).replace("</", "<\\/");
-            String html = plantilla.replace("/*DATOS*/null", json)
-                    .replace("PIE_PERIODO", F.dmy(inicio) + " - " + F.dmy(fin));
+            String iconos = JSON.writeValueAsString(marca.iconosSvg()).replace("</", "<\\/");
+            String html = plantilla.replace("/*DATOS*/null", json).replace("/*ICONOS*/{}", iconos)
+                    .replace("<!--MARCA: letra Archivo, hoja de la marca, Tailwind compilado con la paleta y @page (los inserta GenerarReporteController) -->",
+                            marca.fuente() + marca.estilos() + marca.tailwind()
+                                    + marca.pagina("A4 landscape", "DOCUMENTO CONFIDENCIAL", F.dmy(inicio) + " - " + F.dmy(fin)));
             byte[] contenido = pdf.generar(html);
             DateTimeFormatter f = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             String nombre = "Reporte_Ejecutivo_" + LocalDate.parse(inicio).format(f) + "_al_" + LocalDate.parse(fin).format(f) + ".pdf";

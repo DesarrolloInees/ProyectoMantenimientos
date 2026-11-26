@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Icono } from '../motorizado/icono';
 
 /**
  * Reemplazo de jQuery DataTables: búsqueda global, ordenamiento por columna
@@ -141,21 +142,21 @@ export class TablaDatos<T = any> {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dt-arriba',
-  imports: [FormsModule],
+  imports: [FormsModule, Icono],
   template: `
     <div class="dt-top mb-3">
-      <label class="flex items-center gap-2">
-        Mostrar
+      <label class="dt-buscar">
+        <app-icono nombre="search" class="dt-buscar-icono" />
+        <span class="sr-only">Buscar en la tabla</span>
+        <input type="search" class="dt-search" [ngModel]="dt.busqueda" (ngModelChange)="dt.buscar($event)" [placeholder]="placeholder || 'Buscar en la tabla'" />
+      </label>
+      <label class="dt-filas">
+        Filas
         <select class="dt-length" [ngModel]="dt.porPagina" (ngModelChange)="dt.cambiarPorPagina($event)">
           @for (o of opciones; track o) {
-            <option [ngValue]="o">{{ o === -1 ? 'Todos' : o }}</option>
+            <option [ngValue]="o">{{ o === -1 ? 'Todas' : o }}</option>
           }
         </select>
-        registros
-      </label>
-      <label class="flex items-center gap-2">
-        Buscar:
-        <input type="search" class="dt-search" [ngModel]="dt.busqueda" (ngModelChange)="dt.buscar($event)" [placeholder]="placeholder" />
       </label>
     </div>
   `
@@ -169,29 +170,36 @@ export class DtArriba {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dt-abajo',
+  imports: [Icono],
   template: `
     <div class="dt-bottom mt-3">
-      <div>
+      <p class="dt-resumen" aria-live="polite">
         @if (dt.total === 0) {
-          Mostrando registros del 0 al 0 de un total de 0 registros
+          Sin registros
         } @else {
-          Mostrando registros del {{ dt.desde }} al {{ dt.hasta }} de un total de {{ dt.total }} registros
+          <b>{{ dt.desde }}–{{ dt.hasta }}</b> de <b>{{ dt.total }}</b>
           @if (dt.busqueda && dt.total !== dt.totalSinFiltro) {
-            <span class="text-gray-400">(filtrado de un total de {{ dt.totalSinFiltro }} registros)</span>
+            <span class="dt-filtrado">· filtrado de {{ dt.totalSinFiltro }}</span>
           }
         }
-      </div>
-      <div class="dt-pag flex">
-        <button type="button" class="rounded-l" [disabled]="dt.paginaActual <= 1" (click)="dt.ir(dt.paginaActual - 1)">Anterior</button>
-        @for (b of dt.botones; track $index) {
-          @if (b === '…') {
-            <button type="button" disabled>…</button>
-          } @else {
-            <button type="button" [class.activo]="b === dt.paginaActual" (click)="dt.ir(+b)">{{ b }}</button>
+      </p>
+      @if (dt.totalPaginas > 1) {
+        <nav class="dt-pag flex" aria-label="Páginas de la tabla">
+          <button type="button" class="dt-flecha" [disabled]="dt.paginaActual <= 1" (click)="dt.ir(dt.paginaActual - 1)" aria-label="Página anterior">
+            <app-icono nombre="chevron-left" />
+          </button>
+          @for (b of dt.botones; track $index) {
+            @if (b === '…') {
+              <span class="dt-salto" aria-hidden="true">…</span>
+            } @else {
+              <button type="button" [class.activo]="b === dt.paginaActual" [attr.aria-current]="b === dt.paginaActual ? 'page' : null" (click)="dt.ir(+b)">{{ b }}</button>
+            }
           }
-        }
-        <button type="button" class="rounded-r" [disabled]="dt.paginaActual >= dt.totalPaginas" (click)="dt.ir(dt.paginaActual + 1)">Siguiente</button>
-      </div>
+          <button type="button" class="dt-flecha" [disabled]="dt.paginaActual >= dt.totalPaginas" (click)="dt.ir(dt.paginaActual + 1)" aria-label="Página siguiente">
+            <app-icono nombre="chevron-right" />
+          </button>
+        </nav>
+      }
     </div>
   `
 })

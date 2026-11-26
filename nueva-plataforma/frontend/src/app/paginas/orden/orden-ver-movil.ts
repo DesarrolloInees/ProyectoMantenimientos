@@ -17,7 +17,7 @@ const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP',
     <div class="w-full bg-white shadow-xl rounded-lg p-6">
       <div class="flex justify-between items-center mb-6">
         <div>
-          <h2 class="text-2xl font-bold text-gray-800">📅 Servicios Agrupados por Día</h2>
+          <h2 class="text-2xl font-bold text-gray-800">Servicios Agrupados por Día</h2>
           <p class="text-gray-500 text-sm">Resumen financiero y operativo por delegación</p>
         </div>
         <a routerLink="/ordenCrear" class="bg-indigo-600 hover:bg-indigo-800 text-white font-bold py-2 px-4 rounded shadow transition"><i class="fas fa-plus mr-2"></i> Nuevo Reporte</a>
@@ -146,7 +146,7 @@ export class OrdenVer implements OnInit {
           <div class="p-4 bg-yellow-50 text-yellow-700 rounded-lg text-center border border-yellow-200 shadow-sm"><i class="fas fa-info-circle mb-2 text-2xl"></i><br />No se encontraron servicios anteriores en este punto.</div>
         } @else {
           @for (row of resultados; track row.id_ordenes_servicio) {
-            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-4 border-l-4" [class]="row.color_borde">
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-4 border border-gray-200" [class]="row.color_borde">
               <div class="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                 <span class="font-bold text-gray-800 text-sm"><i class="far fa-calendar-alt text-gray-500 mr-1"></i> {{ f.fecha(row.fecha_visita) }}</span>
                 <span class="text-xs font-bold px-2 py-1 rounded bg-white border border-gray-200 text-gray-600">{{ row.tipo_servicio }}</span>

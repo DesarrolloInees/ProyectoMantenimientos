@@ -4,18 +4,18 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 
 const ESTILOS = `
-  .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.08); overflow: hidden; }
-  .card-header { padding: 1rem 1.25rem; border-bottom: 1px solid #e5e7eb; font-weight: 700; font-size: 1.1rem; }
+  .card { background: #fff; border: 1px solid #e0e6ec; border-radius: 12px; box-shadow: 0 1px 2px rgb(7 41 66 / .06), 0 8px 24px -16px rgb(7 41 66 / .28); overflow: hidden; }
+  .card-header { padding: 1rem 1.25rem; border-bottom: 1px solid #e0e6ec; font-weight: 700; font-size: 1.1rem; }
   .card-body { padding: 1.25rem; }
   .zona-carga { text-align: center; padding: 2.5rem; border-radius: 8px; cursor: pointer; display: block; }
   .badge { display: inline-block; padding: .25em .55em; font-size: 75%; font-weight: 700; border-radius: .25rem; color: #fff; }
-  .badge-primary { background: #2563eb; } .badge-success { background: #16a34a; } .badge-danger { background: #dc2626; }
-  .badge-warning { background: #f59e0b; color: #1f2937; } .badge-secondary { background: #6b7280; } .badge-info { background: #0ea5e9; }
-  .progreso { height: 25px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
+  .badge-primary { background: #0b5591; } .badge-success { background: #2d7f3e; } .badge-danger { background: #c2362b; }
+  .badge-warning { background: #e09a0b; color: #182a36; } .badge-secondary { background: #5c6976; } .badge-info { background: #0ea5e9; }
+  .progreso { height: 25px; background: #e0e6ec; border-radius: 6px; overflow: hidden; }
   .barra { height: 100%; color: #fff; font-weight: 700; text-align: center; line-height: 25px; transition: width .3s; }
-  table.sim { width: 100%; font-size: 13px; } table.sim th { background: #1f2937; color: #fff; padding: .45rem; position: sticky; top: 0; z-index: 1; text-align: left; }
-  table.sim td { padding: .4rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; } table.sim tr:nth-child(even) td { background: #f9fafb; }
-  .btn-filtro { border: 1px solid #9ca3af; padding: .35rem .7rem; font-weight: 700; font-size: 13px; } .btn-filtro.activo { background: #374151; color: #fff; }
+  table.sim { width: 100%; font-size: 13px; } table.sim th { background: #072942; color: #fff; padding: .45rem; position: sticky; top: 0; z-index: 1; text-align: left; }
+  table.sim td { padding: .4rem; border-bottom: 1px solid #e0e6ec; vertical-align: middle; } table.sim tr:nth-child(even) td { background: #f7f9fb; }
+  .btn-filtro { border: 1px solid #7d8a97; padding: .35rem .7rem; font-weight: 700; font-size: 13px; } .btn-filtro.activo { background: #2e3d4a; color: #fff; }
 `;
 
 type Fila = { device: string; cliente: string; punto: string; estado: string; cliente_antiguo?: string; punto_antiguo?: string; zona?: string; tipo_maquina?: string; estado_actual?: string; sel?: boolean };
@@ -150,7 +150,7 @@ abstract class ImportacionPorLotes {
               <li><b>Fantasmas:</b> Si una máquina/punto NO está en este Excel, se desactiva.</li>
             </ul>
           </div>
-          <label class="zona-carga" style="border: 2px dashed #ced4da; background-color: #f8f9fa;">
+          <label class="zona-carga" style="border: 2px dashed #c7d0d9; background-color: #f7f9fb;">
             <i class="fas fa-cloud-upload-alt fa-4x text-blue-600 mb-3"></i>
             <h5 class="text-gray-500">Arrastra tu archivo aquí</h5>
             @if (archivo) { <span class="badge badge-primary p-2 mt-2">{{ archivo.name }}</span> }
@@ -220,9 +220,9 @@ abstract class ImportacionPorLotes {
                 </table>
                 @if (!visibles().length && lista.length) { <div class="text-center p-4"><i class="fas fa-search-minus fa-3x text-gray-400 mb-3"></i><h5 class="text-gray-500">No se encontraron registros con esa búsqueda.</h5></div> }
               </div>
-              <div class="text-center bg-white p-4" style="border-top: 2px dashed #17a2b8;">
+              <div class="text-center bg-white p-4" style="border-top: 2px dashed #368aba;">
                 <h4 class="text-gray-800 mb-3 text-lg font-bold">¿Todo listo, bro?</h4>
-                <button type="button" (click)="confirmar()" class="bg-green-600 text-white text-lg px-10 py-3 font-bold shadow-lg" style="border-radius: 30px;"><i class="fas fa-rocket mr-2"></i> CONFIRMAR E IMPORTAR SELECCIONADOS</button>
+                <button type="button" (click)="confirmar()" class="bg-green-600 hover:bg-green-700 text-white text-lg px-10 py-3 font-bold shadow rounded-lg"><i class="fas fa-rocket mr-2"></i> CONFIRMAR E IMPORTAR SELECCIONADOS</button>
                 <p class="text-gray-500 text-sm mt-2">Nota: Las máquinas marcadas como "BAJA" se desactivarán automáticamente.</p>
               </div>
             </div>
@@ -306,25 +306,25 @@ export class ImportarExcel extends ImportacionPorLotes {
               <li>Si un punto no se programa, su maquina volvera automaticamente a estado <b>Operativo</b>.</li>
             </ul>
           </div>
-          <label class="zona-carga" style="border: 2px dashed #dc3545; background-color: #fff5f5;">
+          <label class="zona-carga" style="border: 2px dashed #c7d0d9; background-color: #f7f9fb;">
             <i class="fas fa-cloud-upload-alt fa-4x text-red-600 mb-3"></i>
             <h5 class="text-gray-500">Arrastra tu archivo aqui</h5><small class="text-gray-500">Solo columna A con Device IDs</small><br>
             @if (archivo) { <span class="badge badge-danger p-2 mt-2">{{ archivo.name }}</span> }
             <input type="file" class="hidden" accept=".xlsx, .xls" (change)="elegir($event)">
           </label>
-          <div class="text-center mt-4"><button type="button" (click)="iniciar()" [disabled]="ocupado" class="bg-red-600 text-white text-lg px-10 py-3 rounded font-bold shadow"><i class="fas fa-play mr-2"></i> {{ boton }}</button></div>
+          <div class="text-center mt-4"><button type="button" (click)="iniciar()" [disabled]="ocupado" class="bg-green-600 hover:bg-green-700 text-white text-lg px-10 py-3 rounded-lg font-bold shadow"><i class="fas fa-play mr-2"></i> {{ boton }}</button></div>
 
           @if (fase === 'progreso') {
             <div class="mt-4">
               <h5 class="text-center font-bold text-gray-800">Procesando... Por favor no cierres esta ventana</h5>
-              <div class="progreso"><div class="barra bg-red-600" [style.width.%]="porcentaje">{{ porcentaje }}%</div></div>
+              <div class="progreso"><div class="barra bg-blue-600" [style.width.%]="porcentaje">{{ porcentaje }}%</div></div>
               <div class="text-center mt-2"><span [class]="errorProgreso ? 'text-red-600' : 'text-gray-500'">{{ textoProgreso }}</span></div>
             </div>
           }
 
           @if (fase === 'revision') {
             <div class="card mt-4 border border-red-500">
-              <div class="card-header bg-red-600 text-white"><i class="fas fa-clipboard-check mr-2"></i> Revision Previa ({{ lista.length }} registros)</div>
+              <div class="card-header bg-blue-800 text-white"><i class="fas fa-clipboard-check mr-2"></i> Revision Previa ({{ lista.length }} registros)</div>
               <div class="card-body bg-gray-50 pb-2">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
                   <input type="text" [(ngModel)]="busqueda" class="border rounded px-3 py-2 w-full md:w-1/3" placeholder="Buscar Device ID, Cliente...">
@@ -368,9 +368,9 @@ export class ImportarExcel extends ImportacionPorLotes {
                 </table>
                 @if (!visibles().length && lista.length) { <div class="text-center p-4"><i class="fas fa-search-minus fa-3x text-gray-400 mb-3"></i><h5 class="text-gray-500">No se encontraron registros con esa busqueda.</h5></div> }
               </div>
-              <div class="text-center bg-white p-4" style="border-top: 2px dashed #dc3545;">
+              <div class="text-center bg-white p-4" style="border-top: 1px solid #e0e6ec;">
                 <h4 class="text-gray-800 mb-3 text-lg font-bold">Confirmar marcado de maquinas?</h4>
-                <button type="button" (click)="confirmar()" class="bg-red-600 text-white text-lg px-10 py-3 font-bold shadow-lg" style="border-radius: 30px;"><i class="fas fa-power-off mr-2"></i> CONFIRMAR Y MARCAR SELECCIONADAS</button>
+                <button type="button" (click)="confirmar()" class="bg-green-600 hover:bg-green-700 text-white text-lg px-10 py-3 font-bold shadow rounded-lg"><i class="fas fa-power-off mr-2"></i> CONFIRMAR Y MARCAR SELECCIONADAS</button>
                 <p class="text-gray-500 text-sm mt-2">Las maquinas seleccionadas quedaran como "Fuera de Servicio".</p>
               </div>
             </div>
@@ -432,13 +432,13 @@ export class ImportarEstadoMaquina extends ImportacionPorLotes {
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-importar-municipios',
   imports: [FormsModule],
-  styles: [ESTILOS + ' .bg-warning-light td { background-color: #fff3cd !important; }'],
+  styles: [ESTILOS + ' .bg-warning-light td { background-color: #fef3c7 !important; }'],
   template: `
     <div class="max-w-5xl mx-auto">
       <div class="card">
         <div class="card-header"><i class="fas fa-map-marked-alt mr-2"></i> Simulación y Actualización de Zonas</div>
         <div class="card-body">
-          <label class="zona-carga" style="border: 2px dashed #17a2b8; background-color: #f4f8f9; padding: 1.5rem;">
+          <label class="zona-carga" style="border: 2px dashed #368aba; background-color: #f2f5f8; padding: 1.5rem;">
             <i class="fas fa-file-excel fa-3x text-sky-500 mb-2"></i>
             <h6 class="text-gray-500">Cargar Excel para ver Simulación</h6>
             @if (archivo) { <span class="badge badge-info mt-2 p-2">{{ archivo.name }}</span> }

@@ -40,7 +40,7 @@ function badgeEstado(nombre: string) {
       <div><h1 class="font-bold text-lg leading-tight">Reportar Horas Extra</h1><p class="text-blue-200 text-xs">Registro adicional por cliente y punto</p></div>
     </div>
     @if (error) {
-      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div></div>
+      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div></div>
     }
     @if (d && !error) {
       <div class="max-w-lg mx-auto p-3 space-y-4 mt-2 mb-24">
@@ -89,8 +89,8 @@ function badgeEstado(nombre: string) {
           </div>
         </div>
       </div>
-      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] p-4 z-40 border-t border-gray-200">
-        <button type="button" (click)="enviar()" [disabled]="enviando" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> ENVIAR REPORTE</button>
+      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(7,41,66,0.1)] p-4 z-40 border-t border-gray-200">
+        <button type="button" (click)="enviar()" [disabled]="enviando" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> ENVIAR REPORTE</button>
       </div>
     }
   `
@@ -156,7 +156,7 @@ export class HoraExtraCrear implements OnInit {
   }
   async enviar() {
     if (!this.f.fecha_reporte || !this.f.hora_inicio || !this.f.hora_fin || !this.f.id_punto || !String(this.f.justificacion).trim()) {
-      alert('⚠️ Completa todos los campos obligatorios (*).');
+      alert('Completa todos los campos obligatorios (*).');
       return;
     }
     const fd = new FormData();
@@ -190,7 +190,7 @@ export class HoraExtraCrear implements OnInit {
     </div>
     <div class="max-w-lg mx-auto p-3 mt-2 space-y-4">
       @if (error) {
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div>
+        <div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div>
       } @else if (cargado && !lista.length) {
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center mt-10"><i class="fas fa-business-time text-gray-300 text-5xl mb-3"></i><h2 class="text-gray-500 font-bold text-lg">Sin registros</h2><p class="text-gray-400 text-sm mt-1">Aún no has registrado ninguna hora extra.</p></div>
       }
@@ -362,7 +362,7 @@ export class HoraExtraHistorial implements OnInit {
     if (!confirm('¿Seguro que deseas eliminar esta imagen del reporte?')) return;
     const r: any = await this.api.postForm('horaExtraHistorial', 'ajaxEliminarEvidencia', { id_evidencia: f.id, id_registro: this.edit.id_registro });
     if (r.success) this.edit.fotos = this.edit.fotos.filter((x: any) => x.id !== f.id);
-    else alert('❌ ' + r.msj);
+    else alert(r.msj);
   }
   async guardarEdicion() {
     const e = this.edit;
@@ -376,12 +376,12 @@ export class HoraExtraHistorial implements OnInit {
     try {
       const r: any = await this.api.post('horaExtraHistorial', 'ajaxEditarRegistro', fd);
       if (r.success) {
-        alert('✅ ' + r.msj);
+        alert(r.msj);
         this.edit = null;
         this.cargar();
-      } else alert('❌ ' + r.msj);
+      } else alert(r.msj);
     } catch {
-      alert('❌ Error al intentar procesar los cambios y subir las fotos.');
+      alert('Error al intentar procesar los cambios y subir las fotos.');
     }
   }
 }
@@ -416,17 +416,17 @@ export class HoraExtraHistorial implements OnInit {
           <div class="flex flex-wrap gap-2 sm:col-span-2 md:col-span-5 justify-end mt-2 border-t pt-3">
             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-search"></i> Filtrar</button>
             <button type="button" (click)="limpiar()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-1 text-sm" title="Limpiar Filtros"><i class="fas fa-undo"></i></button>
-            <button type="button" (click)="pdf()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> Reporte PDF</button>
+            <button type="button" (click)="pdf()" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-bold py-2 px-4 rounded-lg transition flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> Reporte PDF</button>
             <button type="button" (click)="excel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-excel"></i> Formato Excel</button>
           </div>
         </form>
       </div>
       @if (r) {
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-check-circle text-2xl"></i></div><div><p class="text-emerald-100 text-xs font-semibold uppercase">Horas Aprobadas</p><h3 class="text-2xl font-bold">{{ r.totalHorasAprobadas | number: '1.2-2' : 'en-US' }} <span class="text-sm font-normal">hrs</span></h3><p class="text-[11px] text-emerald-200 mt-0.5">{{ r.cantAprobadas }} registros listos para nómina</p></div></div>
-          <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-hourglass-half text-2xl"></i></div><div><p class="text-amber-100 text-xs font-semibold uppercase">Por Revisar</p><h3 class="text-2xl font-bold">{{ r.totalHorasPendientes | number: '1.2-2' : 'en-US' }} <span class="text-sm font-normal">hrs</span></h3><p class="text-[11px] text-amber-200 mt-0.5">{{ r.cantPendientes }} solicitudes pendientes</p></div></div>
-          <div class="bg-gradient-to-r from-rose-500 to-red-600 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-times-circle text-2xl"></i></div><div><p class="text-rose-100 text-xs font-semibold uppercase">Horas Rechazadas</p><h3 class="text-2xl font-bold">{{ r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="text-sm font-normal">hrs</span></h3><p class="text-[11px] text-rose-200 mt-0.5">{{ r.cantRechazadas }} registros denegados</p></div></div>
-          <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl p-4 text-white shadow-md flex items-center gap-3"><div class="bg-white/20 p-3 rounded-full"><i class="fas fa-history text-2xl"></i></div><div><p class="text-blue-100 text-xs font-semibold uppercase">Total Solicitado</p><h3 class="text-2xl font-bold">{{ r.totalHorasAprobadas + r.totalHorasPendientes + r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="text-sm font-normal">hrs</span></h3><p class="text-[11px] text-blue-200 mt-0.5">Volumen total reportado</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-check-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas aprobadas</p><p class="o-cifra-valor">{{ r.totalHorasAprobadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantAprobadas }} registros listos para nómina</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-ambar"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Por revisar</p><p class="o-cifra-valor">{{ r.totalHorasPendientes | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantPendientes }} solicitudes pendientes</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-rojo"><i class="fas fa-times-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas rechazadas</p><p class="o-cifra-valor">{{ r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantRechazadas }} registros denegados</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-history" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Total solicitado</p><p class="o-cifra-valor">{{ r.totalHorasAprobadas + r.totalHorasPendientes + r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">Volumen total reportado</p></div></div>
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <div class="p-2 overflow-x-auto">
@@ -494,7 +494,7 @@ export class HoraExtraHistorial implements OnInit {
               <div><label class="block text-xs font-bold text-gray-700 uppercase mb-1">Observación / Nota del Supervisor:</label><textarea [(ngModel)]="modal.observacion" rows="2" placeholder="Escribe un motivo si rechazas o apruebas con novedades..." class="w-full bg-white border border-gray-300 rounded-lg p-2.5 text-sm shadow-sm outline-none focus:border-blue-500"></textarea></div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" (click)="modal = null" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-4 py-2 rounded-lg text-sm transition">Cancelar</button>
-                <button type="button" (click)="guardarAuditoria()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-lg text-sm shadow transition flex items-center gap-1.5"><i class="fas fa-save"></i> Guardar Cambios</button>
+                <button type="button" (click)="guardarAuditoria()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2 rounded-lg text-sm shadow transition flex items-center gap-1.5"><i class="fas fa-save"></i> Guardar Cambios</button>
               </div>
             </div>
           </div>
@@ -557,12 +557,12 @@ export class HoraExtraAdmin implements OnInit {
     try {
       const res: any = await this.api.postForm('horaExtraAdmin', 'ajaxCambiarEstado', { id_registro: this.modal.x.id_registro_he, id_estado: this.modal.id_estado, observacion: this.modal.observacion });
       if (res.success) {
-        alert('✅ ' + res.msj);
+        alert(res.msj);
         this.modal = null;
         this.cargar();
-      } else alert('❌ ' + res.msj);
+      } else alert(res.msj);
     } catch {
-      alert('❌ Error al procesar la solicitud.');
+      alert('Error al procesar la solicitud.');
     }
   }
   async eliminar(x: any) {
@@ -571,11 +571,11 @@ export class HoraExtraAdmin implements OnInit {
     try {
       const res: any = await this.api.postForm('horaExtraAdmin', 'ajaxEliminarRegistro', { id_registro: x.id_registro_he });
       if (res.success) {
-        alert('✅ ' + res.msj);
+        alert(res.msj);
         this.cargar();
-      } else alert('❌ ' + res.msj);
+      } else alert(res.msj);
     } catch {
-      alert('❌ Error al procesar la solicitud.');
+      alert('Error al procesar la solicitud.');
     }
   }
   private exportParams() {

@@ -37,7 +37,7 @@ function calcularDiferenciaHoras(ini: string, fin: string): string {
   template: `
     <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-xl mt-10">
       <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-800">📊 Centro de Reportes</h1>
+        <h1 class="text-3xl font-bold text-gray-800">Centro de Reportes</h1>
         <p class="text-gray-500 mt-2">Selecciona un rango de fechas y elige qué tipo de informe necesitas.</p>
       </div>
       <div class="space-y-6 border p-6 rounded bg-gray-50">
@@ -71,7 +71,7 @@ function calcularDiferenciaHoras(ini: string, fin: string): string {
               <i class="fas fa-tools text-2xl"></i><span>Reporte de Servicios</span><span class="text-xs font-normal opacity-80">(Por Delegaciones)</span>
             }
           </button>
-          <button type="button" [disabled]="!!cargando" (click)="descargar('novedades')" [class.opacity-50]="cargando === 'servicios'" [class.opacity-75]="cargando === 'novedades'" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg shadow-md transform hover:scale-105 transition flex flex-col items-center justify-center gap-2">
+          <button type="button" [disabled]="!!cargando" (click)="descargar('novedades')" [class.opacity-50]="cargando === 'servicios'" [class.opacity-75]="cargando === 'novedades'" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg shadow-md transform hover:scale-105 transition flex flex-col items-center justify-center gap-2">
             @if (cargando === 'novedades') {
               <i class="fas fa-spinner fa-spin text-2xl"></i><span>Generando...</span>
             } @else {

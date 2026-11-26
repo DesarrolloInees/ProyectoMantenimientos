@@ -1,84 +1,71 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
+import { Icono } from '../../motorizado/icono';
+import { Acceso } from './acceso';
 
-/** Port de app/views/login/loginVista.php + js/login/login.js */
+/** Ingreso (antes app/views/login/loginVista.php + js/login/login.js). */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
-  encapsulation: ViewEncapsulation.None,
-  styleUrl: './login.css',
+  imports: [RouterLink, Acceso, Icono],
   template: `
-    <div class="login-page flex items-center justify-center min-h-screen" [class.konami]="konami">
-      <div class="animated-bg"></div>
-      <div class="particles">
-        @for (p of particulas; track $index) {
-          <div class="particle"></div>
-        }
-      </div>
+    <app-acceso>
+      <h2 class="ac-titulo">Ingresar</h2>
+      <p class="ac-ayuda">Usa el usuario y la contraseña que te asignó la oficina.</p>
 
-      <div class="card-login rounded-3xl p-10 w-full max-w-md mx-4 text-center">
-        <div class="logo-container mb-8">
-          <img src="app/logos/logoIneesFondoBlanco.png" alt="Logo-Inees" class="w-28 mx-auto drop-shadow-2xl transform hover:scale-110 transition-transform duration-300" />
-        </div>
+      @if (exito()) {
+        <p class="ac-ok" role="status"><app-icono nombre="circle-check" /><span>{{ exito() }}</span></p>
+      }
 
-        <h1 class="text-4xl font-bold text-white mb-2 tracking-tight">Bienvenido</h1>
-        <p class="text-blue-200 mb-8 text-lg font-light">
-          Inicia sesión en <span class="font-semibold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">I-Bikers</span>
-        </p>
-
-        <form class="space-y-5" (keypress)="enter($event)" (submit)="$event.preventDefault()">
-          <div class="input-wrapper" [style.transform]="foco === 'u' ? 'scale(1.02)' : 'scale(1)'">
-            <input id="usuario" type="text" name="usuario" placeholder="Usuario" required [(ngModel)]="usuario"
-              (focus)="foco = 'u'" (blur)="foco = ''" [style.borderColor]="usuario.length ? 'rgba(96, 165, 250, 0.5)' : 'rgba(255, 255, 255, 0.2)'"
-              class="input-login w-full rounded-xl focus:outline-none text-base font-medium" autocomplete="username" />
-            <i class="input-icon fa-solid fa-user"></i>
-          </div>
-
-          <div class="input-wrapper" [style.transform]="foco === 'p' ? 'scale(1.02)' : 'scale(1)'">
-            <input #pwd id="password" [type]="verPassword ? 'text' : 'password'" name="password" placeholder="Contraseña" required [(ngModel)]="password"
-              (focus)="foco = 'p'" (blur)="foco = ''" (keyup)="capsLock($event)" [style.borderColor]="password.length ? 'rgba(96, 165, 250, 0.5)' : 'rgba(255, 255, 255, 0.2)'"
-              class="input-login w-full rounded-xl focus:outline-none text-base font-medium" autocomplete="current-password" />
-            <i class="input-icon fa-solid fa-lock"></i>
-            <i class="password-toggle fa-solid" [class.fa-eye]="!verPassword" [class.fa-eye-slash]="verPassword" (click)="verPassword = !verPassword"></i>
-            @if (mayus) {
-              <div id="caps-warning" class="mt-2 text-yellow-300 text-xs flex items-center justify-center"><i class="fa-solid fa-keyboard mr-2"></i>Bloq Mayús activado</div>
-            }
-          </div>
-
-          <button type="button" id="btnLogin" (click)="login()" [disabled]="cargando" [style.opacity]="cargando ? '0.7' : '1'" [style.cursor]="cargando ? 'not-allowed' : 'pointer'"
-            class="btn-login w-full text-white font-bold py-4 rounded-xl text-base tracking-wide relative">
-            @if (!cargando) {
-              <span>Iniciar Sesión</span>
-            } @else {
-              <span><span class="spinner"></span><span class="ml-2">Verificando...</span></span>
-            }
-          </button>
-        </form>
-
-        <div class="mt-6">
-          <a routerLink="/solicitarCodigo" class="text-sm text-blue-300 hover:text-white hover:underline transition-all duration-300 font-medium inline-flex items-center">
-            <i class="fa-solid fa-key mr-2"></i> ¿Olvidaste tu contraseña?
-          </a>
-        </div>
-
-        <div class="mt-5">
-          @if (mensaje) {
-            <div class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-center border backdrop-blur-lg animate-shake"
-              [class]="tipo === 'error' ? 'bg-red-500 bg-opacity-20 border-red-400 text-red-300' : tipo === 'ok' ? 'bg-green-500 bg-opacity-20 border-green-400 text-green-200' : 'bg-yellow-500 bg-opacity-20 border-yellow-400 text-yellow-300'">
-              <i class="fa-solid mr-2" [class]="tipo === 'error' ? 'fa-circle-exclamation' : tipo === 'ok' ? 'fa-circle-check' : 'fa-triangle-exclamation'"></i><span>{{ mensaje }}</span>
-            </div>
+      <form class="ac-form" (submit)="ingresar($event)" novalidate>
+        <div class="ac-grupo">
+          <label for="usuario">Usuario</label>
+          <input #campoUsuario id="usuario" name="usuario" type="text" class="ac-input"
+            autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"
+            [attr.aria-invalid]="faltaUsuario() || null" [attr.aria-describedby]="faltaUsuario() ? 'usuario-error' : null"
+            (input)="faltaUsuario.set(false)" />
+          @if (faltaUsuario()) {
+            <p id="usuario-error" class="ac-error-campo">Escribe tu usuario.</p>
           }
         </div>
 
-        <div class="mt-8 pt-6 border-t border-white border-opacity-10">
-          <p class="text-xs text-white text-opacity-60"><i class="fa-solid fa-shield-halved mr-1"></i> Sistema seguro I-Bikers &copy; {{ anio }}</p>
+        <div class="ac-grupo">
+          <label for="password">Contraseña</label>
+          <div class="ac-con-boton">
+            <input #campoPassword id="password" name="password" [type]="ver() ? 'text' : 'password'" class="ac-input"
+              autocomplete="current-password" enterkeyhint="go"
+              [attr.aria-invalid]="errorPassword() ? true : null" [attr.aria-describedby]="errorPassword() ? 'password-error' : null"
+              (input)="errorPassword.set('')" (keydown)="mayusculas($event)" (keyup)="mayusculas($event)" (blur)="mayus.set(false)" />
+            <button type="button" class="ac-ver" aria-controls="password" [attr.aria-pressed]="ver()" (click)="ver.set(!ver())">
+              {{ ver() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (errorPassword()) {
+            <p id="password-error" class="ac-error-campo">{{ errorPassword() }}</p>
+          }
+          @if (mayus()) {
+            <p class="ac-aviso" role="status"><app-icono nombre="arrow-big-up" />Bloq Mayús está activado</p>
+          }
         </div>
-      </div>
-    </div>
+
+        @if (error()) {
+          <div class="m-error" role="alert"><app-icono nombre="circle-alert" /><span>{{ error() }}</span></div>
+        }
+
+        <button type="submit" class="ac-btn" [disabled]="cargando()" [attr.aria-busy]="cargando() || null">
+          @if (cargando()) {
+            <span class="ac-btn-franjas" aria-hidden="true"><i></i><i></i><i></i></span>
+            Verificando…
+          } @else {
+            Ingresar
+          }
+        </button>
+      </form>
+
+      <a routerLink="/solicitarCodigo" class="ac-enlace">¿Olvidaste tu contraseña?</a>
+    </app-acceso>
   `
 })
 export class Login implements OnInit {
@@ -86,83 +73,57 @@ export class Login implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  @ViewChild('pwd') pwd?: ElementRef<HTMLInputElement>;
+  private campoUsuario = viewChild.required<ElementRef<HTMLInputElement>>('campoUsuario');
+  private campoPassword = viewChild.required<ElementRef<HTMLInputElement>>('campoPassword');
 
-  particulas = Array.from({ length: 10 });
-  usuario = '';
-  password = '';
-  verPassword = false;
-  cargando = false;
-  mensaje = '';
-  tipo: 'error' | 'warning' | 'ok' = 'error';
-  mayus = false;
-  foco = '';
-  anio = new Date().getFullYear();
-  konami = false;
-  private teclas: string[] = [];
+  readonly ver = signal(false);
+  readonly cargando = signal(false);
+  readonly mayus = signal(false);
+  readonly faltaUsuario = signal(false);
+  readonly errorPassword = signal('');
+  readonly error = signal('');
+  readonly exito = signal('');
 
   ngOnInit() {
-    document.title = 'Login - I-Bikers';
-    const ok = this.route.snapshot.queryParamMap.get('success');
-    if (ok) {
-      this.mensaje = ok;
-      this.tipo = 'ok';
-    }
+    document.title = 'Ingresar · INEES Técnicos';
+    this.exito.set(this.route.snapshot.queryParamMap.get('success') ?? '');
   }
 
-  enter(e: KeyboardEvent) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      this.login();
-    }
+  mayusculas(e: KeyboardEvent) {
+    if (e.getModifierState) this.mayus.set(e.getModifierState('CapsLock'));
   }
 
-  capsLock(e: KeyboardEvent) {
-    this.mayus = !!(e.getModifierState && e.getModifierState('CapsLock'));
-  }
+  async ingresar(e: Event) {
+    e.preventDefault();
+    if (this.cargando()) return;
+    // Se leen del campo y no de un modelo: el autocompletado del navegador no siempre avisa con un evento.
+    const usuario = this.campoUsuario().nativeElement.value;
+    const password = this.campoPassword().nativeElement.value;
+    const clave = password.trim();
+    this.error.set('');
+    this.exito.set('');
+    this.faltaUsuario.set(usuario.trim() === '');
+    this.errorPassword.set(
+      clave === '' ? 'Escribe tu contraseña.' : clave.length < 4 ? 'La contraseña debe tener al menos 4 caracteres.' : ''
+    );
+    if (this.faltaUsuario()) return this.campoUsuario().nativeElement.focus();
+    if (this.errorPassword()) return this.campoPassword().nativeElement.focus();
 
-  private error(m: string, t: 'error' | 'warning' = 'error') {
-    this.mensaje = m;
-    this.tipo = t;
-  }
-
-  async login() {
-    const u = this.usuario.trim();
-    const p = this.password.trim();
-    this.mensaje = '';
-    if (u === '' || p === '') return this.error('Por favor, completa todos los campos', 'warning');
-    if (p.length < 4) return this.error('La contraseña debe tener al menos 4 caracteres', 'warning');
-    this.cargando = true;
+    this.cargando.set(true);
     try {
-      const data = await this.api.post('login', 'procesarLogin', { MM_Login: 'form1', usuario: this.usuario, password: this.password });
+      const data = await this.api.post('login', 'procesarLogin', { MM_Login: 'form1', usuario, password });
       if (data.status === 'success') {
         await this.auth.cargar(true);
-        this.router.navigateByUrl('/' + data.redirect);
-      } else {
-        this.cargando = false;
-        this.error(data.message || 'Usuario o contraseña incorrectos', 'error');
+        await this.router.navigateByUrl('/' + data.redirect);
+        return;
       }
+      this.error.set(data.message || 'Usuario o contraseña incorrectos.');
     } catch {
-      this.cargando = false;
-      this.error('Error de conexión con el servidor', 'error');
+      this.error.set('No hay conexión con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.');
     }
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  teclado(e: KeyboardEvent) {
-    const secuencia = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    this.teclas.push(e.key);
-    this.teclas = this.teclas.slice(-10);
-    if (this.teclas.join(',') === secuencia.join(',')) {
-      this.konami = true;
-      setTimeout(() => (this.konami = false), 5000);
-    }
-    if (e.key === 'Escape') {
-      if (confirm('¿Limpiar formulario?')) {
-        this.usuario = '';
-        this.password = '';
-        this.mensaje = '';
-      }
-    }
+    this.cargando.set(false);
+    const campo = this.campoPassword().nativeElement;
+    campo.focus();
+    campo.select();
   }
 }

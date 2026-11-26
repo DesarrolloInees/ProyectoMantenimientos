@@ -26,6 +26,7 @@ import co.inees.mantenimientos.core.Db;
 import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 import co.inees.mantenimientos.core.ResumenTiposServicio;
 import co.inees.mantenimientos.modulos.orden.OrdenReporteController;
@@ -43,8 +44,10 @@ public class ReporteTecnicoController {
     private final Pdf pdf;
     private final Archivos archivos;
     private final OrdenReporteController ordenReporte;
+    private final PdfMarca marca;
 
-    public ReporteTecnicoController(Db db, Pdf pdf, Archivos archivos, OrdenReporteController ordenReporte) {
+    public ReporteTecnicoController(Db db, Pdf pdf, Archivos archivos, OrdenReporteController ordenReporte, PdfMarca marca) {
+        this.marca = marca;
         this.db = db;
         this.pdf = pdf;
         this.archivos = archivos;
@@ -223,8 +226,7 @@ public class ReporteTecnicoController {
         }
         List<Map<String, Object>> dias = new ArrayList<>();
         porDia.forEach((f, d) -> dias.add(procesarDia(d, f)));
-        String logo = archivos.existe("app/logos/logoIneesSinFondo.png") ? pdf.dataUri("app/logos/logoIneesSinFondo.png") : pdf.dataUri("app/logos/logoInees.jpg");
-        String html = PlantillaTecnicoPdf.render(dias, logo, ini + " al " + fin);
+        String html = PlantillaTecnicoPdf.render(dias, marca, ini + " al " + fin);
         try {
             byte[] contenido = pdf.generar(html);
             DateTimeFormatter dmy = DateTimeFormatter.ofPattern("dd-MM-yyyy");

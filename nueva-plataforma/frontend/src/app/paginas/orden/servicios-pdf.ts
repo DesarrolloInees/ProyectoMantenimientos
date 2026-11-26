@@ -14,7 +14,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
     <div class="w-full bg-white shadow-xl rounded-lg p-6">
       <div class="flex flex-col gap-2 md:flex-row md:justify-between md:items-center mb-6">
         <div>
-          <h2 class="text-2xl font-bold text-gray-800">📄 Generación de PDFs por Servicio</h2>
+          <h2 class="text-2xl font-bold text-gray-800">Generación de PDFs por Servicio</h2>
           <p class="text-gray-500 text-sm">Filtra, previsualiza y descarga los servicios en un ZIP organizado por delegación y técnico.</p>
         </div>
         <div class="text-sm text-gray-500">Máximo por descarga: <strong>1000 servicios</strong></div>
@@ -93,7 +93,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
             <tbody>
               @for (r of dt.pagina; track r.id_ordenes_servicio; let impar = $odd) {
                 <tr [class.bg-gray-50]="impar" class="hover:bg-gray-100 border-b">
-                  <td class="text-center align-middle py-2"><input type="checkbox" class="cursor-pointer" [checked]="sel.has('' + r.id_ordenes_servicio)" (change)="alternar(r, $any($event.target).checked)" /></td>
+                  <td class="text-center align-middle py-2"><input type="checkbox" class="cursor-pointer" [checked]="sel.has(r.id_ordenes_servicio)" (change)="alternar(r, $any($event.target).checked)" /></td>
                   <td class="text-center font-bold text-gray-600">{{ r.id_ordenes_servicio }}</td>
                   <td class="text-center font-bold text-indigo-600">{{ r.numero_remision }}</td>
                   <td class="text-center">{{ r.fecha_visita }}</td>
@@ -105,7 +105,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
                   <td class="text-sm text-gray-700 px-4">{{ r.nombre_tecnico }}</td>
                   <td class="text-center align-middle py-2">
                     <div class="flex flex-col gap-2">
-                      <a [href]="urlPdf(r)" target="_blank" class="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-3 rounded shadow text-xs text-center inline-block"><i class="fas fa-file-pdf"></i> PDF</a>
+                      <a [href]="urlPdf(r)" target="_blank" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-bold py-1 px-3 rounded text-xs text-center inline-block"><i class="fas fa-file-pdf"></i> PDF</a>
                       <a [routerLink]="['/servicioEditar', r.id_ordenes_servicio]" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-1 px-3 rounded shadow text-xs text-center inline-block"><i class="fas fa-edit"></i> Completar</a>
                     </div>
                   </td>

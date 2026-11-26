@@ -12,7 +12,7 @@ import { fmt } from '../../core/ui';
     <div class="p-4 md:p-6 max-w-[1400px] mx-auto space-y-6">
       <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
         <h1 class="text-xl md:text-2xl font-bold text-gray-800"><i class="fas fa-user-clock text-blue-600 mr-2"></i>Reporte de Turnos</h1>
-        <p class="text-gray-500 text-xs md:text-sm mt-1">Entradas de turno reportadas por los tÃ©cnicos motorizados, con novedad y ubicaciÃ³n.</p>
+        <p class="text-gray-500 text-xs md:text-sm mt-1">Entradas de turno reportadas por los técnicos motorizados, con novedad y ubicación.</p>
       </div>
 
       <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
@@ -26,9 +26,9 @@ import { fmt } from '../../core/ui';
             <input type="date" name="fecha_fin" [(ngModel)]="fechaFin" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">TÃ©cnico</label>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Técnico</label>
             <select name="id_tecnico" [(ngModel)]="idTecnico" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500">
-              <option value="">- Todos los tÃ©cnicos -</option>
+              <option value="">- Todos los técnicos -</option>
               @for (t of tecnicos; track t.id_tecnico) {
                 <option [value]="t.id_tecnico">{{ t.nombre_tecnico }}</option>
               }
@@ -40,16 +40,16 @@ import { fmt } from '../../core/ui';
           </div>
           <div class="flex flex-wrap gap-2 sm:col-span-2 md:col-span-4 justify-end border-t pt-3 mt-1">
             <a [href]="urlExcel" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-excel"></i> Reporte Excel</a>
-            <a [href]="urlPdf" target="_blank" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> Reporte PDF</a>
+            <a [href]="urlPdf" target="_blank" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-bold py-2 px-4 rounded-lg transition flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> Reporte PDF</a>
           </div>
         </form>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-blue-600 rounded-xl p-4 text-white shadow-md"><p class="text-blue-100 text-xs font-semibold uppercase">Registros</p><h3 class="text-2xl font-bold">{{ totales.registros || 0 }}</h3></div>
-        <div class="bg-amber-500 rounded-xl p-4 text-white shadow-md"><p class="text-amber-100 text-xs font-semibold uppercase">Con novedad</p><h3 class="text-2xl font-bold">{{ totales.novedades || 0 }}</h3></div>
-        <div class="bg-emerald-600 rounded-xl p-4 text-white shadow-md"><p class="text-emerald-100 text-xs font-semibold uppercase">Con ubicaciÃ³n</p><h3 class="text-2xl font-bold">{{ totales.ubicacion || 0 }}</h3></div>
-        <div class="bg-indigo-600 rounded-xl p-4 text-white shadow-md"><p class="text-indigo-100 text-xs font-semibold uppercase">TÃ©cnicos</p><h3 class="text-2xl font-bold">{{ totales.tecnicos || 0 }}</h3></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-list-check" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Registros</p><p class="o-cifra-valor">{{ totales.registros || 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-ambar"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Con novedad</p><p class="o-cifra-valor">{{ totales.novedades || 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-location-dot" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Con ubicación</p><p class="o-cifra-valor">{{ totales.ubicacion || 0 }}</p></div></div>
+        <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-user-gear" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Técnicos</p><p class="o-cifra-valor">{{ totales.tecnicos || 0 }}</p></div></div>
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -61,12 +61,12 @@ import { fmt } from '../../core/ui';
           <table class="min-w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50">
               <tr>
-                <th class="px-3 py-3 text-left text-xs font-bold text-gray-600 uppercase">TÃ©cnico</th>
+                <th class="px-3 py-3 text-left text-xs font-bold text-gray-600 uppercase">Técnico</th>
                 <th class="px-3 py-3 text-left text-xs font-bold text-gray-600 uppercase">Fecha</th>
                 <th class="px-3 py-3 text-center text-xs font-bold text-gray-600 uppercase">Hora entrada</th>
                 <th class="px-3 py-3 text-left text-xs font-bold text-gray-600 uppercase">Novedad</th>
                 <th class="px-3 py-3 text-center text-xs font-bold text-gray-600 uppercase">Registrado el</th>
-                <th class="px-3 py-3 text-center text-xs font-bold text-gray-600 uppercase">UbicaciÃ³n</th>
+                <th class="px-3 py-3 text-center text-xs font-bold text-gray-600 uppercase">Ubicación</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -79,14 +79,14 @@ import { fmt } from '../../core/ui';
                   <td class="px-3 py-2.5 text-gray-600">{{ f.fecha(r.fecha) }}<span class="block text-[10px] text-gray-400">{{ dia(r.fecha) }}</span></td>
                   <td class="px-3 py-2.5 text-center"><span class="font-bold text-blue-700">{{ f.hora(r.hora_entrada) }}</span></td>
                   <td class="px-3 py-2.5 text-gray-700 max-w-md whitespace-pre-line">
-                    @if (r.novedad !== null && (r.novedad + '').trim() !== '') { {{ r.novedad }} } @else { <span class="text-gray-300">â€”</span> }
+                    @if (r.novedad !== null && (r.novedad + '').trim() !== '') { {{ r.novedad }} } @else { <span class="text-gray-300">—</span> }
                   </td>
                   <td class="px-3 py-2.5 text-center text-gray-500 text-xs">{{ f.fecha(r.fecha_registro) }} {{ (r.fecha_registro || '').substring(11, 16) }}</td>
                   <td class="px-3 py-2.5 text-center">
                     @if (r.latitud !== null && r.longitud !== null) {
                       <a [href]="'https://www.google.com/maps?q=' + r.latitud + ',' + r.longitud" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-semibold text-xs"><i class="fas fa-map-marker-alt"></i> Ver mapa</a>
                     } @else {
-                      <span class="text-gray-300 text-xs">Sin ubicaciÃ³n</span>
+                      <span class="text-gray-300 text-xs">Sin ubicación</span>
                     }
                   </td>
                 </tr>
@@ -149,7 +149,7 @@ export class TurnoReportes implements OnInit {
   }
 
   dia(f: string) {
-    const d = ['Domingo', 'Lunes', 'Martes', 'MiÃ©rcoles', 'Jueves', 'Viernes', 'SÃ¡bado'];
+    const d = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const [y, m, dd] = String(f).substring(0, 10).split('-').map(Number);
     return d[new Date(y, m - 1, dd).getDay()];
   }

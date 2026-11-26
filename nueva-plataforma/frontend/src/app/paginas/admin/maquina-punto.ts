@@ -66,7 +66,7 @@ const MODAL = `
                         }
                       </td>
                       <td class="py-3 px-4 text-center flex justify-center space-x-2">
-                        <a [routerLink]="'/maquinaEditar/' + m.id_maquina" class="p-2 bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200"><i class="fas fa-edit"></i></a>
+                        <a [routerLink]="'/maquinaEditar/' + m.id_maquina" class="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200"><i class="fas fa-edit"></i></a>
                         <button (click)="idEliminar = m.id_maquina" class="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200"><i class="fas fa-trash-alt"></i></button>
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ export class MaquinaVer implements OnInit {
             }
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -165,7 +165,7 @@ export class MaquinaVer implements OnInit {
               @if (editar) {
                 <button type="submit" class="px-8 py-3 bg-yellow-500 text-white font-bold rounded-lg shadow-md hover:bg-yellow-600 transform hover:-translate-y-1 transition-all">Actualizar</button>
               } @else {
-                <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transform hover:-translate-y-1 transition-all">Guardar Máquina</button>
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all">Guardar Máquina</button>
               }
             </div>
           </form>
@@ -235,7 +235,7 @@ export class MaquinaForm implements OnInit {
       </div>
       <div class="flex space-x-3">
         <button (click)="descargarExcelPuntos()" class="px-5 py-2.5 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 transition flex items-center space-x-2"><i class="fas fa-file-excel"></i> <span>Exportar Excel</span></button>
-        <a routerLink="/puntoCrear" class="px-5 py-2.5 bg-red-600 text-white font-bold rounded-lg shadow hover:bg-red-700 transition flex items-center space-x-2"><i class="fas fa-plus-circle"></i> <span>Nuevo Punto</span></a>
+        <a routerLink="/puntoCrear" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition flex items-center space-x-2"><i class="fas fa-plus-circle"></i> <span>Nuevo Punto</span></a>
       </div>
     </div>
     @if (cargado && dt.datos.length) {
@@ -265,7 +265,7 @@ export class MaquinaForm implements OnInit {
                   </td>
                   <td class="py-3 px-4">{{ p.nombre_modalidad }}</td>
                   <td class="py-3 px-4 text-center flex justify-center space-x-2">
-                    <a [routerLink]="'/puntoEditar/' + p.id_punto" class="p-2 bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200"><i class="fas fa-edit"></i></a>
+                    <a [routerLink]="'/puntoEditar/' + p.id_punto" class="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200"><i class="fas fa-edit"></i></a>
                     <button (click)="idEliminar = p.id_punto" class="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200"><i class="fas fa-trash-alt"></i></button>
                   </td>
                 </tr>
@@ -350,12 +350,12 @@ export class PuntoVer implements OnInit {
               <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-edit text-yellow-500 mr-2"></i> Editar Punto</h1>
               <p class="text-gray-500 mt-1">Modificando: <strong>{{ original }}</strong></p>
             } @else {
-              <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-map-marker-alt text-red-600 mr-2"></i> Nuevo Punto de Atención</h1>
+              <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-map-marker-alt text-blue-600 mr-2"></i> Nuevo Punto de Atención</h1>
               <p class="text-gray-500 mt-1">Registra la ubicación donde se prestará el servicio.</p>
             }
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

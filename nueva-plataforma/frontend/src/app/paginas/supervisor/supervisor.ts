@@ -12,33 +12,33 @@ import { SelectBuscar } from '../../shared/select-buscar';
   selector: 'app-panel-supervisor',
   imports: [FormsModule, SelectBuscar],
   styles: [`
-    .header-panel { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 1rem 1.25rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 1rem; }
-    .btn-agregar { background: #2563eb; color: #fff; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
+    .header-panel { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 1rem 1.25rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(7, 41, 66, .05); margin-bottom: 1rem; }
+    .btn-agregar { background: #0b5591; color: #fff; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
     .tablero-kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
-    .columna-kanban { background: #f1f5f9; border-radius: 10px; padding: .75rem; min-height: 60vh; }
-    .col-header { font-weight: 700; color: #334155; padding-bottom: .5rem; margin-bottom: .75rem; border-bottom: 3px solid; }
-    .tarjeta-servicio { background: #fff; border-radius: 8px; padding: .75rem; margin-bottom: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); border-left: 4px solid #cbd5e1; }
-    .tarjeta-servicio.pendiente { border-left-color: #facc15; } .tarjeta-servicio.finalizado { border-left-color: #22c55e; }
+    .columna-kanban { background: #f2f5f8; border-radius: 10px; padding: .75rem; min-height: 60vh; }
+    .col-header { font-weight: 700; color: #2e3d4a; padding-bottom: .5rem; margin-bottom: .75rem; border-bottom: 3px solid; }
+    .tarjeta-servicio { background: #fff; border-radius: 8px; padding: .75rem; margin-bottom: .75rem; box-shadow: 0 1px 3px rgba(7, 41, 66, .08); border-left: 4px solid #c7d0d9; }
+    .tarjeta-servicio.pendiente { border-left-color: #f5b324; } .tarjeta-servicio.finalizado { border-left-color: #4ba844; }
     .t-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: .4rem; }
-    .t-remision { font-weight: 800; color: #1e293b; } .t-tecnico { color: #2563eb; font-weight: 600; }
-    .t-body p { margin: 2px 0; font-size: 13px; color: #475569; }
+    .t-remision { font-weight: 800; color: #182a36; } .t-tecnico { color: #0b5591; font-weight: 600; }
+    .t-body p { margin: 2px 0; font-size: 13px; color: #435260; }
     .t-footer { margin-top: .5rem; text-align: right; }
-    .btn-cancelar { background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 700; padding: .25rem .6rem; border-radius: 6px; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .btn-cancelar { background: #fbe9e7; color: #a12a20; font-size: 12px; font-weight: 700; padding: .25rem .6rem; border-radius: 6px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(7, 41, 66, .5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
     .modal-content { background: #fff; border-radius: 12px; padding: 1.25rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .form-group { margin-bottom: .75rem; } .form-group label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: .25rem; }
-    .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: .45rem .6rem; }
+    .form-group { margin-bottom: .75rem; } .form-group label { display: block; font-size: 13px; font-weight: 700; color: #2e3d4a; margin-bottom: .25rem; }
+    .form-control { width: 100%; border: 1px solid #c7d0d9; border-radius: 6px; padding: .45rem .6rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
-    .btn-cerrar-modal { background: #e2e8f0; color: #334155; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
-    .btn-guardar-modal { background: #16a34a; color: #fff; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
+    .btn-cerrar-modal { background: #e0e6ec; color: #2e3d4a; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
+    .btn-guardar-modal { background: #2d7f3e; color: #fff; font-weight: 700; padding: .5rem 1rem; border-radius: 8px; }
   `],
   template: `
     <div class="panel-wrapper">
       <div class="header-panel">
-        <h3 style="margin:0; color:#1e293b;" class="font-bold text-lg"><i class="fas fa-desktop"></i> Monitor de Servicios (Hoy)</h3>
+        <h3 style="margin:0; color:#182a36;" class="font-bold text-lg"><i class="fas fa-desktop"></i> Monitor de Servicios (Hoy)</h3>
         <div class="flex items-center">
-          @if (actualizando) { <span style="font-size: 12px; color: #16a34a; font-weight:bold; margin-right: 15px;"><i class="fas fa-sync fa-spin"></i> Actualizando...</span> }
+          @if (actualizando) { <span style="font-size: 12px; color: #2d7f3e; font-weight:bold; margin-right: 15px;"><i class="fas fa-sync fa-spin"></i> Actualizando...</span> }
           <button class="btn-agregar" (click)="abrirModal()"><i class="fas fa-plus"></i> Nuevo Servicio</button>
         </div>
       </div>
@@ -61,7 +61,7 @@ import { SelectBuscar } from '../../shared/select-buscar';
       }
       <div class="tablero-kanban">
         <div class="columna-kanban">
-          <div class="col-header" style="border-bottom-color: #fde047;">🕒 Programados ({{ pendientes.length }})</div>
+          <div class="col-header" style="border-bottom-color: #fcd34d;">Programados ({{ pendientes.length }})</div>
           @for (s of pendientes; track s.id_ordenes_servicio) {
             <div class="tarjeta-servicio pendiente">
               <div class="t-header"><span class="t-remision">#{{ s.numero_remision || 'N/A' }}</span><span class="t-tecnico"><i class="fas fa-user-cog"></i> {{ s.nombre_tecnico || 'Sin Asignar' }}</span></div>
@@ -71,7 +71,7 @@ import { SelectBuscar } from '../../shared/select-buscar';
           }
         </div>
         <div class="columna-kanban">
-          <div class="col-header" style="border-bottom-color: #86efac;">✅ Finalizados ({{ finalizados.length }})</div>
+          <div class="col-header" style="border-bottom-color: #9ccfa6;">Finalizados ({{ finalizados.length }})</div>
           @for (s of finalizados; track s.id_ordenes_servicio) {
             <div class="tarjeta-servicio finalizado">
               <div class="t-header"><span class="t-remision">#{{ s.numero_remision || 'N/A' }}</span><span class="t-tecnico"><i class="fas fa-user-cog"></i> {{ s.nombre_tecnico || 'Sin Asignar' }}</span></div>
@@ -197,7 +197,7 @@ export class PanelSupervisor implements OnInit, OnDestroy {
       <div class="bg-white shadow-lg rounded-lg overflow-hidden">
         <div class="bg-gray-900 text-white p-6"><h3 class="text-xl font-bold flex items-center"><i class="fas fa-bell fa-2x mr-3 text-yellow-400"></i> Emisión de Alertas Logísticas</h3></div>
         <div class="p-8">
-          <div class="bg-amber-50 shadow-sm mb-4 p-4 rounded" style="border-left: 5px solid #f59e0b;">
+          <div class="bg-amber-50 shadow-sm mb-4 p-4 rounded" style="border-left: 5px solid #e09a0b;">
             <h5 class="font-bold text-gray-800"><i class="fas fa-info-circle text-amber-500 mr-2"></i> ¿Qué hace este proceso?</h5>
             <p class="mb-0 text-gray-500">
               Al ejecutar este proceso, el sistema analizará la base de datos para detectar:
@@ -207,7 +207,7 @@ export class PanelSupervisor implements OnInit, OnDestroy {
             </p>
           </div>
           <div class="text-center p-4">
-            <button type="button" (click)="generar()" [disabled]="procesando" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white text-lg px-8 py-3 rounded-full font-bold shadow hover:opacity-90">
+            <button type="button" (click)="generar()" [disabled]="procesando" class="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-3 rounded-lg font-bold shadow transition">
               @if (procesando) { <i class="fas fa-spinner fa-spin mr-2"></i> ANALIZANDO BASE DE DATOS... } @else { <i class="fas fa-paper-plane mr-2"></i> GENERAR Y ENVIAR REPORTES AHORA }
             </button>
           </div>
@@ -218,8 +218,8 @@ export class PanelSupervisor implements OnInit, OnDestroy {
                 <div><h4 class="font-bold text-lg" [style.color]="estado.color"><i class="fas mr-2" [class]="estado.icono"></i>{{ estado.titulo }}</h4><small class="text-gray-500">{{ estado.sub }}</small></div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="p-4 rounded shadow-sm bg-white" style="border-left: 5px solid #3b82f6;"><h5 class="font-bold text-gray-800"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i> Visitas Recurrentes</h5><h2 class="text-3xl text-blue-600 mb-0">{{ r.datos_visitas?.length || 0 }}</h2><small class="text-gray-500">Puntos detectados</small></div>
-                <div class="p-4 rounded shadow-sm bg-white" style="border-left: 5px solid #ef4444;"><h5 class="font-bold text-gray-800"><i class="fas fa-route text-red-500 mr-2"></i> Tiempos Excedidos (&gt;40m)</h5><h2 class="text-3xl text-red-600 mb-0">{{ r.datos_desplazamientos?.length || 0 }}</h2><small class="text-gray-500">Viajes urbanos detectados hoy</small></div>
+                <div class="p-4 rounded shadow-sm bg-white" style="border-left: 5px solid #368aba;"><h5 class="font-bold text-gray-800"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i> Visitas Recurrentes</h5><h2 class="text-3xl text-blue-600 mb-0">{{ r.datos_visitas?.length || 0 }}</h2><small class="text-gray-500">Puntos detectados</small></div>
+                <div class="p-4 rounded shadow-sm bg-white" style="border-left: 5px solid #d0483b;"><h5 class="font-bold text-gray-800"><i class="fas fa-route text-red-500 mr-2"></i> Tiempos Excedidos (&gt;40m)</h5><h2 class="text-3xl text-red-600 mb-0">{{ r.datos_desplazamientos?.length || 0 }}</h2><small class="text-gray-500">Viajes urbanos detectados hoy</small></div>
               </div>
               <div class="mt-4">
                 <button class="border border-gray-400 text-gray-600 text-sm px-3 py-1 rounded hover:bg-gray-100" type="button" (click)="vistaPrevia = !vistaPrevia"><i class="fas fa-eye mr-1"></i> Ver vista previa del correo enviado</button>
@@ -242,7 +242,7 @@ export class NotificacionesLogistica {
   html: SafeHtml = '';
   procesando = false;
   vistaPrevia = false;
-  estado = { titulo: '', sub: '', color: '#198754', icono: 'fa-check-circle' };
+  estado = { titulo: '', sub: '', color: '#2d7f3e', icono: 'fa-check-circle' };
 
   async generar() {
     this.procesando = true;
@@ -254,9 +254,9 @@ export class NotificacionesLogistica {
         return;
       }
       const v = r.datos_visitas?.length || 0, d = r.datos_desplazamientos?.length || 0;
-      if (r.correo_enviado) this.estado = { titulo: 'Correos Enviados Exitosamente', sub: 'Se enviaron las alertas a los supervisores.', color: '#198754', icono: 'fa-check-circle' };
-      else if (!v && !d) this.estado = { titulo: 'Sin novedades hoy', sub: 'No se encontraron registros que cumplan las condiciones. No se envió correo.', color: '#0dcaf0', icono: 'fa-info-circle' };
-      else this.estado = { titulo: 'Error al enviar correo', sub: 'Se detectaron datos, pero hubo un fallo al intentar enviar el correo.', color: '#dc3545', icono: 'fa-exclamation-triangle' };
+      if (r.correo_enviado) this.estado = { titulo: 'Correos Enviados Exitosamente', sub: 'Se enviaron las alertas a los supervisores.', color: '#2d7f3e', icono: 'fa-check-circle' };
+      else if (!v && !d) this.estado = { titulo: 'Sin novedades hoy', sub: 'No se encontraron registros que cumplan las condiciones. No se envió correo.', color: '#368aba', icono: 'fa-info-circle' };
+      else this.estado = { titulo: 'Error al enviar correo', sub: 'Se detectaron datos, pero hubo un fallo al intentar enviar el correo.', color: '#c2362b', icono: 'fa-exclamation-triangle' };
       this.html = this.san.bypassSecurityTrustHtml(r.html_generado || '');
       this.r = r;
     } catch {

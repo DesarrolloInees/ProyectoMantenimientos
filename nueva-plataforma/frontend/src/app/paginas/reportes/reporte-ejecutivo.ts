@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
 import Chart from 'chart.js/auto';
 import { Api } from '../../core/api';
+import { ESTADO, OTROS, SERIES, temaGraficas } from '../../shared/marca';
 
 /** Port de configurarReporte.php (generarReporte?accion=configurar) */
 @Component({
@@ -12,60 +13,60 @@ import { Api } from '../../core/api';
   selector: 'app-generar-reporte',
   imports: [FormsModule],
   styles: [`
-    .reporte-container { background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.15); max-width: 900px; width: 100%; overflow: hidden; margin: 0 auto; }
-    .reporte-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }
-    .reporte-header h1 { font-size: 24px; margin-bottom: 8px; }
-    .reporte-header p { opacity: .9; font-size: 14px; }
+    .reporte-container { background: white; border-radius: 16px; border: 1px solid #e0e6ec; box-shadow: 0 4px 8px rgb(7 41 66 / .08), 0 28px 56px -28px rgb(7 41 66 / .6); max-width: 900px; width: 100%; overflow: hidden; margin: 0 auto; }
+    .reporte-header { background: #072942; color: white; padding: 24px 30px; }
+    .reporte-header h1 { font-size: 24px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .reporte-header p { color: #c3d3e1; font-size: 14px; }
     .reporte-content { padding: 30px; }
     .reporte-section { margin-bottom: 30px; }
-    .reporte-section-title { font-size: 17px; font-weight: 600; color: #2c3e50; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+    .reporte-section-title { font-size: 17px; font-weight: 600; color: #072942; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #e0e6ec; }
     .reporte-date-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
     .reporte-input-group { display: flex; flex-direction: column; }
-    .reporte-input-group label { font-size: 14px; font-weight: 500; color: #34495e; margin-bottom: 8px; }
-    .reporte-input-group input[type="date"] { padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all .3s; }
-    .reporte-input-group input[type="date"]:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,.1); }
+    .reporte-input-group label { font-size: 14px; font-weight: 500; color: #435260; margin-bottom: 8px; }
+    .reporte-input-group input[type="date"] { padding: 12px; border: 1px solid #c7d0d9; border-radius: 10px; font-size: 14px; transition: all .3s; }
+    .reporte-input-group input[type="date"]:focus { outline: none; border-color: #0b5591; box-shadow: 0 0 0 3px rgb(54 138 186 / .35); }
     .reporte-sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-    .reporte-card { border: 2px solid #e0e0e0; border-radius: 12px; padding: 15px; transition: all .3s; cursor: pointer; position: relative; }
-    .reporte-card:hover { border-color: #667eea; background: #f8f9ff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,.15); }
-    .reporte-card.selected { border-color: #667eea; background: #f0f3ff; }
+    .reporte-card { border: 1px solid #e0e6ec; border-radius: 12px; padding: 15px; transition: all .3s; cursor: pointer; position: relative; }
+    .reporte-card:hover { border-color: #cddff0; background: #e8f0f7; }
+    .reporte-card.selected { border-color: #0b5591; background: #e8f0f7; }
     .reporte-card-header { display: flex; align-items: center; margin-bottom: 8px; }
-    .reporte-checkbox-custom { width: 22px; height: 22px; border: 2px solid #667eea; border-radius: 6px; margin-right: 12px; display: flex; align-items: center; justify-content: center; transition: all .3s; flex-shrink: 0; }
-    .reporte-card.selected .reporte-checkbox-custom { background: #667eea; }
-    .reporte-checkbox-custom::after { content: '✓'; color: white; font-size: 14px; font-weight: bold; opacity: 0; transition: opacity .3s; }
+    .reporte-checkbox-custom { width: 22px; height: 22px; border: 2px solid #0b5591; border-radius: 6px; margin-right: 12px; display: flex; align-items: center; justify-content: center; transition: all .3s; flex-shrink: 0; }
+    .reporte-card.selected .reporte-checkbox-custom { background: #0b5591; }
+    .reporte-checkbox-custom::after { content: ''; width: 10px; height: 6px; margin-top: -3px; border: solid white; border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: 0; transition: opacity .3s; }
     .reporte-card.selected .reporte-checkbox-custom::after { opacity: 1; }
-    .reporte-card-title { font-weight: 600; color: #2c3e50; font-size: 14px; flex: 1; }
-    .reporte-card-desc { font-size: 12px; color: #7f8c8d; line-height: 1.4; }
-    .reporte-select-all-btn { background: #ecf0f1; border: none; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #34495e; cursor: pointer; transition: all .3s; margin-bottom: 15px; }
-    .reporte-select-all-btn:hover { background: #d5dbdb; }
-    .reporte-actions { display: flex; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 2px solid #ecf0f1; }
+    .reporte-card-title { font-weight: 600; color: #072942; font-size: 14px; flex: 1; }
+    .reporte-card-desc { font-size: 12px; color: #5c6976; line-height: 1.4; }
+    .reporte-select-all-btn { background: #f2f5f8; border: none; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #435260; cursor: pointer; transition: all .3s; margin-bottom: 15px; }
+    .reporte-select-all-btn:hover { background: #e0e6ec; }
+    .reporte-actions { display: flex; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 2px solid #f2f5f8; }
     .reporte-btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .reporte-btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102,126,234,.4); }
-    .reporte-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,.5); }
-    .reporte-btn-secondary { background: #ecf0f1; color: #34495e; }
-    .reporte-btn-secondary:hover { background: #d5dbdb; }
-    .reporte-alert { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+    .reporte-btn-primary { background: #2d7f3e; color: white; }
+    .reporte-btn-primary:hover { background: #236431; }
+    .reporte-btn-secondary { background: #fff; color: #435260; border: 1px solid #c7d0d9; }
+    .reporte-btn-secondary:hover { background: #f2f5f8; }
+    .reporte-alert { background: #fef3c7; border: 1px solid #e09a0b; color: #92570a; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
   `],
   template: `
     <div class="reporte-container">
       <div class="reporte-header">
-        <h1>📊 Configurar Reporte Ejecutivo</h1>
+        <h1>Configurar Reporte Ejecutivo</h1>
         <p>Selecciona el período y las secciones que deseas incluir</p>
       </div>
       <div class="reporte-content">
         <form (ngSubmit)="generar()">
           <div class="reporte-section">
-            <div class="reporte-section-title">📅 Período del Reporte</div>
+            <div class="reporte-section-title">Período del Reporte</div>
             <div class="reporte-date-inputs">
               <div class="reporte-input-group"><label>Fecha Inicio</label><input type="date" name="inicio" [(ngModel)]="inicio" required></div>
               <div class="reporte-input-group"><label>Fecha Fin</label><input type="date" name="fin" [(ngModel)]="fin" required></div>
             </div>
           </div>
           @if (alerta) {
-            <div class="reporte-alert">⚠️ Por favor selecciona al menos una sección para generar el reporte</div>
+            <div class="reporte-alert">Por favor selecciona al menos una sección para generar el reporte</div>
           }
           <div class="reporte-section">
-            <div class="reporte-section-title">📋 Secciones del Reporte</div>
-            <button type="button" class="reporte-select-all-btn" (click)="toggleTodo()">✓ Seleccionar / Deseleccionar Todo</button>
+            <div class="reporte-section-title">Secciones del Reporte</div>
+            <button type="button" class="reporte-select-all-btn" (click)="toggleTodo()">Seleccionar / Deseleccionar Todo</button>
             <div class="reporte-sections-grid">
               @for (s of secciones; track s.valor) {
                 <div class="reporte-card" [class.selected]="s.sel" (click)="s.sel = !s.sel">
@@ -76,9 +77,9 @@ import { Api } from '../../core/api';
                   <div class="reporte-card-desc">
                     {{ s.desc }}
                     @if (s.valor === 'puntos_fallidos') {
-                      <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #ccc; display: flex; align-items: center; gap: 5px;">
-                        <label style="font-size: 11px; font-weight: bold; color: #555;">Mín. Visitas:</label>
-                        <input type="number" name="min_visitas" [(ngModel)]="minVisitas" min="1" style="width: 50px; padding: 2px 5px; border: 1px solid #999; border-radius: 4px; font-size: 12px;" (click)="$event.stopPropagation()">
+                      <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #c7d0d9; display: flex; align-items: center; gap: 5px;">
+                        <label style="font-size: 11px; font-weight: bold; color: #435260;">Mín. Visitas:</label>
+                        <input type="number" name="min_visitas" [(ngModel)]="minVisitas" min="1" style="width: 50px; padding: 2px 5px; border: 1px solid #c7d0d9; border-radius: 6px; font-size: 12px;" (click)="$event.stopPropagation()">
                       </div>
                     }
                   </div>
@@ -88,7 +89,7 @@ import { Api } from '../../core/api';
           </div>
           <div class="reporte-actions">
             <button type="button" class="reporte-btn reporte-btn-secondary" (click)="volver()">← Cancelar</button>
-            <button type="submit" class="reporte-btn reporte-btn-primary">📄 Generar Reporte PDF</button>
+            <button type="submit" class="reporte-btn reporte-btn-primary">Generar Reporte PDF</button>
           </div>
         </form>
       </div>
@@ -104,23 +105,23 @@ export class GenerarReporte implements OnInit {
   minVisitas: any = 2;
   alerta = false;
   secciones = [
-    { valor: 'portada', titulo: '📄 Portada', desc: 'Resumen ejecutivo con KPIs principales' },
-    { valor: 'delegaciones', titulo: '🏢 Delegaciones', desc: 'Top delegaciones intervenidas' },
-    { valor: 'tendencias', titulo: '📈 Tendencias', desc: 'Evolución diaria de servicios' },
-    { valor: 'mantenimiento', titulo: '🔧 Mantenimiento', desc: 'Tipos de servicio y estados finales' },
-    { valor: 'maquinas', titulo: '🏧 Tipos de Máquinas', desc: 'Tipos de máquina por delegación' },
-    { valor: 'estados', titulo: '✅ Estados Finales', desc: 'Gráfica de operatividad y fallas' },
-    { valor: 'puntos_atendidos', titulo: '📍 Cobertura Puntos', desc: 'Matriz de puntos únicos atendidos' },
-    { valor: 'puntos_fallidos', titulo: '⚠️ Puntos Más Visitados', desc: 'Puntos con mayor frecuencia de servicios.' },
-    { valor: 'repuestos', titulo: '🔩 Repuestos', desc: 'Gestión y origen de repuestos' },
-    { valor: 'calificaciones', titulo: '⭐ Calificaciones', desc: 'Satisfacción del cliente' },
-    { valor: 'puntos_mas_fallidos', titulo: '⚠️ Puntos Fallidos', desc: 'Puntos con servicios fallidos (2+ fallas)' },
-    { valor: 'novedades', titulo: '🏷️ Principales Novedades', desc: 'Top 6 de novedades por delegación en servicios no fallidos' },
-    { valor: 'novedades_fallidas', titulo: '⚠️ Novedades Fallidas', desc: 'Top 6 de novedades por delegación en servicios fallidos' },
-    { valor: 'clientes_novedades', titulo: '👥 Clientes con Más Novedades', desc: 'Top 3 de clientes por delegación y sus novedades principales' },
-    { valor: 'tecnicos', titulo: '👷 Técnicos', desc: 'Productividad del equipo técnico' },
-    { valor: 'costos', titulo: '🪙 Costos Operación', desc: 'Costos Operación Motorizados' },
-    { valor: 'balance', titulo: '💵 Balance Ingresos, Egresos', desc: 'Resta de Egresos e Ingresos' }
+    { valor: 'portada', titulo: 'Portada', desc: 'Resumen ejecutivo con KPIs principales' },
+    { valor: 'delegaciones', titulo: 'Delegaciones', desc: 'Top delegaciones intervenidas' },
+    { valor: 'tendencias', titulo: 'Tendencias', desc: 'Evolución diaria de servicios' },
+    { valor: 'mantenimiento', titulo: 'Mantenimiento', desc: 'Tipos de servicio y estados finales' },
+    { valor: 'maquinas', titulo: 'Tipos de Máquinas', desc: 'Tipos de máquina por delegación' },
+    { valor: 'estados', titulo: 'Estados Finales', desc: 'Gráfica de operatividad y fallas' },
+    { valor: 'puntos_atendidos', titulo: 'Cobertura Puntos', desc: 'Matriz de puntos únicos atendidos' },
+    { valor: 'puntos_fallidos', titulo: 'Puntos Más Visitados', desc: 'Puntos con mayor frecuencia de servicios.' },
+    { valor: 'repuestos', titulo: 'Repuestos', desc: 'Gestión y origen de repuestos' },
+    { valor: 'calificaciones', titulo: 'Calificaciones', desc: 'Satisfacción del cliente' },
+    { valor: 'puntos_mas_fallidos', titulo: 'Puntos Fallidos', desc: 'Puntos con servicios fallidos (2+ fallas)' },
+    { valor: 'novedades', titulo: 'Principales Novedades', desc: 'Top 6 de novedades por delegación en servicios no fallidos' },
+    { valor: 'novedades_fallidas', titulo: 'Novedades Fallidas', desc: 'Top 6 de novedades por delegación en servicios fallidos' },
+    { valor: 'clientes_novedades', titulo: 'Clientes con Más Novedades', desc: 'Top 3 de clientes por delegación y sus novedades principales' },
+    { valor: 'tecnicos', titulo: 'Técnicos', desc: 'Productividad del equipo técnico' },
+    { valor: 'costos', titulo: 'Costos Operación', desc: 'Costos Operación Motorizados' },
+    { valor: 'balance', titulo: 'Balance Ingresos, Egresos', desc: 'Resta de Egresos e Ingresos' }
   ].map((s) => ({ ...s, sel: true }));
 
   ngOnInit() {
@@ -193,32 +194,36 @@ export class GenerarReporte implements OnInit {
       </div>
 
       @if (d?.mensaje) {
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm mb-6">
+        <div class="bg-yellow-50 p-4 rounded-md shadow-sm mb-6">
           <p class="text-sm text-yellow-700"><i class="fas fa-info-circle mr-1"></i> {{ d.mensaje }}</p>
         </div>
       }
 
       @if (d?.datosDia?.length) {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-blue-500 flex flex-col items-center justify-center">
-            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider">Total Servicios</p>
-            <p class="text-3xl font-extrabold text-blue-600 mt-1">{{ d.totalServicios | number: '1.0-0' : 'en-US' }}</p>
+          <div class="o-cifra">
+            <span class="o-cifra-icono o-tono-azul"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
+            <div class="min-w-0"><p class="o-cifra-etiqueta">Servicios realizados</p><p class="o-cifra-valor">{{ d.totalServicios | number: '1.0-0' : 'es-CO' }}</p></div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500 flex flex-col items-center justify-center">
-            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider">Servicios Esperados (Meta)</p>
-            <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ (d.metaServicios?.esperados || 0) | number: '1.0-0' : 'en-US' }}</p>
-            <p class="text-[10px] text-gray-500 mt-1">
-              Realizados: <span class="font-bold text-gray-700">{{ d.totalServicios | number: '1.0-0' : 'en-US' }}</span>
-              · Cumplimiento: <span class="font-bold" [class]="d.cumplimientoMeta >= 100 ? 'text-emerald-600' : d.cumplimientoMeta >= 80 ? 'text-amber-600' : 'text-rose-600'">{{ d.cumplimientoMeta | number: '1.1-1' : 'en-US' }}%</span>
-            </p>
+          <div class="o-cifra">
+            <span class="o-cifra-icono" [class]="d.cumplimientoMeta >= 100 ? 'o-tono-verde' : d.cumplimientoMeta >= 80 ? 'o-tono-azul' : 'o-tono-ambar'"><i class="fas fa-bullseye" aria-hidden="true"></i></span>
+            <div class="min-w-0">
+              <p class="o-cifra-etiqueta">Cumplimiento de la meta</p>
+              <p class="o-cifra-valor">{{ d.cumplimientoMeta | number: '1.1-1' : 'es-CO' }}<span class="o-cifra-unidad">%</span></p>
+              <p class="o-cifra-nota">{{ d.totalServicios | number: '1.0-0' : 'es-CO' }} de {{ (d.metaServicios?.esperados || 0) | number: '1.0-0' : 'es-CO' }} esperados</p>
+            </div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-red-500 flex flex-col items-center justify-center">
-            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider"> Servicios Con Novedad</p>
-            <p class="text-3xl font-extrabold text-red-600 mt-1">{{ (d.datosNovedad?.con_novedad || 0) | number: '1.0-0' : 'en-US' }}</p>
+          <div class="o-cifra">
+            <span class="o-cifra-icono" [class]="(d.datosNovedad?.con_novedad || 0) > 0 ? 'o-tono-ambar' : 'o-tono-gris'"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+            <div class="min-w-0"><p class="o-cifra-etiqueta">Servicios con novedad</p><p class="o-cifra-valor">{{ (d.datosNovedad?.con_novedad || 0) | number: '1.0-0' : 'es-CO' }}</p></div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-rose-600 flex flex-col items-center justify-center">
-            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider">Puntos Críticos (&gt;2 Fallos)</p>
-            <p class="text-3xl font-extrabold text-rose-600 mt-1">{{ d.datosPuntosCriticos.length }}</p>
+          <div class="o-cifra">
+            <span class="o-cifra-icono" [class]="d.datosPuntosCriticos.length > 0 ? 'o-tono-rojo' : 'o-tono-verde'"><i class="fas" [class]="d.datosPuntosCriticos.length > 0 ? 'fa-map-marker-alt' : 'fa-check'" aria-hidden="true"></i></span>
+            <div class="min-w-0">
+              <p class="o-cifra-etiqueta">Puntos críticos</p>
+              <p class="o-cifra-valor">{{ d.datosPuntosCriticos.length }}</p>
+              <p class="o-cifra-nota">Con más de 2 servicios fallidos</p>
+            </div>
           </div>
         </div>
 
@@ -256,8 +261,18 @@ export class GenerarReporte implements OnInit {
             <div class="relative h-64 w-full"><canvas #chartDelegacion></canvas></div>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-md border border-gray-100 lg:col-span-2">
-            <h3 class="text-gray-700 font-bold mb-4 border-b pb-2">Productividad por Técnico (Horas vs Servicios)</h3>
-            <div class="relative h-80 w-full"><canvas #chartTecnico></canvas></div>
+            <h3 class="text-gray-700 font-bold mb-4 border-b pb-2">Productividad por técnico</h3>
+            <!-- Dos gráficas con su propio eje en vez de una con dos ejes: servicios y horas no se leen en la misma escala. -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <figure>
+                <figcaption class="text-sm font-semibold text-gray-600 mb-2">Servicios realizados</figcaption>
+                <div class="relative w-full" [style.height.px]="alturaTecnicos"><canvas #chartTecnico aria-label="Servicios realizados por técnico"></canvas></div>
+              </figure>
+              <figure>
+                <figcaption class="text-sm font-semibold text-gray-600 mb-2">Horas de servicio</figcaption>
+                <div class="relative w-full" [style.height.px]="alturaTecnicos"><canvas #chartHoras aria-label="Horas de servicio por técnico"></canvas></div>
+              </figure>
+            </div>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-md border border-gray-100 lg:col-span-2">
             <h3 class="text-gray-700 font-bold mb-4 border-b pb-2">Gestión de Repuestos (Origen)</h3>
@@ -467,13 +482,17 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
   @ViewChild('chartTipo') cTipo?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartDelegacion') cDelegacion?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartTecnico') cTecnico?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartHoras') cHoras?: ElementRef<HTMLCanvasElement>;
+  /** Una fila de 26 px por técnico en las barras horizontales. */
+  get alturaTecnicos() {
+    return Math.max(220, (this.d?.datosHoras?.length || 0) * 26 + 40);
+  }
   @ViewChild('chartRepuestos') cRepuestos?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartNovedadesDelegacion') cNovedades?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartClientesNovedades') cClientes?: ElementRef<HTMLCanvasElement>;
 
   async ngOnInit() {
-    Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
-    Chart.defaults.color = '#64748b';
+    temaGraficas(Chart);
     this.aplicar(await this.api.get('reporteEjecutivo'));
   }
 
@@ -560,7 +579,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
     if (!c) return;
     const ctx = c.nativeElement.getContext('2d')!;
     ctx.font = '14px Arial';
-    ctx.fillStyle = '#9ca3af';
+    ctx.fillStyle = '#7d8a97';
     ctx.textAlign = 'center';
     ctx.fillText(texto, ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
@@ -583,7 +602,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
       type: 'line',
       data: {
         labels: d.datosDia.map((i: any) => i.fecha_visita),
-        datasets: [{ label: 'Servicios', data: d.datosDia.map((i: any) => i.total), borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.3, borderWidth: 2, pointRadius: 3 }]
+        datasets: [{ label: 'Servicios', data: d.datosDia.map((i: any) => i.total), borderColor: SERIES[0], backgroundColor: 'rgba(11, 85, 145, 0.08)', fill: true, tension: 0.3, borderWidth: 2, pointRadius: 3 }]
       },
       options: { maintainAspectRatio: false, responsive: true }
     });
@@ -593,7 +612,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
     if (criticos.length) {
       this.nuevo(this.cCriticos, {
         type: 'bar',
-        data: { labels: criticos.map((i: any) => i.nombre_punto), datasets: [{ label: 'Cant. Fallidos', data: criticos.map((i: any) => i.total_fallidos), backgroundColor: '#f43f5e', borderRadius: 4 }] },
+        data: { labels: criticos.map((i: any) => i.nombre_punto), datasets: [{ label: 'Cant. Fallidos', data: criticos.map((i: any) => i.total_fallidos), backgroundColor: ESTADO.mal, borderRadius: 4 }] },
         options: { indexAxis: 'y', maintainAspectRatio: false, responsive: true, scales: { x: { beginAtZero: true, grid: { display: true } }, y: { grid: { display: false } } }, plugins: { legend: { display: false } } }
       });
     } else this.sinDatos(this.cCriticos, '¡Excelente! No hay puntos críticos (> 2 fallos)');
@@ -604,7 +623,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
       const ids = pv.map((p: any) => String(p.id_punto));
       this.nuevo(this.cVisitados, {
         type: 'bar',
-        data: { labels: pv.map((p: any) => `${p.nombre_punto} · ${p.nombre_delegacion}`), datasets: [{ label: 'Visitas', data: pv.map((p: any) => Number(p.total_visitas) || 0), backgroundColor: '#0ea5e9', borderRadius: 4, maxBarThickness: 22 }] },
+        data: { labels: pv.map((p: any) => `${p.nombre_punto} · ${p.nombre_delegacion}`), datasets: [{ label: 'Visitas', data: pv.map((p: any) => Number(p.total_visitas) || 0), backgroundColor: SERIES[0], borderRadius: 4, maxBarThickness: 22 }] },
         options: {
           indexAxis: 'y', maintainAspectRatio: false, responsive: true,
           scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { display: true } }, y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 }, callback: recortar(42, 40) } } },
@@ -634,35 +653,32 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
     // C. Tipo
     this.nuevo(this.cTipo, {
       type: 'doughnut',
-      data: { labels: d.datosTipo.map((i: any) => i.tipo), datasets: [{ data: d.datosTipo.map((i: any) => i.total), backgroundColor: ['#ef4444', '#fff000', '#f59e0b', '#3b82f6', '#10b981'], borderWidth: 0 }] },
+      data: { labels: d.datosTipo.map((i: any) => i.tipo), datasets: [{ data: d.datosTipo.map((i: any) => i.total), backgroundColor: [...SERIES], borderWidth: 2, borderColor: '#ffffff' }] },
       options: { maintainAspectRatio: false, responsive: true }
     });
 
     // D. Delegaciones
     this.nuevo(this.cDelegacion, {
       type: 'bar',
-      data: { labels: d.datosDelegacion.map((i: any) => i.nombre_delegacion), datasets: [{ label: 'Intervenciones', data: d.datosDelegacion.map((i: any) => i.total), backgroundColor: '#8b5cf6', borderRadius: 4 }] },
+      data: { labels: d.datosDelegacion.map((i: any) => i.nombre_delegacion), datasets: [{ label: 'Intervenciones', data: d.datosDelegacion.map((i: any) => i.total), backgroundColor: SERIES[0], borderRadius: 4 }] },
       options: { maintainAspectRatio: false, responsive: true, scales: { y: { beginAtZero: true } } }
     });
 
     // E. Técnicos
-    this.nuevo(this.cTecnico, {
+    const tecnicos = d.datosHoras.map((i: any) => i.nombre_tecnico);
+    const barras = (etiqueta: string, datos: number[]) => ({
       type: 'bar',
-      data: {
-        labels: d.datosHoras.map((i: any) => i.nombre_tecnico),
-        datasets: [
-          { label: 'Servicios', data: d.datosHoras.map((i: any) => i.total_servicios), backgroundColor: '#334155', borderRadius: 4, order: 2 },
-          { label: 'Horas', data: d.datosHoras.map((i: any) => i.total_horas), type: 'line', borderColor: '#fbbf24', borderWidth: 2, order: 1, yAxisID: 'y1' }
-        ]
-      },
-      options: { maintainAspectRatio: false, responsive: true, scales: { y: { beginAtZero: true }, y1: { position: 'right', grid: { drawOnChartArea: false } } } }
+      data: { labels: tecnicos, datasets: [{ label: etiqueta, data: datos, backgroundColor: SERIES[0], borderRadius: 4, maxBarThickness: 18 }] },
+      options: { indexAxis: 'y', maintainAspectRatio: false, responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } } } }
     });
+    this.nuevo(this.cTecnico, barras('Servicios', d.datosHoras.map((i: any) => Number(i.total_servicios) || 0)));
+    this.nuevo(this.cHoras, barras('Horas', d.datosHoras.map((i: any) => Number(i.total_horas) || 0)));
 
     // F. Repuestos
     const labelsRep = d.datosRepuestos.map((i: any) => String(i.origen ?? '').toUpperCase());
     this.nuevo(this.cRepuestos, {
       type: 'pie',
-      data: { labels: labelsRep, datasets: [{ data: d.datosRepuestos.map((i: any) => i.total), backgroundColor: labelsRep.map((l: string) => (l.includes('INEES') ? '#f97316' : '#3b82f6')), borderWidth: 2, borderColor: '#ffffff' }] },
+      data: { labels: labelsRep, datasets: [{ data: d.datosRepuestos.map((i: any) => i.total), backgroundColor: labelsRep.map((l: string) => (l.includes('INEES') ? SERIES[0] : SERIES[1])), borderWidth: 2, borderColor: '#ffffff' }] },
       options: { maintainAspectRatio: false, responsive: true }
     });
 
@@ -674,7 +690,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
       .sort((a, b) => b.total - a.total)
       .slice(0, 12);
     const labelsNov = entradas.map((e) => e.del);
-    const colores = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#94a3b8'];
+    const colores = [...SERIES, OTROS];
     const datasets: any[] = top.map((nombre, i) => ({
       label: nombre,
       data: entradas.map((e) => {
@@ -684,7 +700,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
       backgroundColor: colores[i % colores.length], borderRadius: 2, stack: 'novedades'
     }));
     const otras = entradas.map((e) => (nd[e.del] || []).filter((it: any) => !top.includes(it.nombre)).reduce((s: number, it: any) => s + (Number(it.total) || 0), 0));
-    if (otras.some((v) => v > 0)) datasets.push({ label: 'Otras', data: otras, backgroundColor: '#cbd5e1', borderRadius: 2, stack: 'novedades' });
+    if (otras.some((v) => v > 0)) datasets.push({ label: 'Otras', data: otras, backgroundColor: OTROS, borderRadius: 2, stack: 'novedades' });
     if (labelsNov.length && datasets.length) {
       this.nuevo(this.cNovedades, {
         type: 'bar',
@@ -721,7 +737,7 @@ export class ReporteEjecutivo implements OnInit, OnDestroy {
 
     // H. Clientes con más novedades
     const cn = d.clientesNovedades || {};
-    const paleta = ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48', '#64748b'];
+    const paleta = [...SERIES, OTROS];
     const etiquetas: string[] = [], valores: number[] = [], cols: string[] = [], detNov: string[][] = [], orden: any[] = [];
     Object.keys(cn).forEach((del, idx) => {
       const color = paleta[idx % paleta.length];

@@ -18,16 +18,16 @@ function hoy() {
   imports: [FormsModule, RouterLink, SelectBuscar, DtArriba, DtAbajo, Th],
   styles: [
     `
-      .stat-card { background: #fff; border-radius: 10px; padding: 1rem 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 4px solid #2563eb; display: flex; flex-direction: column; }
-      .stat-card.verde { border-left-color: #16a34a; }
-      .stat-card.naranja { border-left-color: #ea580c; }
-      .stat-numero { font-size: 1.6rem; font-weight: 800; color: #1e293b; line-height: 1.1; }
-      .stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; font-weight: 700; }
+      .stat-card { background: #fff; border: 1px solid #e0e6ec; border-radius: 12px; padding: .75rem 1rem; box-shadow: var(--sombra-1); display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+      
+      
+      .stat-numero { font-size: 1.35rem; font-weight: 600; font-stretch: 106%; color: #072942; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .stat-label { font-size: 13px; color: #5c6976; font-weight: 500; }
       .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
-      .badge-azul { background: #dbeafe; color: #1e40af; }
-      .badge-gris { background: #f1f5f9; color: #64748b; }
-      .btn-atender { background: #2563eb; color: #fff; border: none; padding: .5rem .9rem; border-radius: 7px; font-weight: 700; cursor: pointer; }
-      .btn-atender:hover { background: #1d4ed8; }
+      .badge-azul { background: #e8f0f7; color: #08426f; }
+      .badge-gris { background: #f2f5f8; color: #5c6976; }
+      .btn-atender { background: #2d7f3e; color: #fff; border: none; min-height: 40px; padding: 0 .9rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+      .btn-atender:hover { background: #236431; }
     `
   ],
   template: `
@@ -39,7 +39,7 @@ function hoy() {
             <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Fecha de consulta</label>
             <input type="date" [(ngModel)]="fecha" (change)="cargar()" class="border border-gray-300 rounded px-2 py-1.5" />
           </div>
-          <button (click)="abrirExtra()" style="background: #10b981; color: white; border: none; padding: 0.45rem 1rem; border-radius: 6px; font-weight: 700; cursor: pointer"><i class="fas fa-plus"></i> Agregar Extra</button>
+          <button (click)="abrirExtra()" style="background: #2d7f3e; color: white; border: none; padding: 0.45rem 1rem; border-radius: 6px; font-weight: 700; cursor: pointer"><i class="fas fa-plus"></i> Agregar Extra</button>
         </div>
       </div>
 
@@ -101,10 +101,10 @@ function hoy() {
                     <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap">
                       @if (+r.estado === 2) {
                         <button class="btn-atender" (click)="atender(r.id_ordenes_servicio)"><i class="fas fa-clipboard-check"></i> Atender</button>
-                        <button (click)="eliminar(r.id_ordenes_servicio)" style="background: #dc2626; color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 7px; cursor: pointer" title="Cancelar servicio"><i class="fas fa-trash-alt"></i></button>
+                        <button (click)="eliminar(r.id_ordenes_servicio)" style="background: #c2362b; color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 7px; cursor: pointer" title="Cancelar servicio"><i class="fas fa-trash-alt"></i></button>
                       } @else {
-                        <button (click)="verDetalle(r.id_ordenes_servicio)" style="background: #16a34a; color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 7px; cursor: pointer" title="Ver reporte"><i class="fas fa-eye"></i> Ver</button>
-                        <a [routerLink]="['/tecnicoReporteEditar']" [queryParams]="{ orden: r.id_ordenes_servicio }" style="background: #d97706; color: white; padding: 0.5rem 0.75rem; border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px" title="Editar reporte"><i class="fas fa-edit"></i> Editar</a>
+                        <button (click)="verDetalle(r.id_ordenes_servicio)" style="background: #2d7f3e; color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 7px; cursor: pointer" title="Ver reporte"><i class="fas fa-eye"></i> Ver</button>
+                        <a [routerLink]="['/tecnicoReporteEditar']" [queryParams]="{ orden: r.id_ordenes_servicio }" style="background: #b97305; color: white; padding: 0.5rem 0.75rem; border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px" title="Editar reporte"><i class="fas fa-edit"></i> Editar</a>
                       }
                     </div>
                   </td>

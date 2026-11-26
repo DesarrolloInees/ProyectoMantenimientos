@@ -21,6 +21,7 @@ import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.Excel.E;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 
 /**
@@ -35,11 +36,13 @@ public class TurnoController {
     private final TurnoModelo modelo;
     private final Archivos archivos;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public TurnoController(TurnoModelo modelo, Archivos archivos, Pdf pdf) {
+    public TurnoController(TurnoModelo modelo, Archivos archivos, Pdf pdf, PdfMarca marca) {
         this.modelo = modelo;
         this.archivos = archivos;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     // ================================================================ turno
@@ -266,48 +269,42 @@ public class TurnoController {
         Integer idTecnico = Conv.empty(req.get("id_tecnico")) ? null : req.intv("id_tecnico");
         List<Map<String, Object>> registros = modelo.obtenerTurnos(fi, ff, idTecnico);
         String periodo = F.dmy(fi) + " AL " + F.dmy(ff);
-        String logo = pdf.dataUri("app/logos/logoInees.jpg");
+        String logo = marca.logoInees();
 
         StringBuilder h = new StringBuilder();
-        h.append("""
-                <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte de Turnos</title>
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        h.append("<!DOCTYPE html><html lang=\"es\"><head>").append(marca.cabeza("Reporte de Turnos")).append("""
                 <style>
-                *{margin:0;padding:0;box-sizing:border-box}
-                body{font-family:'Inter','Segoe UI',Arial,sans-serif;font-size:11px;color:#1f2937}
-                .header{width:100%;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-                .header td{vertical-align:middle}.logo{height:48px}.titulo{text-align:right}
-                .titulo h1{font-size:16px;color:#1e3a8a;text-transform:uppercase}
-                .titulo p{font-size:10px;color:#64748b;margin-top:2px}
-                .info-periodo{background-color:#f1f5f9;border:1px solid #cbd5e1;padding:6px 8px;margin-bottom:8px}
-                .info-periodo strong{color:#1e3a8a}
+                body.mx{font-size:8pt;line-height:1.35}
+                .info-periodo{display:flex;flex-wrap:wrap;gap:1.5mm 6mm;margin-bottom:4mm;padding:2.4mm 3.6mm;border:1px solid var(--linea);border-radius:2mm;background:var(--fondo);color:var(--tinta-2)}
+                .info-periodo strong{color:var(--azul-noche);font-weight:650;letter-spacing:.04em}
+                .info-periodo .sep{display:none}
+                .tabla{border:1px solid var(--linea);border-radius:2.4mm;overflow:hidden}
                 table.datos{width:100%;border-collapse:collapse}
-                table.datos th{background-color:#1e3a8a;color:#fff;font-size:9px;text-transform:uppercase;padding:5px 4px;border:1px solid #1e3a8a}
-                table.datos td{border:1px solid #cbd5e1;padding:5px 4px;font-size:10px;vertical-align:top}
-                table.datos tr:nth-child(even) td{background-color:#f8fafc}
+                table.datos th{padding:2mm 1.8mm;background:var(--azul-noche);color:#fff;font-size:7pt;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-align:left}
+                table.datos th.col-centro{text-align:center}
+                table.datos td{padding:1.3mm 1.8mm;border-top:1px solid var(--linea);vertical-align:top}
+                table.datos tbody tr:nth-child(even) td{background:#f7f9fb}
+                table.datos tr{break-inside:avoid}
                 .col-centro{text-align:center}
-                .fila-total td{background-color:#e2e8f0 !important;font-weight:bold}
-                .sin-datos{border:1px solid #cbd5e1;padding:18px;text-align:center;color:#64748b}
-                .firmas{width:100%;margin-top:40px}
-                .firmas td{text-align:center;padding-top:22px;border-top:1px solid #1f2937;font-size:10px;font-weight:bold}
-                .firmas .nombre{display:block;margin-top:4px;font-weight:normal;font-size:9px;color:#64748b}
-                .pie{margin-top:14px;font-size:8px;color:#94a3b8;text-align:center}
-                </style></head><body>
-                <table class="header"><tr><td style="width:30%;">""");
-        h.append(logo.isEmpty() ? "<strong style=\"color:#1e3a8a;\">INEES</strong>" : "<img src=\"" + logo + "\" class=\"logo\" alt=\"INEES\">");
-        h.append("""
-                </td><td class="titulo" style="width:70%;"><h1>Registro de entrada de turnos</h1>
-                <p>Coordinación de Operaciones Técnicas - Motorizados</p></td></tr></table>""");
-        h.append("<div class=\"info-periodo\"><strong>PERIODO:</strong> ").append(Conv.h(periodo))
-                .append(" &nbsp;|&nbsp; <strong>TOTAL REGISTROS:</strong> ").append(registros.size())
-                .append(" &nbsp;|&nbsp; <strong>GENERADO:</strong> ").append(F.fmt(F.ahora(), "dd/MM/yyyy HH:mm")).append("</div>");
+                .fila-total td{background:var(--azul-tinte) !important;color:var(--azul-noche);font-weight:650;letter-spacing:.04em}
+                .sin-datos{padding:6mm;border:1px dashed var(--linea-2);border-radius:2.4mm;text-align:center;color:var(--mut)}
+                .firmas{width:100%;margin-top:16mm;border-collapse:separate;border-spacing:0;break-inside:avoid}
+                .firmas td{padding-top:2mm;text-align:center;font-size:8.5pt;font-weight:650;color:var(--tinta)}
+                .firmas td.linea{border-top:1px solid var(--tinta-2)}
+                .firmas .nombre{display:block;margin-top:.8mm;font-weight:400;font-size:8pt;color:var(--mut)}
+                .pie{margin-top:5mm;font-size:7.5pt;color:var(--mut);text-align:center}
+                </style>""").append(marca.pagina("A4", null, null)).append("</head><body class=\"mx\">");
+        h.append(marca.banda(logo, false, "Registro de entrada de turnos", "Coordinación de Operaciones Técnicas - Motorizados", null));
+        h.append("<div class=\"info-periodo\"><span><strong>PERIODO:</strong> ").append(Conv.h(periodo)).append("</span>")
+                .append(" <span class=\"sep\">|</span> <span><strong>TOTAL REGISTROS:</strong> ").append(registros.size())
+                .append("</span> <span class=\"sep\">|</span> <span><strong>GENERADO:</strong> ").append(F.fmt(F.ahora(), "dd/MM/yyyy HH:mm")).append("</span></div>");
         if (registros.isEmpty()) {
             h.append("<div class=\"sin-datos\">No hay marcaciones de entrada registradas en el periodo seleccionado.</div>");
         } else {
             h.append("""
-                    <table class="datos"><thead><tr>
-                    <th style="width:20%;">Técnico</th><th style="width:10%;">Fecha</th><th style="width:10%;">Hora entrada</th>
-                    <th style="width:30%;">Novedad</th><th style="width:16%;">Registrado el</th><th style="width:14%;">Ubicación</th>
+                    <div class="tabla"><table class="datos"><thead><tr>
+                    <th style="width:20%;">Técnico</th><th class="col-centro" style="width:10%;">Fecha</th><th class="col-centro" style="width:10%;">Hora entrada</th>
+                    <th style="width:30%;">Novedad</th><th class="col-centro" style="width:16%;">Registrado el</th><th class="col-centro" style="width:14%;">Ubicación</th>
                     </tr></thead><tbody>""");
             for (Map<String, Object> r : registros) {
                 boolean ub = r.get("latitud") != null && r.get("longitud") != null;
@@ -317,22 +314,22 @@ public class TurnoController {
                         .append("<td class=\"col-centro\">").append(F.dmy(r.get("fecha"))).append("</td>")
                         .append("<td class=\"col-centro\"><strong>").append(F.hm(r.get("hora_entrada"))).append("</strong></td>")
                         .append("<td>").append(r.get("novedad") != null && !nov.isEmpty()
-                                ? Conv.h(nov).replace("\n", "<br />\n") : "<span style=\"color:#94a3b8;\">Sin novedad</span>").append("</td>")
+                                ? Conv.h(nov).replace("\n", "<br />\n") : "<span style=\"color:#5c6976;\">Sin novedad</span>").append("</td>")
                         .append("<td class=\"col-centro\">").append(F.fmt(r.get("fecha_registro"), "dd/MM/yyyy HH:mm")).append("</td>")
-                        .append("<td class=\"col-centro\" style=\"font-size:8px;\">").append(Conv.h(ubic)).append("</td></tr>");
+                        .append("<td class=\"col-centro\" style=\"font-size:7.5pt;color:#435260;\">").append(Conv.h(ubic)).append("</td></tr>");
             }
             h.append("</tbody><tfoot><tr class=\"fila-total\"><td colspan=\"6\">TOTAL DE REGISTROS: ")
-                    .append(registros.size()).append("</td></tr></tfoot></table>");
+                    .append(registros.size()).append("</td></tr></tfoot></table></div>");
         }
         h.append("""
                 <table class="firmas"><tr>
-                <td style="width:45%;">FIRMA SUPERVISOR<span class="nombre">Nombre y documento</span></td>
-                <td style="width:10%;"></td>
-                <td style="width:45%;">FIRMA COORDINACIÓN<span class="nombre">Nombre y documento</span></td>
+                <td class="linea" style="width:40%;">FIRMA SUPERVISOR<span class="nombre">Nombre y documento</span></td>
+                <td style="width:20%;"></td>
+                <td class="linea" style="width:40%;">FIRMA COORDINACIÓN<span class="nombre">Nombre y documento</span></td>
                 </tr></table>
                 <p class="pie">"Hora entrada" es la reportada por el técnico. "Registrado el" es la fecha y hora real del sistema al guardar la marcación.</p>
                 </body></html>""");
-        byte[] out = pdf.generar(h.toString(), "size: A4; margin: 10mm");
+        byte[] out = pdf.generar(h.toString());
         return Descarga.pdf(out, "Reporte_Turnos_" + fi + "_al_" + ff + ".pdf", true);
     }
 }

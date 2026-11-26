@@ -24,7 +24,7 @@ import { Api } from '../../core/api';
                 <input type="file" class="form-control form-control-lg" name="archivo_huellero" id="archivo_huellero" accept=".csv" required>
               </div>
               <div>
-                <button type="submit" class="w-full py-2 text-white font-bold" id="btnProcesar" style="background-color: #2a5298; border:none; border-radius: 8px;"><i class="fas fa-cogs"></i> Procesar Datos</button>
+                <button type="submit" class="w-full py-2 text-white font-bold" id="btnProcesar" style="background-color: #0b5591; border:none; border-radius: 8px;"><i class="fas fa-cogs"></i> Procesar Datos</button>
               </div>
             </div>
           </form>

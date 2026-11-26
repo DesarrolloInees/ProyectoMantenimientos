@@ -21,6 +21,7 @@ import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 
 /**
@@ -33,10 +34,12 @@ public class ReportesInventarioController {
     private static final Logger log = LoggerFactory.getLogger(ReportesInventarioController.class);
     private final Db db;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public ReportesInventarioController(Db db, Pdf pdf) {
+    public ReportesInventarioController(Db db, Pdf pdf, PdfMarca marca) {
         this.db = db;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     private static String primeroMes() {
@@ -252,7 +255,7 @@ public class ReportesInventarioController {
 
             String fechaReporte = desde != null && hasta != null ? "Desde " + F.dmy(desde) + " hasta " + F.dmy(hasta)
                     : LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
-            String html = PlantillaRepuestosPdf.render(kpis == null ? Map.of() : kpis, consolidado, porTecnico, fechaReporte, pdf.dataUri("app/logos/logoInees.jpg"));
+            String html = PlantillaRepuestosPdf.render(kpis == null ? Map.of() : kpis, consolidado, porTecnico, fechaReporte, marca);
             byte[] contenido = pdf.generar(html);
             String nombre = "Reporte_Repuestos_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm")) + ".pdf";
             return Descarga.pdf(contenido, nombre, true);

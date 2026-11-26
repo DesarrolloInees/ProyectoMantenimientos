@@ -37,7 +37,7 @@ function pesos(v: any) {
       <div><h1 class="font-bold text-lg leading-tight">Registrar Parqueadero</h1><p class="text-blue-200 text-xs">Subida de facturas</p></div>
     </div>
     @if (error) {
-      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div></div>
+      <div class="max-w-lg mx-auto p-3 mt-4"><div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div></div>
     }
     @if (d && !error) {
       <div class="max-w-lg mx-auto p-3 space-y-4 mt-2 mb-24">
@@ -67,8 +67,8 @@ function pesos(v: any) {
           </div>
         </div>
       </div>
-      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] p-4 z-40 border-t border-gray-200">
-        <button type="button" (click)="enviar()" [disabled]="enviando" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-cloud-upload-alt"></i> SUBIR FACTURA</button>
+      <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(7,41,66,0.1)] p-4 z-40 border-t border-gray-200">
+        <button type="button" (click)="enviar()" [disabled]="enviando" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition text-lg flex items-center justify-center gap-2"><i class="fas fa-cloud-upload-alt"></i> SUBIR FACTURA</button>
       </div>
     }
   `
@@ -109,7 +109,7 @@ export class ParqueaderoCrear implements OnInit {
   }
   async enviar() {
     if (!this.f.id_punto || !this.f.valor_factura || !this.f.numero_factura || !this.f.hora_fin || !this.foto) {
-      alert('⚠️ Por favor, completa todos los campos obligatorios y adjunta la foto.');
+      alert('Por favor, completa todos los campos obligatorios y adjunta la foto.');
       return;
     }
     const fd = new FormData();
@@ -143,7 +143,7 @@ export class ParqueaderoCrear implements OnInit {
     </div>
     <div class="max-w-lg mx-auto p-3 mt-2 space-y-4">
       @if (error) {
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">{{ error }}</div>
+        <div class="bg-red-50 text-red-700 p-4 rounded-md">{{ error }}</div>
       } @else if (cargado && !facturas.length) {
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center mt-10"><i class="fas fa-receipt text-gray-300 text-5xl mb-3"></i><h2 class="text-gray-500 font-bold text-lg">Sin registros</h2><p class="text-gray-400 text-sm mt-1">Aún no has subido ninguna factura de parqueadero.</p></div>
       }
@@ -284,10 +284,10 @@ export class ParqueaderoHistorial implements OnInit {
       const r: any = await this.api.postForm('parqueaderoHistorial', 'ajaxEliminarFoto', { id_factura: this.edit.id_factura });
       if (r.success) {
         this.edit.ruta_foto = '';
-        alert('⚠️ ' + r.msj);
-      } else alert('❌ ' + r.msj);
+        alert(r.msj);
+      } else alert(r.msj);
     } catch {
-      alert('❌ Error de conexión al eliminar la imagen.');
+      alert('Error de conexión al eliminar la imagen.');
     }
   }
   async guardar() {
@@ -298,12 +298,12 @@ export class ParqueaderoHistorial implements OnInit {
     try {
       const r: any = await this.api.post('parqueaderoHistorial', 'ajaxEditarFactura', fd);
       if (r.success) {
-        alert('✅ ' + r.msj);
+        alert(r.msj);
         this.edit = null;
         this.cargar();
-      } else alert('❌ ' + r.msj);
+      } else alert(r.msj);
     } catch {
-      alert('❌ Error al intentar procesar los cambios.');
+      alert('Error al intentar procesar los cambios.');
     }
   }
 }
@@ -324,7 +324,7 @@ export class ParqueaderoHistorial implements OnInit {
         </div>
         <div class="flex items-center gap-2">
           <a [href]="urlExport('exportarExcel')" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg shadow-sm transition flex items-center gap-2"><i class="fas fa-file-excel text-base"></i> Exportar Excel</a>
-          <a [href]="urlExport('exportarPdf')" target="_blank" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg shadow-sm transition flex items-center gap-2"><i class="fas fa-file-pdf text-base"></i> Exportar PDF</a>
+          <a [href]="urlExport('exportarPdf')" target="_blank" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 text-xs font-bold py-2.5 px-4 rounded-lg transition flex items-center gap-2"><i class="fas fa-file-pdf text-base"></i> Exportar PDF</a>
         </div>
       </div>
       <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
@@ -340,8 +340,8 @@ export class ParqueaderoHistorial implements OnInit {
       </div>
       @if (r) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl p-5 text-white shadow-md flex items-center gap-4"><div class="bg-white/20 p-4 rounded-full"><i class="fas fa-receipt text-3xl"></i></div><div><p class="text-blue-100 text-sm font-semibold uppercase">Total Facturas</p><h3 class="text-3xl font-bold">{{ r.totalFacturas }}</h3></div></div>
-          <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-5 text-white shadow-md flex items-center gap-4"><div class="bg-white/20 p-4 rounded-full"><i class="fas fa-dollar-sign text-3xl"></i></div><div><p class="text-emerald-100 text-sm font-semibold uppercase">Total Gastado</p><h3 class="text-3xl font-bold">\${{ pesos(r.totalGastado) }}</h3></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-receipt" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Total facturas</p><p class="o-cifra-valor">{{ r.totalFacturas }}</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-dollar-sign" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Total gastado</p><p class="o-cifra-valor">\${{ pesos(r.totalGastado) }}</p></div></div>
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <div class="p-2 overflow-x-auto">
@@ -452,12 +452,12 @@ export class ParqueaderoAdmin implements OnInit {
     try {
       const r: any = await this.api.postForm('parqueaderoAdmin', 'guardarRotacion', { ruta_foto: this.modal.ruta, grados: this.modal.angulo });
       if (r.exito) {
-        alert('✅ Rotación guardada correctamente en el servidor.');
+        alert('Rotación guardada correctamente en el servidor.');
         this.modal.src = urlArchivo(this.modal.ruta).split('?')[0] + '?v=' + Date.now();
         this.modal.angulo = 0;
-      } else alert('❌ Error: ' + (r.mensaje || 'No se pudo rotar la imagen.'));
+      } else alert('Error: ' + (r.mensaje || 'No se pudo rotar la imagen.'));
     } catch {
-      alert('❌ Error de comunicación con el servidor.');
+      alert('Error de comunicación con el servidor.');
     } finally {
       if (this.modal) this.modal.guardando = false;
     }

@@ -32,6 +32,7 @@ import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 
 /**
@@ -45,11 +46,13 @@ public class HoraExtraController {
     private final Db db;
     private final Archivos archivos;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public HoraExtraController(Db db, Archivos archivos, Pdf pdf) {
+    public HoraExtraController(Db db, Archivos archivos, Pdf pdf, PdfMarca marca) {
         this.db = db;
         this.archivos = archivos;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     private static String primeroMes() {
@@ -451,11 +454,10 @@ public class HoraExtraController {
             css = "";
         }
         StringBuilder h = new StringBuilder();
-        h.append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Reporte de Horas Extra</title>")
-                .append("<link href=\"https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@500;700&display=swap\" rel=\"stylesheet\">")
-                .append("<style>").append(css).append("</style></head><body><div class=\"page\"><div class=\"header\"><div><img src=\"")
-                .append(pdf.dataUri("app/logos/logoInees.jpg")).append("\" alt=\"Logo INEES\"></div><div class=\"header-title\"><h1>Reporte de Horas Extra</h1><p>Rango: <strong>")
-                .append(F.dmy(fi)).append("</strong> al <strong>").append(F.dmy(ff)).append("</strong></p></div></div><div class=\"divider\"></div>")
+        h.append("<!DOCTYPE html><html lang=\"es\"><head>").append(marca.cabeza("Reporte de Horas Extra"))
+                .append("<style>").append(css).append("</style>").append(marca.pagina("A4", null, null)).append("</head><body class=\"mx\">")
+                .append(marca.banda(marca.logoInees(), false, "Reporte de Horas Extra", null,
+                        "<div>Rango: <strong>" + F.dmy(fi) + "</strong> al <strong>" + F.dmy(ff) + "</strong></div>"))
                 .append("<div class=\"table-wrapper\"><table class=\"report-table\"><thead><tr><th>Fecha</th><th>Técnico</th><th>Cliente / Punto</th><th>Horario</th>")
                 .append("<th style=\"text-align: center;\">Horas</th><th>Justificación</th><th style=\"text-align: center;\">Estado</th></tr></thead><tbody>");
         double suma = 0;
@@ -491,10 +493,10 @@ public class HoraExtraController {
             }
             h.append("</td><td style=\"text-align: center;\"><span class=\"badge ").append(b).append("\">").append(Conv.h(est)).append("</span></td></tr>");
         }
-        h.append("</tbody></table></div><div class=\"total-box\"><span class=\"label\">📊 Total Horas Registradas en el período</span><span class=\"value\">")
-                .append(String.format(java.util.Locale.US, "%,.2f", suma)).append(" <small>hrs</small></span></div></div></body></html>");
+        h.append("</tbody></table></div><div class=\"total-box\"><span class=\"label\">" + marca.icono("chart-column") + " Total Horas Registradas en el período</span><span class=\"value\">")
+                .append(String.format(java.util.Locale.US, "%,.2f", suma)).append(" <small>hrs</small></span></div></body></html>");
         try {
-            byte[] b = pdf.generar(h.toString(), "size: A4; margin: 10mm");
+            byte[] b = pdf.generar(h.toString());
             return Descarga.pdf(b, "Reporte_Horas_Extra_" + fi + "_al_" + ff + ".pdf", true);
         } catch (Exception e) {
             return Descarga.html("<h1>Error generando PDF de Horas Extra</h1><p>" + Conv.h(e.getMessage()) + "</p>");

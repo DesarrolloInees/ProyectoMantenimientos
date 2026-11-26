@@ -1,154 +1,144 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
-import { Titulo } from '../../core/ui';
+import { Titulo, fmt } from '../../core/ui';
 import { HoyMotorizado } from '../../motorizado/hoy';
+import { Icono } from '../../motorizado/icono';
 
-/** Port de app/views/inicio/inicioVista.php */
+interface Acceso {
+  ruta: string;
+  icono: string;
+  titulo: string;
+  desc?: string;
+}
+
+interface Seccion {
+  titulo: string;
+  items: Acceso[];
+}
+
+/**
+ * Port de app/views/inicio/inicioVista.php. Motorizado: pantalla Hoy. Oficina: la misma banda azul noche con el saludo
+ * y el día, y paneles blancos con filas que llevan a cada pantalla (una sola acción principal, verde).
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-inicio',
-  imports: [RouterLink, DecimalPipe, HoyMotorizado],
+  imports: [RouterLink, HoyMotorizado, Icono],
   template: `
     @if (nivel === 3) {
       <app-hoy-motorizado />
-    } @else if (d) {
+    } @else {
+      <section class="m-banda o-banda" aria-labelledby="o-saludo">
+        <div class="o-banda-in">
+          <h1 id="o-saludo" class="m-saludo">Hola, {{ nombre() }}</h1>
+          <p class="m-fecha">{{ fecha }}</p>
+          @if (nivel !== 4 && nivel !== 5 && d) {
+            @if (tieneEstadisticas) {
+              <p class="m-avance o-cifras">
+                <span><b>{{ miles(d.estadisticas.ordenes_mes) }}</b> servicios este mes</span>
+                <span><b>{{ miles(d.estadisticas.clientes) }}</b> clientes activos</span>
+                <span><b>{{ miles(d.estadisticas.tecnicos) }}</b> técnicos activos</span>
+              </p>
+            } @else {
+              <p class="m-avance o-cifras">Las cifras del mes no se pudieron cargar.</p>
+            }
+          }
+        </div>
+        <div class="o-banda-franjas" aria-hidden="true"><span></span><span></span><span></span></div>
+      </section>
+
       @if (nivel === 4) {
-        <div class="min-h-[80vh] flex flex-col items-center justify-center px-4 py-8">
-          <div class="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden bg-white">
-            <div class="bg-gradient-to-br from-emerald-600 to-teal-500 p-6 text-center text-white">
-              <div class="inline-block bg-white/20 p-3 rounded-full mb-3"><i class="fa-solid fa-person-military-pointing fa-3x"></i></div>
-              <h1 class="text-2xl font-bold">Bienvenido, {{ d.usuario.nombre }}</h1>
-              <p class="text-emerald-100 text-sm">{{ d.usuario.rol_nombre }}</p>
-              <p class="text-emerald-100 text-xs mt-1">{{ d.fechaHoy }} · {{ d.horaActual }}</p>
+        <div class="o-inicio o-inicio-angosto">
+          <section class="m-panel">
+            <div class="m-fila-titulo">
+              <span class="m-icono-caja"><app-icono nombre="file-text" /></span>
+              <div>
+                <h2 class="m-h2-fuerte">Servicios en PDF</h2>
+                <p class="m-sub">Consulte y descargue el reporte en PDF de cada servicio realizado.</p>
+              </div>
             </div>
-            <div class="p-6 space-y-4">
-              <a routerLink="/serviciosPdf" class="group flex items-center gap-4 bg-white p-4 rounded-xl border border-emerald-100 hover:border-emerald-500 transition-all">
-                <div class="bg-emerald-50 p-3 rounded-full group-hover:bg-emerald-600"><i class="fas fa-file-pdf text-emerald-600 group-hover:text-white text-xl"></i></div>
-                <div class="flex-1"><h3 class="font-bold text-gray-800">Consultar Historial PDF</h3><p class="text-xs text-gray-500">Descarga de reportes</p></div>
-                <i class="fas fa-chevron-right text-gray-400"></i>
-              </a>
-              <div class="pt-4 text-center"><a href="#" (click)="salir($event)" class="text-sm text-gray-400 hover:text-red-500 inline-flex items-center gap-1"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a></div>
-            </div>
-          </div>
+            <a routerLink="/serviciosPdf" class="m-boton m-boton-pri"><app-icono nombre="search" />Consultar servicios</a>
+          </section>
         </div>
       } @else if (nivel === 5) {
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-          <div class="rounded-2xl bg-gradient-to-r from-amber-700 via-orange-600 to-amber-600 p-6 shadow-xl text-white">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div>
-                <div class="flex items-center gap-3 mb-1"><i class="fa-solid fa-truck-fast text-3xl text-amber-200"></i><h1 class="text-3xl font-bold tracking-tight">Panel Supervisor Motorizados</h1></div>
-                <p class="text-orange-100 text-sm">Gestión de rutas, técnicos y operatividad móvil</p>
-                <div class="mt-3 flex items-center gap-2 text-xs bg-black/20 backdrop-blur-sm px-3 py-1.5 rounded-full w-fit"><i class="fas fa-user-circle"></i><span>{{ d.usuario.nombre }} ({{ d.usuario.rol_nombre }})</span></div>
-              </div>
-              <div class="text-left md:text-right bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
-                <p class="text-2xl font-mono font-bold tracking-wider">{{ d.horaActual }}</p>
-                <p class="text-xs text-orange-100 opacity-90">{{ d.fechaHoy }}</p>
-              </div>
-            </div>
-          </div>
-          @for (s of seccionesSupervisor; track s.titulo) {
-            <div>
-              <div class="flex items-center gap-2 mb-4"><i class="text-lg" [class]="s.icono"></i><h2 class="text-lg font-bold text-gray-800 uppercase tracking-wide">{{ s.titulo }}</h2></div>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="o-inicio">
+          @for (columna of columnasSupervisor; track $index) {
+          <div class="o-inicio-col">
+          @for (s of columna; track s.titulo) {
+            <section class="m-panel m-lista" [attr.aria-label]="s.titulo">
+              <h2 class="m-h2-fuerte">{{ s.titulo }}</h2>
+              <ul class="m-filas">
                 @for (o of s.items; track o.ruta) {
-                  <a [routerLink]="'/' + o.ruta" class="group bg-white rounded-xl shadow-sm hover:shadow-md p-5 transition-all hover:-translate-y-1 border border-gray-200 flex items-start gap-4" [class]="s.borde">
-                    <div class="p-3.5 rounded-xl transition shrink-0" [class]="s.fondoIcono"><i class="text-xl group-hover:text-white" [class]="o.icono + ' ' + s.colorIcono"></i></div>
-                    <div>
-                      <h3 class="font-bold text-gray-800 text-base transition" [class]="s.hoverTitulo">{{ o.titulo }}</h3>
-                      <p class="text-xs text-gray-500 mt-1">{{ o.desc }}</p>
-                    </div>
-                  </a>
+                  <li>
+                    <a class="m-fila" [routerLink]="'/' + o.ruta">
+                      <span class="m-icono-caja"><app-icono [nombre]="o.icono" /></span>
+                      <span class="m-fila-txt">
+                        <span class="m-fila-nombre">{{ o.titulo }}</span>
+                        <span class="m-fila-sub">{{ o.desc }}</span>
+                      </span>
+                      <app-icono nombre="chevron-right" class="m-fila-flecha" />
+                    </a>
+                  </li>
                 }
-              </div>
-            </div>
+              </ul>
+            </section>
           }
-          <div class="text-center pt-6 border-t border-gray-200">
-            <a href="#" (click)="salir($event)" class="inline-flex items-center gap-2 text-gray-500 hover:text-red-600 font-medium transition"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a>
           </div>
+          }
         </div>
       } @else {
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="mb-8 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 p-6 shadow-xl text-white">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div>
-                <h1 class="text-3xl font-bold tracking-tight">Dashboard</h1>
-                <p class="text-blue-200 text-sm mt-1">Panel de Control General · Gestión de Servicios</p>
-                <div class="mt-2 flex items-center gap-2 text-sm"><i class="fas fa-user-circle"></i><span>{{ d.usuario.nombre }} ({{ d.usuario.rol_nombre }})</span></div>
-              </div>
-              <div class="text-right">
-                <p class="text-3xl font-mono font-bold">{{ d.horaActual }}</p>
-                <p class="text-sm opacity-80">{{ d.fechaHoy }}</p>
-              </div>
+        <div class="o-inicio">
+          <section class="m-panel m-lista" aria-labelledby="o-servicios">
+            <h2 id="o-servicios" class="m-h2-fuerte">Servicios</h2>
+            <div class="m-acciones o-accion-principal">
+              <a routerLink="/ordenCrear" class="m-boton m-boton-pri"><app-icono nombre="plus" />Crear servicio</a>
             </div>
-          </div>
+            <ul class="m-filas">
+              @for (o of servicios; track o.ruta) {
+                <li>
+                  <a class="m-fila" [routerLink]="'/' + o.ruta">
+                    <span class="m-icono-caja"><app-icono [nombre]="o.icono" /></span>
+                    <span class="m-fila-txt">
+                      <span class="m-fila-nombre">{{ o.titulo }}</span>
+                      <span class="m-fila-sub">{{ o.desc }}</span>
+                    </span>
+                    <app-icono nombre="chevron-right" class="m-fila-flecha" />
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
 
-          @if (tieneEstadisticas) {
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-              <div class="bg-white rounded-xl shadow-md p-5 border-l-4 border-blue-500 hover:shadow-lg transition">
-                <div class="flex items-center justify-between">
-                  <div><p class="text-gray-500 text-sm">Órdenes este mes</p><p class="text-3xl font-bold text-gray-800">{{ d.estadisticas.ordenes_mes | number: '1.0-0':'en-US' }}</p></div>
-                  <div class="bg-blue-100 p-3 rounded-full"><i class="fas fa-clipboard-list text-blue-600 text-xl"></i></div>
-                </div>
-              </div>
-              <div class="bg-white rounded-xl shadow-md p-5 border-l-4 border-green-500 hover:shadow-lg transition">
-                <div class="flex items-center justify-between">
-                  <div><p class="text-gray-500 text-sm">Clientes activos</p><p class="text-3xl font-bold text-gray-800">{{ d.estadisticas.clientes | number: '1.0-0':'en-US' }}</p></div>
-                  <div class="bg-green-100 p-3 rounded-full"><i class="fas fa-users text-green-600 text-xl"></i></div>
-                </div>
-              </div>
-              <div class="bg-white rounded-xl shadow-md p-5 border-l-4 border-purple-500 hover:shadow-lg transition">
-                <div class="flex items-center justify-between">
-                  <div><p class="text-gray-500 text-sm">Técnicos activos</p><p class="text-3xl font-bold text-gray-800">{{ d.estadisticas.tecnicos | number: '1.0-0':'en-US' }}</p></div>
-                  <div class="bg-purple-100 p-3 rounded-full"><i class="fas fa-user-cog text-purple-600 text-xl"></i></div>
-                </div>
-              </div>
-            </div>
-          } @else {
-            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded"><p class="text-yellow-700"><i class="fas fa-info-circle mr-2"></i> No se pudieron cargar estadísticas. Verifica las tablas.</p></div>
-          }
+          <section class="m-panel m-lista" aria-labelledby="o-reportes">
+            <h2 id="o-reportes" class="m-h2-fuerte">Reportes</h2>
+            <ul class="m-filas">
+              @for (o of reportes; track o.ruta) {
+                <li>
+                  <a class="m-fila" [routerLink]="'/' + o.ruta">
+                    <span class="m-icono-caja"><app-icono [nombre]="o.icono" /></span>
+                    <span class="m-fila-txt">
+                      <span class="m-fila-nombre">{{ o.titulo }}</span>
+                      <span class="m-fila-sub">{{ o.desc }}</span>
+                    </span>
+                    <app-icono nombre="chevron-right" class="m-fila-flecha" />
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
 
-          <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2 flex items-center gap-2"><i class="fas fa-rocket text-blue-500"></i> Operaciones Rápidas</h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <a routerLink="/ordenCrear" class="group relative bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl shadow-lg p-6 text-white overflow-hidden transform hover:-translate-y-1 transition duration-300">
-              <div class="absolute right-0 top-0 opacity-10 text-7xl group-hover:scale-110 transition">+</div>
-              <div class="relative z-10"><i class="fas fa-plus-circle text-3xl mb-2 block"></i><h3 class="text-xl font-bold">Crear Servicio</h3><p class="text-blue-100 text-sm mt-1">Nueva orden de mantenimiento</p></div>
-            </a>
-            <a routerLink="/ordenVer" class="group bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:border-blue-300 transition">
-              <div class="flex items-center gap-4">
-                <div class="bg-blue-50 p-3 rounded-lg group-hover:bg-blue-600 transition"><i class="fas fa-list-alt text-blue-600 group-hover:text-white text-2xl"></i></div>
-                <div><h3 class="text-lg font-bold text-gray-800">Gestionar Órdenes</h3><p class="text-gray-500 text-sm">Listado, estados y asignaciones</p></div>
-              </div>
-            </a>
-            <a routerLink="/clienteVer" class="group bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:border-purple-300 transition">
-              <div class="flex items-center gap-4">
-                <div class="bg-purple-50 p-3 rounded-lg group-hover:bg-purple-600 transition"><i class="fa-regular fa-user text-purple-600 group-hover:text-white text-2xl"></i></div>
-                <div><h3 class="text-lg font-bold text-gray-800">Base de Clientes</h3><p class="text-gray-500 text-sm">Información y sedes</p></div>
-              </div>
-            </a>
-          </div>
-
-          <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2 flex items-center gap-2"><i class="fas fa-chart-pie text-indigo-500"></i> Centro de Reportes</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
-            @for (rp of reportes; track rp.url) {
-              <a [routerLink]="'/' + rp.url" class="bg-white rounded-xl shadow p-4 hover:shadow-lg transition flex items-center gap-4 border-l-4" [class]="rp.borde">
-                <div class="p-3 rounded-full" [class]="rp.fondo"><i class="fas text-xl" [class]="rp.icon + ' ' + rp.texto"></i></div>
-                <div><h4 class="font-bold text-gray-800">{{ rp.titulo }}</h4><p class="text-xs text-gray-500">{{ rp.desc }}</p></div>
-              </a>
-            }
-          </div>
-
-          <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2 flex items-center gap-2"><i class="fas fa-cogs text-gray-500"></i> Configuración Rápida</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            @for (m of modulos; track m.url) {
-              <a [routerLink]="'/' + m.url" class="flex flex-col items-center p-4 bg-gray-50 rounded-xl hover:bg-white transition border border-gray-200 text-center group">
-                <i class="fas text-2xl mb-2 group-hover:scale-110 transition" [class]="m.icon + ' ' + m.color"></i>
-                <span class="text-xs font-semibold text-gray-700">{{ m.texto }}</span>
-              </a>
-            }
-          </div>
+          <section class="m-panel o-panel-ancho" aria-labelledby="o-config">
+            <h2 id="o-config" class="m-h2-fuerte">Configuración</h2>
+            <ul class="o-atajos">
+              @for (m of modulos; track m.ruta) {
+                <li>
+                  <a class="o-atajo" [routerLink]="'/' + m.ruta"><app-icono [nombre]="m.icono" />{{ m.titulo }}</a>
+                </li>
+              }
+            </ul>
+          </section>
         </div>
       }
     }
@@ -159,49 +149,72 @@ export class Inicio implements OnInit {
   private auth = inject(Auth);
   d: any = null;
 
-  seccionesSupervisor = [
+  readonly fecha = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date())
+    .replace(',', '');
+
+  readonly nombre = computed(() => {
+    const n = (this.auth.sesion()?.usuario_name || '').trim().split(/\s+/)[0] || '';
+    return n ? n[0]!.toUpperCase() + n.slice(1).toLowerCase() : 'de nuevo';
+  });
+
+  readonly servicios: Acceso[] = [
+    { ruta: 'ordenVer', icono: 'list-checks', titulo: 'Gestionar servicios', desc: 'Servicios por día, estados y asignaciones' },
+    { ruta: 'ordenDetalleBuscar', icono: 'search', titulo: 'Buscar servicio', desc: 'Por remisión, máquina, punto o técnico' },
+    { ruta: 'programacionCrear', icono: 'calendar-days', titulo: 'Programación de rutas', desc: 'Programar los puntos de la semana por técnico' },
+    { ruta: 'clienteVer', icono: 'users', titulo: 'Clientes', desc: 'Información y sedes' }
+  ];
+
+  readonly reportes: Acceso[] = [
+    { ruta: 'reporteEjecutivo', icono: 'chart-pie', titulo: 'Reporte ejecutivo', desc: 'Indicadores y gráficas del periodo' },
+    { ruta: 'reporteTecnico', icono: 'chart-line', titulo: 'Reporte técnico', desc: 'Productividad por técnico' },
+    { ruta: 'reporteRepuesto', icono: 'puzzle', titulo: 'Reporte de repuestos', desc: 'Consumo de materiales' },
+    { ruta: 'ordenReporte', icono: 'file-spreadsheet', titulo: 'Servicios en Excel', desc: 'Descarga por rango de fechas' }
+  ];
+
+  readonly modulos: Acceso[] = [
+    { ruta: 'usuarioVer', icono: 'key-round', titulo: 'Usuarios' },
+    { ruta: 'tecnicoVer', icono: 'user-cog', titulo: 'Técnicos' },
+    { ruta: 'maquinaVer', icono: 'gauge', titulo: 'Máquinas' },
+    { ruta: 'puntoVer', icono: 'map-pinned', titulo: 'Puntos' },
+    { ruta: 'repuestoVer', icono: 'puzzle', titulo: 'Repuestos' },
+    { ruta: 'tarifaVer', icono: 'banknote', titulo: 'Tarifas' }
+  ];
+
+  readonly seccionesSupervisor: Seccion[] = [
     {
-      titulo: 'Gestión Operativa & Servicios', icono: 'fas fa-tasks text-amber-600', borde: 'hover:border-amber-400', fondoIcono: 'bg-amber-100 group-hover:bg-amber-600', colorIcono: 'text-amber-700', hoverTitulo: 'group-hover:text-amber-600',
+      titulo: 'Gestión operativa y servicios',
       items: [
-        { ruta: 'ordenVer', icono: 'fa-solid fa-clipboard-list', titulo: 'Revisar Servicios', desc: 'Monitorear órdenes y estado de servicios asignados.' },
-        { ruta: 'cronometroAdmin', icono: 'fa-solid fa-stopwatch', titulo: 'Cronómetrar Servicios Técnicos', desc: 'Monitorear los tiempos de los servicios realizados.' },
-        { ruta: 'ordenDetalleBuscar', icono: 'fa-solid fa-magnifying-glass', titulo: 'Buscar Servicio', desc: 'Búsqueda rápida y detallada de órdenes específicas.' },
-        { ruta: 'controlRemisionVer', icono: 'fa-solid fa-ticket', titulo: 'Administrar Remisiones', desc: 'Control y asignación de remisiones operativas.' }
+        { ruta: 'ordenVer', icono: 'list-checks', titulo: 'Revisar servicios', desc: 'Órdenes y estado de los servicios asignados' },
+        { ruta: 'cronometroAdmin', icono: 'timer', titulo: 'Cronometrar servicios técnicos', desc: 'Tiempos de los servicios realizados' },
+        { ruta: 'ordenDetalleBuscar', icono: 'search', titulo: 'Buscar servicio', desc: 'Búsqueda detallada de órdenes' },
+        { ruta: 'controlRemisionVer', icono: 'ticket', titulo: 'Administrar remisiones', desc: 'Control y asignación de remisiones' }
       ]
     },
     {
-      titulo: 'Repuestos e Inventario', icono: 'fas fa-boxes-stacked text-orange-600', borde: 'hover:border-orange-400', fondoIcono: 'bg-orange-100 group-hover:bg-orange-600', colorIcono: 'text-orange-700', hoverTitulo: 'group-hover:text-orange-600',
+      titulo: 'Reportes y descargas',
       items: [
-        { ruta: 'repuestoVer', icono: 'fa-solid fa-puzzle-piece', titulo: 'Ver Repuestos', desc: 'Consulta del catálogo y stock general de repuestos.' },
-        { ruta: 'inventarioTecnicoVer', icono: 'fa-solid fa-gears', titulo: 'Inventario Técnicos', desc: 'Gestión de repuestos asignados a la flota motorizada.' }
+        { ruta: 'reporteTecnico', icono: 'chart-line', titulo: 'Reporte de técnicos', desc: 'Rendimiento y productividad de la flota' },
+        { ruta: 'reporteEjecutivo', icono: 'chart-pie', titulo: 'Reporte ejecutivo', desc: 'Resumen consolidado de la operación' },
+        { ruta: 'exportarExcel', icono: 'file-spreadsheet', titulo: 'Excel de programación', desc: 'Programación de rutas de los motorizados' },
+        { ruta: 'ordenReporte', icono: 'file-spreadsheet', titulo: 'Excel de servicios', desc: 'Detalle por tipo de mantenimiento' },
+        { ruta: 'horaExtraAdmin', icono: 'clock-plus', titulo: 'Horas extra', desc: 'Revisar y aprobar horas extra' },
+        { ruta: 'parqueaderoAdmin', icono: 'parking-meter', titulo: 'Parqueaderos', desc: 'Revisar facturas de parqueadero' }
       ]
     },
     {
-      titulo: 'Reportes & Descargas Excel', icono: 'fas fa-chart-pie text-emerald-600', borde: 'hover:border-emerald-400', fondoIcono: 'bg-emerald-100 group-hover:bg-emerald-600', colorIcono: 'text-emerald-700', hoverTitulo: 'group-hover:text-emerald-600',
+      titulo: 'Repuestos e inventario',
       items: [
-        { ruta: 'reporteTecnico', icono: 'fa-solid fa-chart-line', titulo: 'Reporte de Técnicos', desc: 'Métricas de rendimiento y productividad de la flota.' },
-        { ruta: 'reporteEjecutivo', icono: 'fa-solid fa-chart-pie', titulo: 'Reporte Ejecutivo', desc: 'Resumen general y consolidado de operaciones.' },
-        { ruta: 'exportarExcel', icono: 'fa-solid fa-file-excel', titulo: 'Excel Programación', desc: 'Descargar programación de rutas motorizadas.' },
-        { ruta: 'ordenReporte', icono: 'fa-solid fa-file-csv', titulo: 'Excel Servicios', desc: 'Reporte detallado por tipo de mantenimiento.' },
-        { ruta: 'horaExtraAdmin', icono: 'fa-solid fa-clock', titulo: 'Reporte Horas Extra', desc: 'Administrar Horas Extra.' },
-        { ruta: 'parqueaderoAdmin', icono: 'fa-solid fa-clock', titulo: 'Reporte Parqueaderos', desc: 'Administrar Parqueaderos.' }
+        { ruta: 'repuestoVer', icono: 'puzzle', titulo: 'Repuestos', desc: 'Catálogo y existencias de repuestos' },
+        { ruta: 'inventarioTecnicoVer', icono: 'boxes', titulo: 'Inventario de técnicos', desc: 'Repuestos asignados a cada motorizado' }
       ]
     }
   ];
 
-  reportes = [
-    { url: 'reporteEjecutivo', icon: 'fa-chart-line', borde: 'border-indigo-500', fondo: 'bg-indigo-100', texto: 'text-indigo-600', titulo: 'Reporte Ejecutivo', desc: 'KPIs y gráficas' },
-    { url: 'reporteTecnico', icon: 'fa-book-open-reader', borde: 'border-cyan-500', fondo: 'bg-cyan-100', texto: 'text-cyan-600', titulo: 'Reporte Técnico', desc: 'Productividad' },
-    { url: 'reporteRepuesto', icon: 'fa-screwdriver-wrench', borde: 'border-teal-500', fondo: 'bg-teal-100', texto: 'text-teal-600', titulo: 'Reporte Repuestos', desc: 'Consumo de materiales' }
-  ];
-
-  modulos = [
-    { url: 'usuarioVer', icon: 'fa-key', color: 'text-yellow-600', texto: 'Usuarios' },
-    { url: 'tecnicoVer', icon: 'fa-user-gear', color: 'text-blue-600', texto: 'Técnicos' },
-    { url: 'maquinaVer', icon: 'fa-cash-register', color: 'text-green-600', texto: 'Máquinas' },
-    { url: 'puntoVer', icon: 'fa-city', color: 'text-purple-600', texto: 'Puntos' },
-    { url: 'repuestoVer', icon: 'fa-puzzle-piece', color: 'text-orange-600', texto: 'Repuestos' },
-    { url: 'tarifaVer', icon: 'fa-money-bill', color: 'text-emerald-600', texto: 'Tarifas' }
+  /** Gestión y repuestos a la izquierda, reportes (la lista larga) a la derecha: sin huecos entre paneles. */
+  readonly columnasSupervisor: Seccion[][] = [
+    [this.seccionesSupervisor[0], this.seccionesSupervisor[2]],
+    [this.seccionesSupervisor[1]]
   ];
 
   constructor() {
@@ -212,22 +225,17 @@ export class Inicio implements OnInit {
     return this.auth.nivel;
   }
 
-  get r() {
-    return this.d?.resumenTecnicoMes ?? {};
-  }
-
   get tieneEstadisticas() {
     return this.d?.estadisticas && Object.keys(this.d.estadisticas).length > 0;
+  }
+
+  miles(n: any) {
+    return fmt.miles(n);
   }
 
   async ngOnInit() {
     // El motorizado tiene su propia pantalla (HoyMotorizado), que carga sus datos.
     if (this.nivel === 3) return;
     this.d = await this.api.get('inicio', 'index');
-  }
-
-  salir(e: Event) {
-    e.preventDefault();
-    this.auth.logout();
   }
 }

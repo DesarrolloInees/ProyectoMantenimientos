@@ -1,0 +1,249 @@
+/* =====================================================================
+   Línea gráfica inees.com.co para todos los PDF (Chrome sin ventana).
+   Banda azul noche con logo, título y las tres franjas del corte de la
+   nube; trabajo en blanco con bordes #E0E6EC; Archivo en todo.
+   Ver frontend/DESIGN.md › «Documentos PDF» y core/PdfMarca.java.
+   ===================================================================== */
+
+:root {
+  --azul-noche: #072942;
+  --azul-noche-oscuro: #041b2c;
+  --azul-nube: #0b5591;
+  --azul-nube-oscuro: #08426f;
+  --azul-tinte: #e8f0f7;
+  --azul-claro: #368aba;
+  --verde: #2d7f3e;
+  --verde-oscuro: #236431;
+  --verde-auto: #4ba844;
+  --verde-tinte: #e9f4eb;
+  --tinta: #0f1f2c;
+  --tinta-2: #435260;
+  --mut: #5c6976;
+  --linea: #e0e6ec;
+  --linea-2: #c7d0d9;
+  --fondo: #f2f5f8;
+  --sobre-azul: #c3d3e1;
+  --sobre-azul-2: #9fb6c9;
+  --error: #c2362b;
+  --error-texto: #8f2219;
+  --error-fondo: #fbe9e7;
+  --aviso: #e09a0b;
+  --aviso-texto: #77450e;
+  --aviso-fondo: #fef3c7;
+  --ocre: #c8782a;
+  /* margen lateral del papel: la banda lo cruza de borde a borde */
+  --margen: 12mm;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body.mx {
+  margin: 0;
+  padding: 0 var(--margen);
+  background: #fff;
+  color: var(--tinta);
+  font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Plantillas que se imprimen al 80 % (Tailwind): el margen y la banda se compensan. */
+body.mx.mx-zoom {
+  --margen: 15mm;
+  zoom: 0.8;
+}
+
+body.mx.mx-zoom .mx-banda {
+  zoom: 1.25;
+  --margen: 12mm;
+}
+
+/* ---------------------------------------------------------------- banda */
+.mx-banda {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10mm;
+  margin: 0 calc(var(--margen) * -1) 7mm;
+  padding: 8mm calc(var(--margen) + 30mm) 7mm var(--margen);
+  background: var(--azul-noche);
+  color: #fff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.mx-banda-izq {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6mm;
+  min-width: 0;
+}
+
+.mx-logo {
+  display: block;
+  height: 9mm;
+  width: auto;
+}
+
+/* Logo del cliente (p. ej. Transbank en el reporte de servicio): se muestra tal cual, como un sello. */
+.mx-logo-cliente {
+  display: block;
+  height: 9.5mm;
+  width: auto;
+  border-radius: 1.4mm;
+}
+
+.mx-titulo {
+  margin: 0;
+  font-size: 21pt;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.mx-sub {
+  margin: 1.6mm 0 0;
+  color: var(--sobre-azul);
+  font-size: 9.5pt;
+  line-height: 1.4;
+}
+
+.mx-meta {
+  flex: none;
+  text-align: right;
+  color: var(--sobre-azul);
+  font-size: 9pt;
+  line-height: 1.55;
+}
+
+.mx-meta b,
+.mx-meta strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.mx-meta-grande {
+  color: #fff;
+  font-size: 19pt;
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.mx-meta-chip {
+  display: inline-block;
+  margin-top: 1.6mm;
+  padding: 0.8mm 2.6mm;
+  border-radius: 1.4mm;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font-size: 8.5pt;
+  font-weight: 600;
+}
+
+/* Las tres franjas del corte de la nube, saliendo por el borde derecho. */
+.mx-franjas {
+  position: absolute;
+  top: -3mm;
+  bottom: -3mm;
+  right: 10mm;
+  display: flex;
+  gap: 2.8mm;
+}
+
+.mx-franjas i {
+  display: block;
+  width: 4.4mm;
+  transform: skewX(-32deg);
+}
+
+.mx-franjas i:nth-child(1) { background: var(--verde-auto); }
+.mx-franjas i:nth-child(2) { background: var(--azul-nube); }
+.mx-franjas i:nth-child(3) { background: var(--azul-nube); opacity: 0.45; }
+
+/* Las mismas franjas en pequeño, junto a un título de sección. */
+.mx-trazo {
+  display: inline-flex;
+  gap: 0.9mm;
+  margin-right: 2.4mm;
+  vertical-align: -0.4mm;
+}
+
+.mx-trazo i {
+  display: block;
+  width: 1.3mm;
+  height: 3.4mm;
+  transform: skewX(-32deg);
+}
+
+.mx-trazo i:nth-child(1) { background: var(--verde-auto); }
+.mx-trazo i:nth-child(2) { background: var(--azul-nube); }
+.mx-trazo i:nth-child(3) { background: var(--azul-nube); opacity: 0.45; }
+
+/* ---------------------------------------------------------------- piezas */
+.mx-i {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.17em;
+  flex: none;
+}
+
+.mx-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+  margin: 0 0 2.6mm;
+  color: var(--azul-noche);
+  font-size: 11pt;
+  font-weight: 600;
+  font-stretch: 104%;
+  letter-spacing: -0.005em;
+}
+
+.mx-etiqueta {
+  display: block;
+  color: var(--mut);
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mx-chip {
+  display: inline-block;
+  padding: 0.7mm 2.4mm;
+  border-radius: 1.2mm;
+  background: var(--fondo);
+  color: var(--tinta-2);
+  font-size: 8pt;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.mx-chip.verde { background: var(--verde-tinte); color: var(--verde-oscuro); }
+.mx-chip.azul { background: var(--azul-tinte); color: var(--azul-nube-oscuro); }
+.mx-chip.ambar { background: var(--aviso-fondo); color: var(--aviso-texto); }
+.mx-chip.rojo { background: var(--error-fondo); color: var(--error-texto); }
+.mx-chip.noche { background: var(--azul-noche); color: #fff; }
+
+.no-break,
+.mx-sin-corte {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+thead {
+  display: table-header-group;
+}

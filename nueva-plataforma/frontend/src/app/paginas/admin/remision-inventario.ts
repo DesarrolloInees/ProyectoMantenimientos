@@ -127,7 +127,7 @@ export class RemisionVer implements OnInit {
           <p class="text-gray-500 mt-1">Registra remisiones permitiendo duplicados entre técnicos diferentes.</p>
         </div>
         @if (errores.length) {
-          <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm"><ul class="list-disc list-inside ml-2 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+          <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm"><ul class="list-disc list-inside ml-2 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
         }
         <form (submit)="guardar($event)" class="space-y-6">
           <div>
@@ -153,7 +153,7 @@ export class RemisionVer implements OnInit {
           </div>
           <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
             <a routerLink="/controlRemisionVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50">Cancelar</a>
-            <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Asignación</button>
+            <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Asignación</button>
           </div>
         </form>
       </div>
@@ -217,7 +217,7 @@ export class RemisionCrear implements OnInit {
         <div class="bg-white p-8 rounded-xl shadow-md border border-gray-100">
           <div class="mb-6 border-b pb-4"><h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-edit text-indigo-600 mr-2"></i> Editar Remisión</h1></div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div>
@@ -296,7 +296,7 @@ export class RemisionEditar implements OnInit {
           <form (submit)="pdf($event, fd.value, fh.value)" class="flex flex-wrap items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200 w-full sm:w-auto">
             <input type="date" name="fecha_desde" #fd class="border rounded px-2 py-1 text-sm bg-white flex-1 min-w-[9rem]" placeholder="Desde" />
             <input type="date" name="fecha_hasta" #fh class="border rounded px-2 py-1 text-sm bg-white flex-1 min-w-[9rem]" placeholder="Hasta" />
-            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-700 transition shadow-md flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button type="submit" class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded-lg font-bold hover:bg-gray-100 transition flex items-center gap-2 text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
           </form>
           @if (dt.datos.length) {
             <button type="button" (click)="generarExcelInventario()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 transition shadow-md flex items-center gap-2 text-sm"><i class="fas fa-file-excel"></i> Exportar</button>
@@ -423,10 +423,10 @@ export class InventarioVer implements OnInit {
           <a routerLink="/inicio" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></a>
         </div>
         @if (mensajeExito) {
-          <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm"><i class="fas fa-check-circle mr-2"></i> <span [innerHTML]="mensajeExito"></span></div>
+          <div class="bg-green-100 text-green-700 p-4 mb-6 rounded-md shadow-sm"><i class="fas fa-check-circle mr-2"></i> <span [innerHTML]="mensajeExito"></span></div>
         }
         @if (errores.length) {
-          <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+          <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm">
             <p class="font-bold">Hubo errores en la carga:</p>
             <ul class="list-disc list-inside ml-4 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
           </div>
@@ -457,7 +457,7 @@ export class InventarioVer implements OnInit {
           </div>
           <div class="pt-6 border-t border-gray-100 flex justify-end space-x-3">
             <a routerLink="/inventarioTecnicoVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50 transition">Cancelar</a>
-            <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Todo</button>
+            <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Todo</button>
           </div>
         </form>
       </div>
@@ -532,7 +532,7 @@ export class InventarioCrear implements OnInit {
             <p class="text-gray-500 mt-1 text-sm">Corrige la cantidad actual en posesión del técnico.</p>
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded text-sm">@for (e of errores; track $index) { <p>{{ e }}</p> }</div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md text-sm">@for (e of errores; track $index) { <p>{{ e }}</p> }</div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div class="grid grid-cols-2 gap-4">
@@ -635,7 +635,7 @@ export class InventarioEditar implements OnInit {
                   <td class="py-3 px-4"><div class="text-xs font-bold text-gray-700">{{ d.nombre_cliente }}</div><div class="text-xs text-gray-500">{{ d.nombre_punto }}</div></td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="text-center py-8 text-gray-400 font-bold">🎉 ¡Excelente! No hay repuestos pendientes por devolver.</td></tr>
+                <tr><td colspan="6" class="text-center py-8 text-gray-400 font-bold">¡Excelente! No hay repuestos pendientes por devolver.</td></tr>
               }
             </tbody>
           </table>
@@ -715,7 +715,7 @@ export class GestionDevolucion implements OnInit {
       alert(data.msg);
       await this.cargar();
     } catch {
-      alert('❌ Ocurrió un error al intentar procesar las devoluciones.');
+      alert('Ocurrió un error al intentar procesar las devoluciones.');
     } finally {
       this.guardando = false;
     }

@@ -6,6 +6,7 @@ import Chart from 'chart.js/auto';
 import * as L from 'leaflet';
 import * as XLSX from 'xlsx';
 import { Api } from '../../core/api';
+import { ESTADO, OTROS, SERIES, temaGraficas } from '../../shared/marca';
 import { SelectBuscar } from '../../shared/select-buscar';
 
 // =====================================================================================
@@ -23,10 +24,10 @@ import { SelectBuscar } from '../../shared/select-buscar';
       </div>
       @if (r) {
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-purple-500"><p class="text-xs text-gray-500 font-bold uppercase">Total Máquinas</p><p class="text-2xl font-extrabold text-purple-700">{{ +r.kpis.total_maquinas | number: '1.0-0' : 'en-US' }}</p></div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-green-500"><p class="text-xs text-gray-500 font-bold uppercase">Activas</p><p class="text-2xl font-extrabold text-green-600">{{ +r.kpis.maquinas_activas | number: '1.0-0' : 'en-US' }}</p></div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-blue-500"><p class="text-xs text-gray-500 font-bold uppercase">Puntos / Sitios</p><p class="text-2xl font-extrabold text-blue-600">{{ +(r.kpis.total_puntos || 0) | number: '1.0-0' : 'en-US' }}</p></div>
-          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-gray-500"><p class="text-xs text-gray-500 font-bold uppercase">Delegaciones</p><p class="text-2xl font-extrabold text-gray-600">{{ +(r.kpis.total_delegaciones || 0) | number: '1.0-0' : 'en-US' }}</p></div>
+          <div class="bg-white p-4 rounded-xl shadow border border-gray-200"><p class="text-xs text-gray-500 font-bold uppercase">Total Máquinas</p><p class="text-2xl font-extrabold text-purple-700">{{ +r.kpis.total_maquinas | number: '1.0-0' : 'en-US' }}</p></div>
+          <div class="bg-white p-4 rounded-xl shadow border border-gray-200"><p class="text-xs text-gray-500 font-bold uppercase">Activas</p><p class="text-2xl font-extrabold text-green-600">{{ +r.kpis.maquinas_activas | number: '1.0-0' : 'en-US' }}</p></div>
+          <div class="bg-white p-4 rounded-xl shadow border border-gray-200"><p class="text-xs text-gray-500 font-bold uppercase">Puntos / Sitios</p><p class="text-2xl font-extrabold text-blue-600">{{ +(r.kpis.total_puntos || 0) | number: '1.0-0' : 'en-US' }}</p></div>
+          <div class="bg-white p-4 rounded-xl shadow border border-gray-200"><p class="text-xs text-gray-500 font-bold uppercase">Delegaciones</p><p class="text-2xl font-extrabold text-gray-600">{{ +(r.kpis.total_delegaciones || 0) | number: '1.0-0' : 'en-US' }}</p></div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div class="bg-white p-5 rounded-xl shadow-md border border-gray-100 lg:col-span-2">
@@ -84,7 +85,8 @@ export class InformacionBaseDatos implements OnInit, OnDestroy {
     if (this.cInv && inv.length) {
       const dels = [...new Set(inv.map((i) => i.nombre_delegacion))];
       const tipos = [...new Set(inv.map((i) => i.nombre_tipo_maquina))];
-      const colores = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
+      temaGraficas(Chart);
+      const colores = [...SERIES, OTROS];
       this.charts.push(new Chart(this.cInv.nativeElement, {
         type: 'bar',
         data: {
@@ -103,7 +105,7 @@ export class InformacionBaseDatos implements OnInit, OnDestroy {
     if (this.cAnt && ant.length) {
       this.charts.push(new Chart(this.cAnt.nativeElement, {
         type: 'doughnut',
-        data: { labels: ant.map((d) => d.rango), datasets: [{ data: ant.map((d) => d.total), backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#9ca3af'], borderWidth: 0 }] },
+        data: { labels: ant.map((d) => d.rango), datasets: [{ data: ant.map((d) => d.total), backgroundColor: [ESTADO.bien, ESTADO.aviso, ESTADO.mal, ESTADO.neutro], borderWidth: 2, borderColor: '#ffffff' }] },
         options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { position: 'right' } } }
       }));
     }
@@ -213,9 +215,9 @@ export class ExportarExcel {
         <h2 class="text-xl font-bold mb-4">Iniciando prueba con Google Maps (Lote de {{ r.limite }})...</h2>
         @for (x of r.resultados; track $index) {
           @if (x.ok) {
-            <div><span style="color:green;">✅ Éxito:</span> ID {{ x.id }} | Google entendió: <b>{{ x.texto }}</b></div>
+            <div><span style="color:green;">Éxito:</span> ID {{ x.id }} | Google entendió: <b>{{ x.texto }}</b></div>
           } @else {
-            <div><span style="color:red;">❌ Fallo:</span> ID {{ x.id }} | Error: <b>{{ x.texto }}</b> (Buscó: {{ x.busqueda }})</div>
+            <div><span style="color:red;">Fallo:</span> ID {{ x.id }} | Error: <b>{{ x.texto }}</b> (Buscó: {{ x.busqueda }})</div>
           }
         }
         <h3 class="text-lg font-bold mt-4">Prueba de {{ r.limite }} registros terminada.</h3>
@@ -245,7 +247,7 @@ export class Geolocalizar implements OnInit {
 // =====================================================================================
 // RASTREO DE TÉCNICOS (rastreoTecnicoVista.php)
 // =====================================================================================
-const COLORES = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#ea580c'];
+const COLORES = [...SERIES, '#072942', '#5c6976'];
 function icono(color: string) {
   return L.icon({
     iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
@@ -260,15 +262,15 @@ const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp
   selector: 'app-rastreo-tecnico',
   imports: [FormsModule, SelectBuscar],
   styles: [`
-    .filtros-container { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 1rem; }
-    .form-group label { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .25rem; }
-    .form-control { border: 1px solid #cbd5e1; border-radius: 6px; padding: .5rem .75rem; }
-    .btn-buscar { background: #2563eb; color: #fff; font-weight: 700; padding: .55rem 1rem; border-radius: 6px; }
-    .btn-excel { background: #16a34a; color: #fff; font-weight: 700; padding: .55rem 1rem; border-radius: 6px; }
-    #mapaRastreo { height: 70vh; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.05); z-index: 0; }
+    .filtros-container { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(7, 41, 66, .05); margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: .8rem; font-weight: 700; color: #435260; margin-bottom: .25rem; }
+    .form-control { border: 1px solid #c7d0d9; border-radius: 6px; padding: .5rem .75rem; }
+    .btn-buscar { background: #0b5591; color: #fff; font-weight: 700; padding: .55rem 1rem; border-radius: 6px; }
+    .btn-excel { background: #2d7f3e; color: #fff; font-weight: 700; padding: .55rem 1rem; border-radius: 6px; }
+    #mapaRastreo { height: 70vh; border-radius: 8px; box-shadow: 0 2px 10px rgba(7, 41, 66, .05); z-index: 0; }
     :host ::ng-deep .popup-custom p { margin: 3px 0; }
     :host ::ng-deep .badge-estado { color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-    :host ::ng-deep .bg-verde { background: #16a34a; } :host ::ng-deep .bg-rojo { background: #dc2626; }
+    :host ::ng-deep .bg-verde { background: #2d7f3e; } :host ::ng-deep .bg-rojo { background: #c2362b; }
   `],
   template: `
     <div class="rastreo-wrapper">
@@ -279,11 +281,11 @@ const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp
         <button class="btn-excel" [disabled]="generando" (click)="excelPrimerServicio()"><i class="fas fa-file-excel"></i> {{ generando ? 'Generando...' : 'Excel Primer Servicio' }}</button>
       </div>
       @if (resumen.length) {
-        <div style="background: #fff; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid #16a34a;">
-          <h4 style="margin: 0; color: #1e3a5f; font-size: 1.1rem;"><i class="fas fa-route"></i> Resumen de Ruta</h4>
-          <div style="margin-top: 0.5rem; font-size: 1rem; color: #475569;">
+        <div style="background: #fff; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(7, 41, 66, 0.05); border-left: 4px solid #2d7f3e;">
+          <h4 style="margin: 0; color: #072942; font-size: 1.1rem;"><i class="fas fa-route"></i> Resumen de Ruta</h4>
+          <div style="margin-top: 0.5rem; font-size: 1rem; color: #435260;">
             @for (x of resumen; track x.tec) { <div style="margin-bottom: 5px;"><strong>{{ x.tec }}:</strong> {{ x.km }} km</div> }
-            @if (total !== null) { <hr style="margin: 8px 0; border: 0; border-top: 1px solid #e2e8f0;"><div><strong>Total Recorrido (Todos):</strong> {{ total }} km</div> }
+            @if (total !== null) { <hr style="margin: 8px 0; border: 0; border-top: 1px solid #e0e6ec;"><div><strong>Total Recorrido (Todos):</strong> {{ total }} km</div> }
           </div>
         </div>
       }

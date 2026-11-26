@@ -18,10 +18,10 @@ function mesHoy() {
 
 const MENSAJES = `
   @if (r?.mensajeExito) {
-    <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
+    <div class="bg-green-50 text-green-700 p-4 mb-6 rounded-md shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
   }
   @if (r?.errores?.length) {
-    <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm"><ul class="list-disc list-inside">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div>
+    <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm"><ul class="list-disc list-inside">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div>
   }`;
 
 // =====================================================================================
@@ -64,7 +64,7 @@ const MENSAJES = `
                     <td class="py-4 px-4 text-right font-mono text-orange-600 font-medium">$ {{ +f.total_operativo | number: '1.2-2' : 'en-US' }}</td>
                     <td class="py-4 px-4 text-right font-mono font-bold text-gray-900 bg-gray-50/50">$ {{ +f.total_general | number: '1.2-2' : 'en-US' }}</td>
                     <td class="py-4 px-4 text-center whitespace-nowrap">
-                      <a routerLink="/costosEditar" [queryParams]="{ mes: f.mes_reporte }" class="inline-flex items-center justify-center px-3 py-1.5 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 transition-colors border border-yellow-200 text-xs font-semibold space-x-1" title="Ver y Editar"><i class="fas fa-eye"></i> <span>Ver / Editar</span></a>
+                      <a routerLink="/costosEditar" [queryParams]="{ mes: f.mes_reporte }" class="inline-flex items-center justify-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors border border-blue-200 text-xs font-semibold space-x-1" title="Ver y Editar"><i class="fas fa-eye"></i> <span>Ver / Editar</span></a>
                       <button type="button" (click)="eliminarMes(f.mes_reporte)" class="text-red-600 hover:text-red-900 ml-2" title="Eliminar Mes Completo"><i class="fas fa-trash"></i></button>
                     </td>
                   </tr>
@@ -137,7 +137,7 @@ const CAMPOS_MOTO = ['salario', 'auxilio_rodamiento', 'gasolina', 'bono_meta', '
           <p class="text-gray-500 mt-1">Gestión de costos operativos para técnicos de campo (Tabla Técnico).</p>
         </div>
         @if (r?.mensajeExito) {
-          <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
+          <div class="bg-green-50 text-green-700 p-4 mb-6 rounded-md shadow-sm"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
         }
         <form (ngSubmit)="guardar()" class="space-y-6">
           <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 w-full sm:w-1/3">
@@ -173,7 +173,7 @@ const CAMPOS_MOTO = ['salario', 'auxilio_rodamiento', 'gasolina', 'bono_meta', '
           </div>
           <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
             <a routerLink="/inicio" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50">Cancelar</a>
-            <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Costos</button>
+            <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Costos</button>
           </div>
         </form>
       </div>
@@ -226,10 +226,10 @@ export class CostosCrear implements OnInit {
           <a routerLink="/costosVer" class="mt-4 sm:mt-0 px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition border border-gray-300 flex items-center"><i class="fas fa-arrow-left mr-2"></i> Volver al Listado</a>
         </div>
         @if (r?.mensajeExito) {
-          <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm flex items-center"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
+          <div class="bg-green-50 text-green-700 p-4 mb-6 rounded-md shadow-sm flex items-center"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
         }
         @if (r?.errores?.length) {
-          <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">@for (e of r.errores; track $index) {<p><i class="fas fa-times-circle mr-2"></i> {{ e }}</p>}</div>
+          <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm">@for (e of r.errores; track $index) {<p><i class="fas fa-times-circle mr-2"></i> {{ e }}</p>}</div>
         }
         <form (ngSubmit)="guardar()" class="space-y-6">
           <div class="overflow-x-auto shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
@@ -268,7 +268,7 @@ export class CostosCrear implements OnInit {
           </div>
           <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
             <a routerLink="/costosVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50 transition">Cancelar</a>
-            <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Cambios</button>
+            <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Cambios</button>
           </div>
         </form>
       </div>
@@ -354,7 +354,7 @@ export class CostosEditar implements OnInit {
                     <td class="py-4 px-4 text-right font-mono text-orange-600 font-medium">$ {{ +f.total_gastos | number: '1.2-2' : 'en-US' }}</td>
                     <td class="py-4 px-4 text-right font-mono font-bold text-gray-900 bg-gray-50/50">$ {{ f.total_mes | number: '1.2-2' : 'en-US' }}</td>
                     <td class="py-4 px-4 text-center whitespace-nowrap">
-                      <a routerLink="/costosAdministrativosEditar" [queryParams]="{ mes_reporte: f.mes_reporte }" class="inline-flex items-center justify-center px-3 py-1.5 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 transition-colors border border-yellow-200 text-xs font-semibold space-x-1" title="Ver detalles"><i class="fas fa-eye"></i> <span>Ver / Editar</span></a>
+                      <a routerLink="/costosAdministrativosEditar" [queryParams]="{ mes_reporte: f.mes_reporte }" class="inline-flex items-center justify-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors border border-blue-200 text-xs font-semibold space-x-1" title="Ver detalles"><i class="fas fa-eye"></i> <span>Ver / Editar</span></a>
                       <button type="button" (click)="eliminarMes(f.mes_reporte)" class="inline-flex items-center justify-center px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors border border-red-200 text-xs font-semibold ml-2" title="Eliminar Reporte Mensual"><i class="fas fa-trash"></i></button>
                     </td>
                   </tr>
@@ -461,7 +461,7 @@ export class CostosAdministrativosVer implements OnInit {
               </tbody>
             </table>
           </div>
-          <div class="bg-gray-50 px-6 py-3 text-right"><button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow hover:bg-blue-700 text-sm">Guardar Nómina</button></div>
+          <div class="bg-gray-50 px-6 py-3 text-right"><button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg font-bold shadow hover:bg-green-700 text-sm">Guardar Nómina</button></div>
         </form>
       </div>
       <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
@@ -593,13 +593,13 @@ export class CostosAdministrativosCrear implements OnInit {
         </div>
       </div>
       @if (r?.mensajeExito) {
-        <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm flex items-center justify-between">
+        <div class="bg-green-50 text-green-700 p-4 rounded-md shadow-sm flex items-center justify-between">
           <div class="flex items-center"><i class="fas fa-check-circle mr-2"></i> {{ r.mensajeExito }}</div>
           <a routerLink="/costosAdministrativosCrear" [queryParams]="{ mes_reporte: mes }" class="text-sm font-bold underline hover:text-green-900">Volver a ver todo &rarr;</a>
         </div>
       }
       @if (r?.errores?.length) {
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm"><ul class="list-disc list-inside">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div>
+        <div class="bg-red-50 text-red-700 p-4 rounded-md shadow-sm"><ul class="list-disc list-inside">@for (e of r.errores; track $index) {<li>{{ e }}</li>}</ul></div>
       }
       <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
         <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">

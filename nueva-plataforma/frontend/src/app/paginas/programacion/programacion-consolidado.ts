@@ -18,7 +18,7 @@ function fechaLocal(f: string | null | undefined): Date | null {
   imports: [FormsModule, SelectBuscar],
   template: `
     <div class="w-full max-w-7xl mx-auto">
-      <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-600 mb-6">
+      <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 mb-6">
         <div class="flex flex-col md:flex-row items-end gap-4">
           <div class="w-full md:w-1/5"><label class="block text-sm font-semibold text-gray-700 mb-1">Fecha Inicio</label><input type="date" [(ngModel)]="f.fecha_inicio" class="w-full border border-gray-300 rounded-lg shadow-sm p-2" /></div>
           <div class="w-full md:w-1/5"><label class="block text-sm font-semibold text-gray-700 mb-1">Fecha Fin</label><input type="date" [(ngModel)]="f.fecha_fin" class="w-full border border-gray-300 rounded-lg shadow-sm p-2" /></div>
@@ -103,7 +103,7 @@ function fechaLocal(f: string | null | undefined): Date | null {
     @if (ed) {
       <div class="fixed inset-0 z-50 bg-black bg-opacity-60 flex items-center justify-center p-4" (click)="clickFondo($event)">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
-          <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-6 py-4 flex justify-between items-center shadow-md">
+          <div class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center shadow-md">
             <h3 class="font-bold text-lg flex items-center"><i class="fas fa-pen mr-2 text-indigo-200"></i> Editar Servicio Programado</h3>
             <button type="button" (click)="cerrarEditar()" class="text-white hover:text-red-300 transition text-2xl font-bold"><i class="fas fa-times"></i></button>
           </div>
@@ -154,7 +154,7 @@ function fechaLocal(f: string | null | undefined): Date | null {
           </div>
           <div class="bg-white px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
             <button type="button" (click)="cerrarEditar()" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-bold text-sm transition">Cancelar</button>
-            <button type="button" [disabled]="guardando" (click)="guardarEditada()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-sm shadow-md transition flex items-center">
+            <button type="button" [disabled]="guardando" (click)="guardarEditada()" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold text-sm shadow-md transition flex items-center">
               <i class="fas mr-2" [class]="guardando ? 'fa-spinner fa-spin' : 'fa-save'"></i> {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
             </button>
           </div>

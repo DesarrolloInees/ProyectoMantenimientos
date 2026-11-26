@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{background:#f2f5f8;font-family:Archivo,system-ui,sans-serif;color:#0f1f2c;display:flex;flex-direction:column;align-items:center}
+main{margin-top:120px;width:400px}
+.marca{display:flex;align-items:center;gap:12px;justify-content:center}
+.nube{position:relative;width:46px;height:30px}
+.nube i{position:absolute;border-radius:50%}
+.nube .a{width:26px;height:26px;left:4px;top:0;background:#0b5591}
+.nube .b{width:24px;height:22px;right:0;top:8px;background:#2d7f3e}
+.nube .c{left:0;right:4px;bottom:0;height:14px;border-radius:7px;background:#0b5591}
+.ws{font-weight:700;font-size:34px;font-stretch:118%;letter-spacing:-.03em;line-height:1;color:#072942}
+h1{margin-top:40px;text-align:center;font-size:26px;font-weight:600;font-stretch:110%;letter-spacing:-.022em;color:#072942}
+.p{margin-top:8px;text-align:center;font-size:15px;color:#435260}
+.panel{margin-top:28px;background:#fff;border:1px solid #e0e6ec;border-radius:12px;padding:28px;display:grid;gap:18px;box-shadow:0 1px 2px rgb(7 41 66/.06),0 8px 24px -16px rgb(7 41 66/.28)}
+label{display:block;font-size:13px;font-weight:600;color:#435260;margin-bottom:6px}
+.in{height:52px;border:1px solid #c7d0d9;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-size:16px}
+.in.foco{border-color:#0b5591;box-shadow:0 0 0 3px rgb(54 138 186/.35)}
+.in em{margin-left:auto;font-style:normal;font-size:13px;color:#0b5591;font-weight:600}
+.btn{position:relative;overflow:hidden;height:52px;border-radius:10px;background:#2d7f3e;color:#fff;font-weight:600;font-size:17px;display:grid;place-items:center;margin-top:4px}
+.btn .fr{position:absolute;inset:0;display:flex;gap:10px;padding-left:40%;opacity:.28}
+.btn .fr span{width:14px;background:#fff;transform:skewX(-32deg)}
+.btn b{position:relative;font-weight:600}
+.olv{text-align:center;font-size:14px;color:#0b5591;font-weight:600}
+.aviso{display:flex;gap:10px;align-items:center;background:#e8f0f7;color:#08426f;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600}
+footer{margin-top:auto;margin-bottom:36px;font-size:12px;color:#5c6976;display:flex;gap:18px;align-items:center}
+footer .tri{display:flex;gap:4px}
+footer .tri i{width:5px;height:14px;background:#4ba844;transform:skewX(-32deg)}
+footer .tri i:nth-child(2){background:#0b5591}
+footer .tri i:nth-child(3){background:#368aba}
+</style></head><body>
+<main>
+  <div class="marca"><div class="nube"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="ws">inees</div></div>
+  <h1>Ingresar a INEES Técnicos</h1>
+  <p class="p">Use el usuario y la contraseña que le asignó la oficina.</p>
+  <div class="panel">
+    <div><label>Usuario</label><div class="in foco">EdinsonR</div></div>
+    <div><label>Contraseña</label><div class="in">••••••••••<em>Mostrar</em></div></div>
+    <div class="aviso">Bloq Mayús está activado</div>
+    <div class="btn"><div class="fr"><span></span><span></span><span></span></div><b>Verificando…</b></div>
+    <div class="olv">¿Olvidó su contraseña?</div>
+  </div>
+</main>
+<footer><span class="tri"><i></i><i></i><i></i></span><span>INEES S.A.S. · Electrónica, IT y seguridad</span><span>© 2026</span></footer>
+</body></html>

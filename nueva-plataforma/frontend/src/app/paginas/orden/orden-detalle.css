@@ -2,32 +2,32 @@
     /* ======================================
         FUENTE Y VARIABLES
     ====================================== */
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    /* Letra: Archivo (index.html). */
 
     :host {
-        --c-bg: #f4f5f7;
+        --c-bg: #f2f5f8;
         --c-surface: #ffffff;
-        --c-border: #e2e5ea;
-        --c-muted: #8892a0;
-        --c-text: #1a2233;
-        --c-brand: #2563eb;
-        --c-brand-lt: #eff6ff;
-        --c-green: #16a34a;
-        --c-green-lt: #f0fdf4;
-        --c-amber: #d97706;
+        --c-border: #e0e6ec;
+        --c-muted: #5c6976;
+        --c-text: #0f1f2c;
+        --c-brand: #0b5591;
+        --c-brand-lt: #f0f5fa;
+        --c-green: #2d7f3e;
+        --c-green-lt: #f2f8f3;
+        --c-amber: #b97305;
         --c-amber-lt: #fffbeb;
-        --c-red: #dc2626;
-        --c-red-lt: #fef2f2;
-        --c-indigo: #4338ca;
-        --c-indigo-lt: #eef2ff;
+        --c-red: #c2362b;
+        --c-red-lt: #fdf4f3;
+        --c-indigo: #0b5591;
+        --c-indigo-lt: #e8f0f7;
         --c-orange: #ea580c;
-        --radius: 8px;
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, .08);
-        --shadow-md: 0 4px 16px rgba(0, 0, 0, .10);
+        --radius: 10px;
+        --shadow-sm: 0 1px 2px rgb(7 41 66 / .06);
+        --shadow-md: 0 1px 2px rgb(7 41 66 / .06), 0 8px 24px -16px rgb(7 41 66 / .28);
     }
 
     :host {
-        font-family: 'DM Sans', sans-serif;
+        font-family: 'Archivo', system-ui, sans-serif;
         background: var(--c-bg);
     }
 
@@ -47,7 +47,7 @@
         align-items: center;
         justify-content: space-between;
         position: sticky;
-        top: 0;
+        top: calc(56px + env(safe-area-inset-top));
         z-index: 30;
         box-shadow: var(--shadow-sm);
     }
@@ -63,12 +63,12 @@
     }
 
     .det-header .fecha-badge {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'Archivo', system-ui, sans-serif; font-variant-numeric: tabular-nums;
         font-size: .72rem;
         font-weight: 600;
         color: var(--c-brand);
         background: var(--c-brand-lt);
-        border: 1px solid #bfdbfe;
+        border: 1px solid #cddff0;
         padding: 2px 10px;
         border-radius: 20px;
     }
@@ -100,17 +100,17 @@
     }
 
     .btn-green {
-        background: #16a34a;
+        background: #2d7f3e;
         color: #fff;
     }
 
     .btn-red {
-        background: #dc2626;
+        background: #c2362b;
         color: #fff;
     }
 
     .btn-gray {
-        background: #4b5563;
+        background: #435260;
         color: #fff;
     }
 
@@ -172,7 +172,7 @@
     }
 
     .pag-label {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'Archivo', system-ui, sans-serif; font-variant-numeric: tabular-nums;
         font-size: .78rem;
         font-weight: 700;
         color: var(--c-brand);
@@ -211,38 +211,38 @@
     }
 
     #tablaEdicion thead tr th {
-        background: #1e293b;
-        color: #94a3b8;
-        font-family: 'DM Sans', sans-serif;
+        background: #072942;
+        color: #c3d3e1;
+        font-family: 'Archivo', system-ui, sans-serif;
         font-size: .65rem;
         font-weight: 600;
         letter-spacing: .06em;
         text-transform: uppercase;
         padding: .6rem .5rem;
-        border-right: 1px solid #334155;
+        border-right: 1px solid #0a3a5e;
         white-space: nowrap;
     }
 
     /* Columnas con acento de color */
     #tablaEdicion thead th.col-tecnico {
-        background: #1e1b4b;
-        color: #a5b4fc;
+        background: #072942;
+        color: #a3c3e0;
     }
 
     #tablaEdicion thead th.col-servicio {
-        background: #1e3a5f;
-        color: #93c5fd;
-        border-left: 3px solid #3b82f6;
+        background: #072942;
+        color: #a3c3e0;
+        border-left: 1px solid #368aba;
     }
 
     #tablaEdicion thead th.col-valor {
-        background: #14532d;
-        color: #86efac;
+        background: #072942;
+        color: #c3d3e1;
     }
 
     #tablaEdicion thead th.col-nov {
-        background: #7f1d1d;
-        color: #fca5a5;
+        background: #072942;
+        color: #c3d3e1;
     }
 
     /* Filas */
@@ -252,21 +252,21 @@
     }
 
     #tablaEdicion tbody tr:hover {
-        background: #f8faff;
+        background: #f7f9fb;
     }
 
     #tablaEdicion tbody tr:nth-child(even) {
-        background: #fafbfc;
+        background: #f7f9fb;
     }
 
     #tablaEdicion tbody tr:nth-child(even):hover {
-        background: #f0f5ff;
+        background: #f0f5fa;
     }
 
     #tablaEdicion td {
         padding: .35rem .4rem;
         vertical-align: middle;
-        border-right: 1px solid #f0f0f0;
+        border-right: 1px solid #e0e6ec;
     }
 
     /* Celdas con fondo de acento */
@@ -276,7 +276,7 @@
 
     #tablaEdicion td.bg-servicio {
         background: var(--c-brand-lt) !important;
-        border-left: 3px solid #93c5fd;
+        border-left: 3px solid #a3c3e0;
     }
 
     #tablaEdicion td.bg-valor {
@@ -289,7 +289,7 @@
 
     #tablaEdicion td.bg-obs {
         background: var(--c-brand-lt) !important;
-        border-right: 3px solid #93c5fd;
+        border-right: 3px solid #a3c3e0;
     }
 
     /* ======================================
@@ -316,7 +316,7 @@
         padding-left: 6px !important;
         padding-right: 22px !important;
         font-size: .7rem !important;
-        font-family: 'DM Sans', sans-serif !important;
+        font-family: 'Archivo', system-ui, sans-serif !important;
         color: var(--c-text) !important;
         white-space: nowrap !important;
         overflow: hidden !important;
@@ -331,7 +331,7 @@
     /* Focus ring */
     #tablaEdicion .select2-container--default.select2-container--focus .select2-selection--single {
         border-color: var(--c-brand) !important;
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, .12) !important;
+        box-shadow: 0 0 0 2px rgba(11, 85, 145, .12) !important;
     }
 
     /* Acentos por columna vía clase heredada */
@@ -342,7 +342,7 @@
 
     #tablaEdicion .select2-maquina .select2-selection__rendered,
     #tablaEdicion .select2-remision .select2-selection__rendered {
-        font-family: 'JetBrains Mono', monospace !important;
+        font-family: 'Archivo', system-ui, sans-serif !important; font-variant-numeric: tabular-nums;
         font-size: .63rem !important;
     }
 
@@ -380,7 +380,7 @@
         border-radius: 5px;
         padding: .22rem .4rem;
         font-size: .71rem;
-        font-family: 'DM Sans', sans-serif;
+        font-family: 'Archivo', system-ui, sans-serif;
         color: var(--c-text);
         background: #fff;
         transition: border-color .15s, box-shadow .15s;
@@ -390,7 +390,7 @@
     #tablaEdicion select:focus,
     #tablaEdicion input:focus {
         border-color: var(--c-brand);
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, .12);
+        box-shadow: 0 0 0 2px rgba(11, 85, 145, .12);
     }
 
     /* Tipografías específicas */
@@ -401,7 +401,7 @@
 
     #tablaEdicion select[name*="[id_maquina]"],
     #tablaEdicion select[name*="[remision]"] {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'Archivo', system-ui, sans-serif; font-variant-numeric: tabular-nums;
         font-size: .65rem;
     }
 
@@ -419,14 +419,14 @@
         border-radius: 5px;
         padding: .25rem .4rem;
         font-size: .7rem;
-        font-family: 'DM Sans', sans-serif;
+        font-family: 'Archivo', system-ui, sans-serif;
         resize: vertical;
         transition: border-color .15s;
     }
 
     #tablaEdicion textarea:focus {
         border-color: var(--c-brand);
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, .12);
+        box-shadow: 0 0 0 2px rgba(11, 85, 145, .12);
         outline: none;
     }
 
@@ -452,7 +452,7 @@
 
     /* Error de tarifa */
     .error-tarifa-faltante td {
-        background: #fff5f5 !important;
+        background: #fdf4f3 !important;
     }
 
     input.tarifa-error {
@@ -484,7 +484,7 @@
     .btn-repuestos.has-items {
         background: var(--c-brand-lt);
         color: var(--c-brand);
-        border-color: #93c5fd;
+        border-color: #a3c3e0;
     }
 
     .btn-repuestos:hover {
@@ -537,15 +537,16 @@
         bottom: 1.5rem;
         right: 1.5rem;
         z-index: 50;
-        background: var(--c-brand);
+        background: var(--c-green);
         color: #fff;
-        font-family: 'DM Sans', sans-serif;
-        font-size: .9rem;
-        font-weight: 700;
-        padding: .9rem 1.6rem;
-        border-radius: 50px;
-        border: 3px solid #fff;
-        box-shadow: 0 8px 24px rgba(37, 99, 235, .35);
+        font-family: 'Archivo', system-ui, sans-serif;
+        font-size: .95rem;
+        font-weight: 600;
+        min-height: 52px;
+        padding: 0 1.5rem;
+        border-radius: 10px;
+        border: 0;
+        box-shadow: 0 2px 4px rgb(7 41 66 / .08), 0 22px 40px -24px rgb(7 41 66 / .55);
         display: flex;
         align-items: center;
         gap: .5rem;
@@ -554,9 +555,11 @@
     }
 
     .btn-save-float:hover {
-        background: #1d4ed8;
-        transform: translateY(-2px);
-        box-shadow: 0 12px 32px rgba(37, 99, 235, .4);
+        background: #236431;
+    }
+
+    .btn-save-float:active {
+        transform: scale(.985);
     }
 
     /* ======================================
@@ -592,16 +595,16 @@
     }
 
     .tabla-wrapper::-webkit-scrollbar-track {
-        background: #f1f5f9;
+        background: #f2f5f8;
     }
 
     .tabla-wrapper::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
+        background: #c7d0d9;
         border-radius: 3px;
     }
 
     .tabla-wrapper::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: #7d8a97;
     }
 
     /* ======================================

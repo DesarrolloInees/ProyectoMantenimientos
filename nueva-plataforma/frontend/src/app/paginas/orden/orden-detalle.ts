@@ -118,8 +118,8 @@ export class OrdenDetalle implements OnInit {
   }
 
   textoCliente = (c: any) => (c.nombre_cliente || '').substring(0, 20) + '...';
-  textoPunto = (p: any) => (p.nombre_punto || '') + (p.inactivo ? ' ⚠️' : '');
-  textoMaquina = (m: any) => (m.tipo_label !== undefined ? m.tipo_label : `${m.device_id} (${m.nombre_tipo_maquina})${m.inactivo ? ' ⚠️' : ''}`);
+  textoPunto = (p: any) => (p.nombre_punto || '') + (p.inactivo ? ' (inactivo)' : '');
+  textoMaquina = (m: any) => (m.tipo_label !== undefined ? m.tipo_label : `${m.device_id} (${m.nombre_tipo_maquina})${m.inactivo ? ' (inactivo)' : ''}`);
   claseInactivo = (o: any) => (o.inactivo ? 'text-red-600 font-bold' : '');
 
   async ngOnInit() {
@@ -194,7 +194,7 @@ export class OrdenDetalle implements OnInit {
       maquinas: [{ id_maquina: s.id_maquina, device_id: s.device_id, nombre_tipo_maquina: s.nombre_tipo_maquina, id_tipo_maquina: s.id_tipo_maquina, tipo_label: s.device_id ?? '' }],
       delegacion: s.delegacion ?? 'Sin asignar',
       tipoMaquinaNombre: s.nombre_tipo_maquina ?? '',
-      remisiones: s.numero_remision ? [{ v: s.numero_remision, t: `${s.numero_remision} ✓ (actual)` }] : [{ v: '', t: '- Sin remisión -' }],
+      remisiones: s.numero_remision ? [{ v: s.numero_remision, t: `${s.numero_remision} (actual)` }] : [{ v: '', t: '- Sin remisión -' }],
       sinTarifa: false,
       cargandoValor: false,
       valorFlash: false,
@@ -243,7 +243,7 @@ export class OrdenDetalle implements OnInit {
   async abrirPuntos(f: Fila) {
     if (f.puntosCargados) return;
     if (!f.id_cliente) {
-      alert('⚠️ Seleccione primero un cliente.');
+      alert('Seleccione primero un cliente.');
       return;
     }
     await this.cargarPuntos(f, f.id_cliente, true);
@@ -353,7 +353,7 @@ export class OrdenDetalle implements OnInit {
     const actual = f.remisionOriginal || f.remision || '';
     f.remisionOriginal = actual;
     const ops: { v: string; t: string }[] = [{ v: '', t: '- Sin remisión -' }];
-    if (actual) ops.push({ v: actual, t: `${actual} ✓ (actual)` });
+    if (actual) ops.push({ v: actual, t: `${actual} (actual)` });
     (this.remisionesGlobales[f.id_tecnico] || []).forEach((r) => {
       if (String(r.numero_remision) !== String(actual)) ops.push({ v: String(r.numero_remision), t: String(r.numero_remision) });
     });
@@ -565,7 +565,7 @@ export class OrdenDetalle implements OnInit {
 
   async abrirModalRepuestos(f: Fila) {
     if (!f.id_tecnico || f.id_tecnico == 0) {
-      alert('⚠️ Primero debes seleccionar un TÉCNICO en la fila.');
+      alert('Primero debes seleccionar un TÉCNICO en la fila.');
       return;
     }
     let temporales: any[] = [];
@@ -588,7 +588,7 @@ export class OrdenDetalle implements OnInit {
           id: g.id_repuesto,
           stock: s,
           nombre: g.nombre_repuesto,
-          texto: s > 0 ? `✅ ${g.nombre_repuesto} (Stock Mío: ${s})` : `📦 ${g.nombre_repuesto} (Sin Stock)`
+          texto: s > 0 ? `${g.nombre_repuesto} (Stock Mío: ${s})` : `${g.nombre_repuesto} (Sin Stock)`
         };
       });
     } catch (e) {
@@ -605,11 +605,11 @@ export class OrdenDetalle implements OnInit {
   async agregarRepuestoALista() {
     const m = this.modalRep!;
     const op = m.opciones.find((o) => String(o.id) === String(m.idSel));
-    if (!m.idSel || !op) return alert('⚠️ Seleccione un repuesto.');
+    if (!m.idSel || !op) return alert('Seleccione un repuesto.');
     const cantidad = m.cantidad ? parseInt(String(m.cantidad)) : 1;
     if (cantidad < 1) return alert('La cantidad debe ser mayor a 0.');
     if (m.origen === 'INEES' && cantidad > op.stock) {
-      alert(`🛑 STOCK INSUFICIENTE (INEES)\n\nDisponible en stock: ${op.stock}\nSolicitado: ${cantidad}\n\nSi el repuesto lo suministró el cliente, cambie el origen a "PROSEGUR".`);
+      alert(`STOCK INSUFICIENTE (INEES)\n\nDisponible en stock: ${op.stock}\nSolicitado: ${cantidad}\n\nSi el repuesto lo suministró el cliente, cambie el origen a "PROSEGUR".`);
       return;
     }
     m.procesando = true;
@@ -620,7 +620,7 @@ export class OrdenDetalle implements OnInit {
       if (data.status === 'ok') {
         if (m.origen === 'INEES') {
           op.stock -= cantidad;
-          op.texto = op.stock > 0 ? `✅ ${op.nombre} (Stock Técnico: ${op.stock})` : `📦 ${op.nombre} (Sin Stock)`;
+          op.texto = op.stock > 0 ? `${op.nombre} (Stock Técnico: ${op.stock})` : `${op.nombre} (Sin Stock)`;
           m.opciones = [...m.opciones];
         }
         m.temporales.push({ id: m.idSel, nombre: op.nombre, origen: m.origen, cantidad });
@@ -628,11 +628,11 @@ export class OrdenDetalle implements OnInit {
         m.cantidad = 1;
         m.idSel = '';
       } else {
-        alert('❌ Error del servidor: ' + data.msg);
+        alert('Error del servidor: ' + data.msg);
       }
     } catch (err) {
       console.error(err);
-      alert('❌ Ocurrió un error de red al guardar el repuesto. Por favor, verifica tu conexión e intenta de nuevo.');
+      alert('Ocurrió un error de red al guardar el repuesto. Por favor, verifica tu conexión e intenta de nuevo.');
     } finally {
       m.procesando = false;
     }
@@ -649,7 +649,7 @@ export class OrdenDetalle implements OnInit {
           const op = m.opciones.find((o) => String(o.id) === String(item.id));
           if (op) {
             op.stock += parseInt(item.cantidad) || 1;
-            op.texto = `✅ ${op.nombre} (Stock Mío: ${op.stock})`;
+            op.texto = `${op.nombre} (Stock Mío: ${op.stock})`;
             m.opciones = [...m.opciones];
           }
         }
@@ -659,7 +659,7 @@ export class OrdenDetalle implements OnInit {
         alert('Error al eliminar: ' + data.msg);
       }
     } catch {
-      alert('❌ Error de red al intentar eliminar el repuesto.');
+      alert('Error de red al intentar eliminar el repuesto.');
     }
   }
 
@@ -730,7 +730,7 @@ export class OrdenDetalle implements OnInit {
     this.filas.forEach((f, i) => {
       if ((f.obs || '').trim() === '') {
         ok = false;
-        Notif.mostrar(`❌ Fila ${i + 1}: El campo "¿Qué se Realizó?" no puede estar vacío.`, 'error', 5000);
+        Notif.mostrar(`Fila ${i + 1}: El campo "¿Qué se Realizó?" no puede estar vacío.`, 'error', 5000);
       }
     });
     return ok;
@@ -738,7 +738,7 @@ export class OrdenDetalle implements OnInit {
 
   procesarGuardado() {
     if (this.modo === 'busqueda' && !this.filas.length) {
-      alert('⚠️ No hay servicios en la tabla para guardar.');
+      alert('No hay servicios en la tabla para guardar.');
       return;
     }
     let correctivoSinRep = false;
@@ -750,7 +750,7 @@ export class OrdenDetalle implements OnInit {
       this.modo === 'busqueda'
         ? '¿Estás seguro de que deseas guardar todos los cambios de tu búsqueda actual?'
         : '¿Estás seguro de que deseas guardar todos los cambios de esta página?';
-    if (correctivoSinRep) msg = '⚠️ <b>¡ADVERTENCIA!</b><br><br>Hay servicios <b>CORRECTIVOS que NO tienen repuestos</b>.<br>Esto es inusual.<br><br>¿Deseas guardar de todas formas?';
+    if (correctivoSinRep) msg = '<b>¡ADVERTENCIA!</b><br><br>Hay servicios <b>CORRECTIVOS que NO tienen repuestos</b>.<br>Esto es inusual.<br><br>¿Deseas guardar de todas formas?';
     if (!this.validarCamposEstrictos()) return;
     Notif.confirmar(msg, () => this.ejecutarGuardadoJSON());
   }
@@ -772,15 +772,15 @@ export class OrdenDetalle implements OnInit {
       const fechaOrigen = this.modo === 'busqueda' ? new Date().toISOString().slice(0, 10) : this.fecha;
       const data = await this.api.post(this.pagina, 'ajaxGuardarCambiosJSON', { fecha_origen: fechaOrigen, json_data: JSON.stringify(datos) });
       if (data.status === 'ok') {
-        alert('✅ ' + data.msg);
+        alert(data.msg);
         if (this.modo === 'busqueda') this.realizarBusqueda();
       } else if (data.status === 'warning') {
-        alert('⚠️ ' + data.msg);
+        alert(data.msg);
         if (this.modo === 'busqueda') this.realizarBusqueda();
-      } else alert('❌ Error: ' + data.msg);
+      } else alert('Error: ' + data.msg);
     } catch (e) {
       console.error('Error guardando:', e);
-      alert('❌ Error de red o del servidor al intentar guardar.');
+      alert('Error de red o del servidor al intentar guardar.');
     } finally {
       this.guardando = false;
     }

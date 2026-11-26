@@ -50,6 +50,7 @@ public class Pdf {
             if (doc.contains("</head>")) doc = doc.replace("</head>", estilo + "</head>");
             else doc = estilo + doc;
         }
+        guardarHtml(doc);
         if (chromeDisponible()) {
             try {
                 return conChrome(doc);
@@ -62,6 +63,23 @@ public class Pdf {
 
     public byte[] generar(String html) {
         return generar(html, null);
+    }
+
+    /**
+     * Depuración del diseño: si la variable de entorno INEES_PDF_HTML apunta a una carpeta, se guarda ahí el HTML de
+     * cada PDF antes de convertirlo (ver backend/pdf-estilos/LEEME.md). Sin la variable no hace nada.
+     */
+    private static void guardarHtml(String doc) {
+        String carpeta = System.getenv("INEES_PDF_HTML");
+        if (carpeta == null || carpeta.isBlank()) return;
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("<title>([^<]*)</title>").matcher(doc);
+            String titulo = (m.find() ? m.group(1) : "documento").replaceAll("[^\\p{L}\\p{N}]+", "_");
+            Path dir = Files.createDirectories(Path.of(carpeta));
+            Files.writeString(dir.resolve(System.currentTimeMillis() + "_" + titulo + ".html"), doc, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.debug("No se pudo guardar el HTML del PDF: {}", e.getMessage());
+        }
     }
 
     private byte[] conChrome(String html) throws Exception {

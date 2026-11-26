@@ -1,8 +1,8 @@
-<div style="background: var(--c-bg); min-height: 100vh; padding: 0 0 5rem; font-family: 'DM Sans', sans-serif">
+<div style="background: var(--c-bg); min-height: 100vh; padding: 0 0 5rem; font-family: 'Archivo', system-ui, sans-serif">
   @if (modo === 'fecha') {
     <div class="det-header">
       <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap">
-        <h2><span style="font-size: 1.3rem">🛠️</span> Edición de Servicios</h2>
+        <h2><span style="font-size: 1.3rem"></span> Edición de Servicios</h2>
         <span class="fecha-badge">{{ fecha }}</span>
       </div>
       <div class="det-actions">
@@ -17,7 +17,7 @@
     </div>
   } @else {
     <div class="det-header">
-      <h2><span style="font-size: 1.3rem; color: var(--c-brand)">🔍</span> Búsqueda Avanzada de Servicios</h2>
+      <h2><span style="font-size: 1.3rem; color: var(--c-brand)"></span> Búsqueda Avanzada de Servicios</h2>
     </div>
   }
 
@@ -77,13 +77,13 @@
             <th style="width: 90px">Zona</th>
             <th style="width: 130px">Máquina</th>
             <th class="col-servicio" style="width: 220px">¿Qué se hizo?</th>
-            <th class="col-nov" title="Novedad" style="width: 36px">⚠️</th>
+            <th class="col-nov" title="Novedad" style="width: 36px"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span class="sr-only">Novedad</span></th>
             <th class="col-valor" style="width: 100px">Valor</th>
             <th style="width: 90px">Repuestos</th>
             <th style="width: 90px">Remisión</th>
             <th style="width: 80px">Entrada</th>
             <th style="width: 80px">Salida</th>
-            <th class="col-desp" style="width: 72px; background: #92400e; color: #fde68a">⏱ Despl.</th>
+            <th class="col-desp" style="width: 72px"><i class="fas fa-stopwatch" aria-hidden="true"></i> Despl.</th>
             <th style="width: 100px">Estado/Calif.</th>
           </tr>
         </thead>
@@ -91,7 +91,7 @@
           @if (modo === 'busqueda' && buscando) {
             <tr><td colspan="16" style="padding: 4rem; text-align: center; color: var(--c-brand)"><i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.5rem"></i><br /><b>Buscando servicios...</b></td></tr>
           } @else if (modo === 'busqueda' && errorBusqueda) {
-            <tr><td colspan="16" style="padding: 2rem; text-align: center; color: var(--c-red); font-weight: bold">❌ Error de conexión con el servidor.</td></tr>
+            <tr><td colspan="16" style="padding: 2rem; text-align: center; color: var(--c-red); font-weight: bold">Error de conexión con el servidor.</td></tr>
           } @else if (modo === 'busqueda' && !haBuscado) {
             <tr>
               <td colspan="16" style="padding: 4rem; text-align: center; color: var(--c-muted)">
@@ -136,7 +136,7 @@
                 <!-- 8. OBSERVACIONES -->
                 <td class="p-1 bg-obs relative group">
                   <textarea #ta rows="3" [(ngModel)]="f.obs" (dblclick)="toggleObs(f, ta)" class="w-full border rounded text-xs p-1 shadow-inner focus:bg-white transition-all duration-300 pr-7"
-                    [style.overflow-y]="'hidden'" [style.background-color]="f.obsFlash ? '#ecfdf5' : ''" [style.border-color]="f.obsFlash ? '#34d399' : ''" title="Doble clic para expandir/contraer"></textarea>
+                    [style.overflow-y]="'hidden'" [style.background-color]="f.obsFlash ? '#f2f8f3' : ''" [style.border-color]="f.obsFlash ? '#34d399' : ''" title="Doble clic para expandir/contraer"></textarea>
                   <button type="button" (click)="mejorarTextoIA(f)" [disabled]="f.iaSegundos !== null"
                     class="absolute top-2 right-2 bg-indigo-100 text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-200 rounded px-1.5 py-0.5 text-[10px] transition-colors shadow-sm opacity-40 group-hover:opacity-100" title="Mejorar redacción con IA">
                     @if (f.iaSegundos !== null) { <i class="fas fa-spinner fa-spin"></i> {{ f.iaSegundos }}s } @else { <i class="fas fa-magic"></i> }
@@ -151,7 +151,7 @@
                 </td>
                 <!-- 10. VALOR -->
                 <td class="p-1 bg-valor">
-                  <input type="text" [(ngModel)]="f.valor" [placeholder]="f.sinTarifa ? '🚫 SIN TARIFA' : 'Valor'" class="w-full border rounded text-right font-bold text-green-700 text-sm p-1"
+                  <input type="text" [(ngModel)]="f.valor" [placeholder]="f.sinTarifa ? 'SIN TARIFA' : 'Valor'" class="w-full border rounded text-right font-bold text-green-700 text-sm p-1"
                     [class.tarifa-error]="f.sinTarifa" [style.opacity]="f.cargandoValor ? '0.5' : '1'" [style.background-color]="f.valorFlash ? '#bbf7d0' : ''" />
                   @if (f.valor_viaticos > 0) {
                     <div class="text-[9px] text-orange-600 font-bold mt-0.5 flex items-center gap-1" title="Recargo por desplazamiento interurbano"><i class="fas fa-road"></i><span>+{{ miles(f.valor_viaticos) }}</span></div>
@@ -234,7 +234,7 @@
   <div class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
     <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 transform scale-100 transition-transform flex flex-col max-h-[90vh]">
       <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex justify-between shrink-0">
-        <span>🛠️ Gestión de Repuestos</span>
+        <span>Gestión de Repuestos</span>
         <button type="button" (click)="cerrarModalRep()" class="text-gray-400 hover:text-red-500"><i class="fas fa-times"></i></button>
       </h3>
       <div class="overflow-y-auto pr-2 space-y-4 flex-grow">

@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Archivo con cifras tabulares también donde las plantillas pedían letra monoespaciada. */
+.font-mono { font-variant-numeric: tabular-nums; }

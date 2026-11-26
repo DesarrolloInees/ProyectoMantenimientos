@@ -30,7 +30,7 @@
         border-radius: 5px;
         padding: 0.4rem 0.5rem;
         font-size: 0.8rem;
-        font-family: 'DM Sans', sans-serif;
+        font-family: 'Archivo', system-ui, sans-serif;
         color: var(--c-text);
         background: #fff;
         transition: all 0.2s;
@@ -39,7 +39,7 @@
     }
 .search-input:focus {
         border-color: var(--c-brand);
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, .12);
+        box-shadow: 0 0 0 2px rgba(11, 85, 145, .12);
         outline: none;
     }
 .btn-search {

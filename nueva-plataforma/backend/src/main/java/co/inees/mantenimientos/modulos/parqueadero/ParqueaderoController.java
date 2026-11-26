@@ -32,6 +32,7 @@ import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 import co.inees.mantenimientos.modulos.horaextra.HoraExtraController;
 
@@ -43,11 +44,13 @@ public class ParqueaderoController {
     private final Db db;
     private final Archivos archivos;
     private final Pdf pdf;
+    private final PdfMarca marca;
 
-    public ParqueaderoController(Db db, Archivos archivos, Pdf pdf) {
+    public ParqueaderoController(Db db, Archivos archivos, Pdf pdf, PdfMarca marca) {
         this.db = db;
         this.archivos = archivos;
         this.pdf = pdf;
+        this.marca = marca;
     }
 
     private static String primeroMes() {
@@ -309,16 +312,15 @@ public class ParqueaderoController {
         double total = 0;
         for (var d : datos) total += Conv.toDouble(d.get("valor_factura"));
         StringBuilder h = new StringBuilder();
-        h.append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Reporte de Parqueaderos - Modo Horizontal</title>")
-                .append("<script src=\"https://cdn.tailwindcss.com\"></script><style>@page { size: A4 landscape; margin: 8mm; } body { font-family: system-ui, -apple-system, sans-serif; } .page-break { page-break-after: always; }</style>")
-                .append("</head><body class=\"bg-white p-4 text-gray-800\">")
-                .append("<div class=\"border-b-2 border-blue-800 pb-3 mb-4 flex justify-between items-center\"><div><h1 class=\"text-2xl font-bold text-blue-900 leading-none\">REPORTE DE PARQUEADEROS</h1>")
-                .append("<p class=\"text-xs text-gray-500 mt-1\">Auditoría y control de comprobantes de gastos</p></div><div class=\"text-right\"><span class=\"block text-[10px] text-gray-400 font-bold uppercase\">Rango de fechas</span>")
-                .append("<span class=\"text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded border border-gray-200\">").append(F.dmy(fi)).append(" — ").append(F.dmy(ff)).append("</span></div></div>")
+        h.append("<!DOCTYPE html><html lang=\"es\"><head>").append(marca.cabeza("Reporte de Parqueaderos - Modo Horizontal")).append(marca.tailwind())
+                .append("<style>.page-break { break-after: page; page-break-after: always; }</style>").append(marca.pagina("A4 landscape", null, null))
+                .append("</head><body class=\"mx text-gray-800\">")
+                .append(marca.banda(marca.logoInees(), false, "Reporte de Parqueaderos", "Auditoría y control de comprobantes de gastos",
+                        "<div>Rango de fechas</div><div class=\"mx-meta-grande\">" + F.dmy(fi) + " — " + F.dmy(ff) + "</div>"))
                 .append("<div class=\"grid grid-cols-2 gap-4 mb-4\"><div class=\"bg-gray-50 p-2.5 rounded-lg border border-gray-200 flex justify-between items-center\"><span class=\"text-xs font-bold text-gray-600 uppercase\">Total Comprobantes Registrados:</span>")
                 .append("<span class=\"text-base font-bold text-gray-900\">").append(datos.size()).append("</span></div><div class=\"bg-blue-50 p-2.5 rounded-lg border border-blue-200 flex justify-between items-center\"><span class=\"text-xs font-bold text-blue-700 uppercase\">Monto Total Acumulado:</span>")
                 .append("<span class=\"text-lg font-extrabold text-blue-900\">$").append(fmtCO(total)).append("</span></div></div>")
-                .append("<table class=\"w-full text-xs text-left border-collapse mb-6\"><thead><tr class=\"bg-blue-800 text-white uppercase font-bold text-[11px]\">")
+                .append("<table class=\"w-full text-xs text-left border-collapse mb-6\"><thead><tr class=\"bg-blue-800 text-white uppercase font-semibold text-[10px] tracking-wide\">")
                 .append("<th class=\"p-2 border border-blue-800 text-center w-10\">N°</th><th class=\"p-2 border border-blue-800\">Fecha Servicio</th><th class=\"p-2 border border-blue-800\">Técnico Asignado</th>")
                 .append("<th class=\"p-2 border border-blue-800\">Punto / Sede Visitada</th><th class=\"p-2 border border-blue-800 text-center\">Horario</th><th class=\"p-2 border border-blue-800 text-center\">N° Factura</th>")
                 .append("<th class=\"p-2 border border-blue-800 text-right\">Valor ($)</th><th class=\"p-2 border border-blue-800 text-center w-16\">Vista Previa</th></tr></thead><tbody>");
@@ -345,7 +347,7 @@ public class ParqueaderoController {
         }
         h.append("</tbody><tfoot><tr class=\"bg-blue-100 font-bold text-blue-900\"><td colspan=\"6\" class=\"p-2 text-right uppercase border border-blue-200\">Total General Gastado:</td>")
                 .append("<td class=\"p-2 text-right text-sm border border-blue-200\">$").append(fmtCO(total)).append("</td><td class=\"border border-blue-200\"></td></tr></tfoot></table>")
-                .append("<div class=\"page-break\"></div><div class=\"border-b-2 border-blue-800 pb-2 mb-4 flex justify-between items-center\"><h2 class=\"text-lg font-bold text-blue-900\">ANEXO DE COMPROBANTES Y FACTURAS</h2>")
+                .append("<div class=\"page-break\"></div><div class=\"border-b border-gray-200 pb-2 mb-4 flex justify-between items-center\"><h2 class=\"mx-seccion\" style=\"margin:0\"><span>" + marca.trazo() + "Anexo de comprobantes y facturas</span></h2>")
                 .append("<span class=\"text-xs text-gray-500\">Muestrario de imágenes adjuntas</span></div><div class=\"grid grid-cols-3 gap-4\">").append(anexo).append("</div></body></html>");
         try {
             byte[] b = pdf.generar(h.toString());

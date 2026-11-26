@@ -6,9 +6,9 @@ import { SelectBuscar } from '../../shared/select-buscar';
 
 /** Port de js/tecnico/notificaciones.js */
 export const NotifTec = {
-  exito: (t: string, x = '') => Swal.fire({ icon: 'success', title: t, text: x, confirmButtonColor: '#2563eb' }),
-  error: (t: string, x = '') => Swal.fire({ icon: 'error', title: t, text: x, confirmButtonColor: '#d33' }),
-  advertencia: (t: string, x = '') => Swal.fire({ icon: 'warning', title: t, text: x, confirmButtonColor: '#f59e0b' }),
+  exito: (t: string, x = '') => Swal.fire({ icon: 'success', title: t, text: x, confirmButtonColor: '#0b5591' }),
+  error: (t: string, x = '') => Swal.fire({ icon: 'error', title: t, text: x, confirmButtonColor: '#c2362b' }),
+  advertencia: (t: string, x = '') => Swal.fire({ icon: 'warning', title: t, text: x, confirmButtonColor: '#e09a0b' }),
   toast: (m: string, icono: any = 'success') =>
     Swal.mixin({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3000, timerProgressBar: true }).fire({ icon: icono, title: m })
 };
@@ -72,7 +72,7 @@ export class FirmaCanvas implements AfterViewInit {
     this.ctx = c.getContext('2d')!;
     this.ctx.lineWidth = 3;
     this.ctx.lineCap = 'round';
-    this.ctx.strokeStyle = '#0f172a';
+    this.ctx.strokeStyle = '#0f1f2c';
     const ini = (e: any) => {
       if (e.cancelable) e.preventDefault();
       this.dibujando = true;

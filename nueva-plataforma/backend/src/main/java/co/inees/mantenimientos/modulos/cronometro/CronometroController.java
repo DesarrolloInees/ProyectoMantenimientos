@@ -25,6 +25,7 @@ import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
+import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
 import co.inees.mantenimientos.core.Telegram;
 import tools.jackson.databind.json.JsonMapper;
@@ -47,11 +48,13 @@ public class CronometroController {
     private final Db db;
     private final Pdf pdf;
     private final Telegram telegram;
+    private final PdfMarca marca;
 
-    public CronometroController(Db db, Pdf pdf, Telegram telegram) {
+    public CronometroController(Db db, Pdf pdf, Telegram telegram, PdfMarca marca) {
         this.db = db;
         this.pdf = pdf;
         this.telegram = telegram;
+        this.marca = marca;
     }
 
     private Map<String, Object> tecnicoDeUsuario(int idUsuario) {
@@ -418,7 +421,7 @@ public class CronometroController {
             double p = pct(f, meta);
             nombres.add(Conv.str(r.get("nombre_tecnico")));
             datos.add(f);
-            colores.add(p >= 100 ? "#10b981" : p >= 70 ? "#f59e0b" : "#ef4444");
+            colores.add(p >= 100 ? "#2d7f3e" : p >= 70 ? "#e09a0b" : "#c2362b");
         }
         String svg = graficoSvg(nombres, datos, colores, meta);
 
@@ -435,27 +438,25 @@ public class CronometroController {
             if (pct(Conv.toInt(r.get("total_finalizados")), meta) >= 100) cumplida++;
         }
         StringBuilder h = new StringBuilder();
-        h.append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Reporte de Rendimiento - Flota Motorizada</title>")
-                .append("<link href=\"https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@500;700&display=swap\" rel=\"stylesheet\">")
-                .append("<style>").append(css).append("</style></head><body><div class=\"page\">")
-                .append("<div class=\"header\"><div><img src=\"").append(pdf.dataUri("app/logos/logoInees.jpg")).append("\" alt=\"Logo INEES\"></div>")
-                .append("<div class=\"header-text\"><h1>Rendimiento de Flota</h1><div class=\"sub\">Periodo: <strong>").append(F.dmy(fi))
-                .append("</strong> al <strong>").append(F.dmy(ff)).append("</strong></div><span class=\"meta-badge\">🎯 Meta: ").append(meta)
-                .append(" servicios / técnico</span></div></div>")
+        h.append("<!DOCTYPE html><html lang=\"es\"><head>").append(marca.cabeza("Reporte de Rendimiento - Flota Motorizada"))
+                .append("<style>").append(css).append("</style>").append(marca.pagina("A4 landscape", null, null)).append("</head><body class=\"mx\">")
+                .append(marca.banda(marca.logoInees(), false, "Rendimiento de Flota", null,
+                        "<div>Periodo: <strong>" + F.dmy(fi) + "</strong> al <strong>" + F.dmy(ff) + "</strong></div><span class=\"mx-meta-chip\">"
+                                + marca.icono("target") + " Meta: " + meta + " servicios / técnico</span>"))
                 .append("<div class=\"summary-grid\">")
-                .append(card("👷", "primary", totalTec, "Técnicos Activos")).append(card("✅", "green", totalFin, "Servicios Finalizados"))
-                .append(card("⏳", "amber", totalProg, "En Progreso")).append(card("🏆", "rose", cumplida, "Meta Cumplida"))
+                .append(card(marca.icono("hard-hat"), "primary", totalTec, "Técnicos Activos")).append(card(marca.icono("circle-check"), "green", totalFin, "Servicios Finalizados"))
+                .append(card(marca.icono("hourglass"), "amber", totalProg, "En Progreso")).append(card(marca.icono("trophy"), "rose", cumplida, "Meta Cumplida"))
                 .append("</div><div class=\"chart-container\">").append(svg).append("</div>")
                 .append("<div class=\"table-wrapper\"><table><thead><tr><th class=\"text-left\">Técnico</th>");
         for (var t : tipos) h.append("<th>").append(Conv.h(t.get("nombre_completo"))).append("</th>");
-        h.append("<th>✅ Finalizados</th><th>⏳ En Progreso</th><th>🎯 Meta</th><th>📊 Cumplimiento</th><th>Estado</th></tr></thead><tbody>");
+        h.append("<th>Finalizados</th><th>En Progreso</th><th>Meta</th><th>Cumplimiento</th><th>Estado</th></tr></thead><tbody>");
         for (var r : rend) {
             int f = Conv.toInt(r.get("total_finalizados"));
             double p = pct(f, meta);
             String color, badge, txt;
-            if (p >= 100) { color = "#22c55e"; badge = "badge-green"; txt = "🏆 Meta"; }
-            else if (p >= 70) { color = "#eab308"; badge = "badge-amber"; txt = "⚡ Aceptable"; }
-            else { color = "#ef4444"; badge = "badge-red"; txt = "⚠️ Crítico"; }
+            if (p >= 100) { color = "#2d7f3e"; badge = "badge-green"; txt = marca.icono("trophy") + " Meta"; }
+            else if (p >= 70) { color = "#b97305"; badge = "badge-amber"; txt = marca.icono("zap") + " Aceptable"; }
+            else { color = "#c2362b"; badge = "badge-red"; txt = marca.icono("triangle-alert") + " Crítico"; }
             h.append("<tr><td class=\"text-left\">").append(Conv.h(r.get("nombre_tecnico"))).append("</td>");
             for (var t : tipos) h.append("<td>").append(Conv.toInt(r.get("tipo_" + Conv.toInt(t.get("id_tipo_mantenimiento"))))).append("</td>");
             h.append("<td><strong>").append(f).append("</strong></td><td>").append(Conv.toInt(r.get("total_en_progreso"))).append("</td><td>").append(meta)
@@ -464,11 +465,11 @@ public class CronometroController {
                     .append(color).append(";\">").append(num(p)).append("%</span></div></td><td><span class=\"badge ").append(badge).append("\">").append(txt)
                     .append("</span></td></tr>");
         }
-        h.append("</tbody></table></div><div class=\"footer-stats\"><span>📋 <strong>").append(totalTec).append("</strong> técnicos evaluados · <strong>")
-                .append(totalFin + totalProg).append("</strong> servicios totales</span><span>🎯 <span class=\"highlight\">").append(cumplida)
-                .append("</span> de ").append(totalTec).append(" técnicos cumplieron la meta</span></div></div></body></html>");
+        h.append("</tbody></table></div><div class=\"footer-stats\"><span>").append(marca.icono("clipboard-list")).append(" <strong>").append(totalTec).append("</strong> técnicos evaluados · <strong>")
+                .append(totalFin + totalProg).append("</strong> servicios totales</span><span>").append(marca.icono("target")).append(" <span class=\"highlight\">").append(cumplida)
+                .append("</span> de ").append(totalTec).append(" técnicos cumplieron la meta</span></div></body></html>");
         try {
-            byte[] b = pdf.generar(h.toString(), "size: A4 landscape; margin: 10mm");
+            byte[] b = pdf.generar(h.toString());
             return Descarga.pdf(b, "Rendimiento_Cronometro_" + fi + "_al_" + ff + ".pdf", true);
         } catch (Exception e) {
             return Descarga.html("<h1>Error generando PDF de Rendimiento</h1><p>" + Conv.h(e.getMessage()) + "</p>");
@@ -517,37 +518,37 @@ public class CronometroController {
         double altoUtil = alto - pt - pb;
         StringBuilder s = new StringBuilder();
         s.append("<svg width=\"").append(num(ancho)).append("\" height=\"").append(num(alto))
-                .append("\" xmlns=\"http://www.w3.org/2000/svg\" style=\"background:#fafcff; border-radius:12px; font-family: Inter, sans-serif; border: 1px solid #e9edf4;\">");
-        s.append(linea(pl, pt, pl, alto - pb, "#cbd5e1", "1.5", null));
-        s.append(linea(pl, alto - pb, ancho - pr, alto - pb, "#cbd5e1", "1.5", null));
+                .append("\" xmlns=\"http://www.w3.org/2000/svg\" style=\"background:#fff; font-family: Archivo, sans-serif;\">");
+        s.append(linea(pl, pt, pl, alto - pb, "#c7d0d9", "1", null));
+        s.append(linea(pl, alto - pb, ancho - pr, alto - pb, "#c7d0d9", "1", null));
         for (int i = 0; i <= 5; i++) {
             double value = Math.round(max / 5 * i);
             double y = (alto - pb) - (value / max) * altoUtil;
             s.append("<text x=\"").append(num(pl - 10)).append("\" y=\"").append(num(y + 4))
-                    .append("\" text-anchor=\"end\" font-size=\"10\" fill=\"#64748b\" font-weight=\"600\">").append(num(value)).append("</text>");
-            if (i > 0) s.append(linea(pl, y, ancho - pr, y, "#e2e8f0", "1", "4,4"));
+                    .append("\" text-anchor=\"end\" font-size=\"10\" fill=\"#5c6976\" font-weight=\"600\">").append(num(value)).append("</text>");
+            if (i > 0) s.append(linea(pl, y, ancho - pr, y, "#e0e6ec", "1", null));
         }
         if (meta > 0) {
             double metaY = (alto - pb) - (meta / max) * altoUtil;
-            s.append(linea(pl, metaY, ancho - pr, metaY, "#ef4444", "2", "8,6"));
+            s.append(linea(pl, metaY, ancho - pr, metaY, "#072942", "1.5", "6,4"));
             s.append("<text x=\"").append(num(ancho - pr - 5)).append("\" y=\"").append(num(metaY - 6))
-                    .append("\" text-anchor=\"end\" font-size=\"10\" fill=\"#ef4444\" font-weight=\"700\">Meta (").append(meta).append(")</text>");
+                    .append("\" text-anchor=\"end\" font-size=\"10\" fill=\"#072942\" font-weight=\"650\">Meta (").append(meta).append(")</text>");
         }
         double x = pl + gap * 1.5, baseY = alto - pb;
         for (int i = 0; i < cantidad; i++) {
             double bh = (datos.get(i) / max) * altoUtil;
             double y = baseY - bh;
-            String color = i < colores.size() ? colores.get(i) : "#4f46e5";
+            String color = i < colores.size() ? colores.get(i) : "#0b5591";
             if (bh > 0) s.append("<rect x=\"").append(num(x)).append("\" y=\"").append(num(y)).append("\" width=\"").append(num(barW))
                     .append("\" height=\"").append(num(bh)).append("\" fill=\"").append(color).append("\" rx=\"2\"/>");
             s.append("<text x=\"").append(num(x + barW / 2)).append("\" y=\"").append(num(y - 6))
-                    .append("\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#0f172a\">").append(datos.get(i)).append("</text>");
+                    .append("\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"650\" fill=\"#0f1f2c\">").append(datos.get(i)).append("</text>");
             String[] partes = nombres.get(i).trim().split(" ");
             String corto = partes[0];
             if (partes.length > 1 && partes[1].getBytes(StandardCharsets.UTF_8).length > 2) corto += " " + partes[1].substring(0, 1) + ".";
             double cx = x + barW / 2, cy = baseY + 12;
             s.append("<text x=\"").append(num(cx)).append("\" y=\"").append(num(cy)).append("\" transform=\"rotate(-45 ").append(num(cx)).append(" ").append(num(cy))
-                    .append(")\" text-anchor=\"end\" font-size=\"9\" fill=\"#475569\" font-weight=\"700\">").append(Conv.h(corto)).append("</text>");
+                    .append(")\" text-anchor=\"end\" font-size=\"9\" fill=\"#435260\" font-weight=\"600\">").append(Conv.h(corto)).append("</text>");
             x += barW + gap;
         }
         return s.append("</svg>").toString();

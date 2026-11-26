@@ -56,7 +56,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
                       </td>
                       <td class="py-4 px-4 text-center whitespace-nowrap">
                         <div class="flex justify-center items-center space-x-2">
-                          <a [routerLink]="'/repuestoEditar/' + r.id_repuesto" class="p-2 w-8 h-8 flex items-center justify-center bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200 transition-colors border border-yellow-200" title="Editar"><i class="fas fa-edit text-xs"></i></a>
+                          <a [routerLink]="'/repuestoEditar/' + r.id_repuesto" class="p-2 w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors border border-blue-200" title="Editar"><i class="fas fa-edit text-xs"></i></a>
                           <button (click)="idEliminar = r.id_repuesto" class="p-2 w-8 h-8 flex items-center justify-center bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors border border-red-200" title="Eliminar"><i class="fas fa-trash-alt text-xs"></i></button>
                         </div>
                       </td>
@@ -159,7 +159,7 @@ export class RepuestoVer implements OnInit {
             }
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm" [class.animate-pulse]="!editar" role="alert">
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm" [class.animate-pulse]="!editar" role="alert">
               @if (editar) { <p class="font-bold">¡Error al guardar!</p> } @else { <div class="flex items-center"><i class="fas fa-exclamation-circle mr-2 text-lg"></i><p class="font-bold">¡Atención!</p></div> }
               <ul class="list-disc list-inside ml-6 mt-1 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
             </div>
@@ -212,7 +212,7 @@ export class RepuestoVer implements OnInit {
                 <button type="submit" class="px-8 py-3 bg-yellow-500 text-white font-bold rounded-lg shadow-md hover:bg-yellow-600 transition-all transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Cambios</button>
               } @else {
                 <a routerLink="/repuestoVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200"><i class="fas fa-times mr-2"></i> Cancelar</a>
-                <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-lg hover:bg-indigo-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Repuesto</button>
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-lg hover:bg-green-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"><i class="fas fa-save mr-2"></i> Guardar Repuesto</button>
               }
             </div>
           </form>
@@ -300,7 +300,7 @@ export class RepuestoForm implements OnInit {
                       <td class="py-3 px-4 font-mono">{{ t['año_vigencia'] }}</td>
                       <td class="py-3 px-4 text-right font-bold text-green-600">\${{ +t.precio | number: '1.2-2':'en-US' }}</td>
                       <td class="py-3 px-4 text-center flex justify-center space-x-2">
-                        <a [routerLink]="'/tarifaEditar/' + t.id_tarifa" class="p-2 bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200"><i class="fas fa-edit"></i></a>
+                        <a [routerLink]="'/tarifaEditar/' + t.id_tarifa" class="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200"><i class="fas fa-edit"></i></a>
                         <button (click)="idEliminar = t.id_tarifa" class="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200"><i class="fas fa-trash-alt"></i></button>
                       </td>
                     </tr>
@@ -366,7 +366,7 @@ export class TarifaVer implements OnInit {
             <p class="text-gray-500 mt-1">Selecciona varias máquinas y aplícales los mismos precios simultáneamente.</p>
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div class="bg-gray-50 p-5 rounded-lg border border-gray-200">
@@ -418,7 +418,7 @@ export class TarifaVer implements OnInit {
             </div>
             <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
               <a routerLink="/tarifaVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50">Cancelar</a>
-              <button type="submit" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Tarifas Masivas</button>
+              <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Tarifas Masivas</button>
             </div>
           </form>
         </div>
@@ -514,7 +514,7 @@ export class TarifaCrear implements OnInit {
             <p class="text-gray-500 mt-1">Modificando tarifa ID #{{ id }}</p>
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md"><ul class="list-disc list-inside text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul></div>
           }
           <form (submit)="guardar($event)" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

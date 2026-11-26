@@ -1,201 +1,187 @@
 /**
- * Menús de navegación por rol (app/partials/navbar_menu.php y navbar_menu_mobile.php).
+ * Menús de navegación de oficina por rol (app/partials/navbar_menu.php y navbar_menu_mobile.php).
+ * El motorizado (nivel 3) tiene su propio menú lateral: src/app/motorizado/menu-lateral.ts.
  */
 export interface ItemMenu {
   ruta?: string;
   texto: string;
-  icono?: string;
-  clase?: string;          // clases extra del enlace
-  seccion?: boolean;       // encabezado de sección dentro del desplegable
-  separador?: boolean;
-  accion?: 'turno';        // botón especial "Marcar Entrada"
+  seccion?: boolean; // encabezado de sección dentro del desplegable
 }
 
 export interface GrupoMenu {
   texto: string;
-  icono?: string;
-  ruta?: string;           // enlace directo (sin desplegable)
-  accion?: 'turno';
+  icono: string; // nombre del ícono Lucide (app-icono)
+  ruta?: string; // enlace directo (sin desplegable)
   items?: ItemMenu[];
-  ancho?: string;
-  oscuro?: boolean;        // desplegable oscuro (roles 3 y 5)
-  claseBoton?: string;
+  columnas?: 1 | 2;
   alinearDerecha?: boolean;
 }
 
-const TECNICO: GrupoMenu[] = [
-  { texto: 'Inicio', icono: 'fas fa-home', ruta: 'inicio' },
-  { texto: 'Marcar Entrada', icono: 'fas fa-user-clock', accion: 'turno', claseBoton: 'text-white bg-emerald-600 hover:bg-emerald-700 font-bold shadow' },
-  { texto: 'Programación Servicios', icono: 'fa-solid fa-envelope', ruta: 'tecnicoProgramacion' },
-  { texto: 'Cronómetro Servicios Historial', icono: 'fa-solid fa-envelope', ruta: 'cronometroHistorial' },
-  { texto: 'Inventario Técnico', icono: 'fa-solid fa-boxes-stacked', ruta: 'inventarioTecnicoVer' },
-  { texto: 'Solicitar Inventario', icono: 'fa-solid fa-clipboard-list', ruta: 'solicitarInventario', claseBoton: 'text-gray-300 hover:bg-purple-600 hover:text-white' },
-  {
-    texto: 'Historiales',
-    icono: 'fas fa-history',
-    oscuro: true,
-    ancho: 'w-56',
-    items: [
-      { ruta: 'ordenMovil', texto: 'Consultar Historial', icono: 'fas fa-search' },
-      { ruta: 'parqueaderoHistorial', texto: 'Parqueaderos', icono: 'fa-solid fa-square-parking' },
-      { ruta: 'horaExtraHistorial', texto: 'Horas Extra', icono: 'fa-solid fa-clock' }
-    ]
-  }
-];
+const INICIO: GrupoMenu = { texto: 'Inicio', icono: 'house', ruta: 'inicio' };
 
-const PROSEGUR: GrupoMenu[] = [
-  { texto: 'Inicio', icono: 'fas fa-home', ruta: 'inicio' },
-  { texto: 'Servicios Pdf', icono: 'fas fa-search', ruta: 'serviciosPdf', claseBoton: 'text-gray-300 hover:bg-blue-600 hover:text-white ml-2' }
-];
+const PROSEGUR: GrupoMenu[] = [INICIO, { texto: 'Servicios PDF', icono: 'file-text', ruta: 'serviciosPdf' }];
 
 const SUPERVISOR: GrupoMenu[] = [
-  { texto: 'Inicio', icono: 'fas fa-home', ruta: 'inicio' },
+  INICIO,
   {
     texto: 'Gestión',
-    icono: 'fas fa-tasks',
-    oscuro: true,
-    ancho: 'w-48',
+    icono: 'clipboard-list',
     items: [
-      { ruta: 'ordenVer', texto: 'Servicios', icono: 'fas fa-clipboard-list' },
-      { ruta: 'cronometroAdmin', texto: 'Cronómetro Supervisar', icono: 'fas fa-stopwatch' },
-      { ruta: 'turnoReportes', texto: 'Reporte de Turnos', icono: 'fas fa-user-clock' },
-      { ruta: 'repuestoVer', texto: 'Repuestos', icono: 'fas fa-puzzle-piece' },
-      { ruta: 'inventarioTecnicoVer', texto: 'Adm. Repuestos', icono: 'fas fa-gears' },
-      { ruta: 'controlRemisionVer', texto: 'Remisiones', icono: 'fas fa-ticket-alt' }
+      { ruta: 'ordenVer', texto: 'Servicios' },
+      { ruta: 'cronometroAdmin', texto: 'Cronometrar servicios' },
+      { ruta: 'turnoReportes', texto: 'Reporte de turnos' },
+      { ruta: 'repuestoVer', texto: 'Repuestos' },
+      { ruta: 'inventarioTecnicoVer', texto: 'Administrar repuestos' },
+      { ruta: 'controlRemisionVer', texto: 'Remisiones' }
     ]
   },
   {
     texto: 'Reportes',
-    icono: 'fas fa-chart-bar',
-    oscuro: true,
-    ancho: 'w-48',
+    icono: 'chart-column',
     items: [
-      { ruta: 'reporteTecnico', texto: 'R. Técnico', icono: 'fas fa-chart-line' },
-      { ruta: 'reporteEjecutivo', texto: 'R. Ejecutivo', icono: 'fas fa-chart-pie' },
-      { ruta: 'horaExtraAdmin', texto: 'Administrar Horas Extra', icono: 'fas fa-clock' },
-      { ruta: 'parqueaderoAdmin', texto: 'Administrar Parqueaderos', icono: 'fas fa-motorcycle' }
+      { ruta: 'reporteTecnico', texto: 'Reporte técnico' },
+      { ruta: 'reporteEjecutivo', texto: 'Reporte ejecutivo' },
+      { ruta: 'horaExtraAdmin', texto: 'Administrar horas extra' },
+      { ruta: 'parqueaderoAdmin', texto: 'Administrar parqueaderos' }
     ]
   },
   {
     texto: 'Herramientas',
-    icono: 'fas fa-tools',
-    oscuro: true,
-    ancho: 'w-52',
+    icono: 'wrench',
+    alinearDerecha: true,
     items: [
-      { ruta: 'ordenDetalleBuscar', texto: 'Buscar Servicio', icono: 'fas fa-search' },
-      { ruta: 'exportarExcel', texto: 'Exportar General', icono: 'fas fa-file-excel' },
-      { ruta: 'ordenReporte', texto: 'Excel Servicios', icono: 'fas fa-file-csv' }
+      { ruta: 'ordenDetalleBuscar', texto: 'Buscar servicio' },
+      { ruta: 'exportarExcel', texto: 'Exportar general' },
+      { ruta: 'ordenReporte', texto: 'Excel de servicios' }
     ]
   }
 ];
 
 const ADMIN: GrupoMenu[] = [
-  { texto: 'Inicio', icono: 'fas fa-home', ruta: 'inicio' },
+  INICIO,
   {
     texto: 'Operaciones',
-    ancho: 'w-56',
+    icono: 'clipboard-list',
     items: [
-      { seccion: true, texto: 'Gestión de Servicios' },
-      { ruta: 'ordenCrear', texto: 'Nuevo Servicio', icono: 'fas fa-plus-circle text-green-500' },
-      { ruta: 'ordenVer', texto: 'Gestionar Servicios', icono: 'fas fa-list-alt text-blue-500' },
-      { ruta: 'ordenDetalleBuscar', texto: 'Buscar Servicio', icono: 'fa-solid fa-diamond' },
-      { ruta: 'remisionesPendientes', texto: 'Remisiones Salteadas', icono: 'fa-solid fa-traffic-light text-orange-500' }
+      { ruta: 'ordenCrear', texto: 'Nuevo servicio' },
+      { ruta: 'ordenVer', texto: 'Gestionar servicios' },
+      { ruta: 'ordenDetalleBuscar', texto: 'Buscar servicio' },
+      { ruta: 'remisionesPendientes', texto: 'Remisiones salteadas' }
     ]
   },
   {
     texto: 'Logística',
-    ancho: 'w-60',
+    icono: 'boxes',
     items: [
-      { ruta: 'inventarioTecnicoVer', texto: 'Inventario Técnicos', icono: 'fa-brands fa-centos text-yellow-600' },
-      { ruta: 'repuestoVer', texto: 'Gestión Repuestos', icono: 'fa-solid fa-puzzle-piece' },
-      { ruta: 'controlRemisionVer', texto: 'Admin. Remisiones', icono: 'fa-solid fa-book' }
+      { ruta: 'inventarioTecnicoVer', texto: 'Inventario de técnicos' },
+      { ruta: 'repuestoVer', texto: 'Gestión de repuestos' },
+      { ruta: 'controlRemisionVer', texto: 'Administrar remisiones' }
     ]
   },
   {
     texto: 'Motorizados',
-    ancho: 'w-60',
+    icono: 'bike',
     items: [
-      { ruta: 'serviciosPdf', texto: 'Servicios Pdf', icono: 'fa-solid fa-file-pdf text-yellow-600' },
-      { ruta: 'rastreoTecnico', texto: 'Rastreó Técnico', icono: 'fa-solid fa-street-view' },
-      { ruta: 'parqueaderoAdmin', texto: 'Administrar Facturas Parqueadero', icono: 'fa-solid fa-receipt' },
-      { ruta: 'horaExtraAdmin', texto: 'Administrar Horas Extra', icono: 'fa-solid fa-clock' },
-      { ruta: 'turnoReportes', texto: 'Reporte de Turnos', icono: 'fas fa-user-clock text-emerald-600' },
-      { ruta: 'cronometroAdmin', texto: 'Cronómetrar Servicios Técnicos', icono: 'fa-solid fa-stopwatch' }
+      { ruta: 'serviciosPdf', texto: 'Servicios PDF' },
+      { ruta: 'rastreoTecnico', texto: 'Rastreo de técnicos' },
+      { ruta: 'parqueaderoAdmin', texto: 'Facturas de parqueadero' },
+      { ruta: 'horaExtraAdmin', texto: 'Horas extra' },
+      { ruta: 'turnoReportes', texto: 'Reporte de turnos' },
+      { ruta: 'cronometroAdmin', texto: 'Cronometrar servicios' }
     ]
   },
   {
     texto: 'Programación',
-    ancho: 'w-60',
+    icono: 'calendar-days',
     items: [
-      { ruta: 'programacionCrear', texto: 'Crear Programación', icono: 'fa-solid fa-person-biking text-yellow-600' },
-      { ruta: 'programacionConsolidado', texto: 'Programación Consolidado', icono: 'fa-solid fa-motorcycle' }
+      { ruta: 'programacionCrear', texto: 'Crear programación' },
+      { ruta: 'programacionConsolidado', texto: 'Programación consolidada' }
     ]
   },
   {
     texto: 'Transporte',
-    ancho: 'w-60',
+    icono: 'truck',
     items: [
-      { ruta: 'transporteCrear', texto: 'Transportes Crear', icono: 'fa-solid fa-truck text-yellow-600' },
-      { ruta: 'transporteVer', texto: 'Transportes Ver', icono: 'fa-solid fa-truck-front' }
+      { ruta: 'transporteCrear', texto: 'Registrar transporte' },
+      { ruta: 'transporteVer', texto: 'Ver transportes' }
     ]
   },
   {
     texto: 'Reportes',
-    ancho: 'w-64',
+    icono: 'chart-column',
+    alinearDerecha: true,
     items: [
-      { ruta: 'reporteEjecutivo', texto: 'Reporte Ejecutivo', icono: 'fa-solid fa-chart-line text-purple-600' },
-      { separador: true, texto: '' },
-      { ruta: 'ordenReporte', texto: 'Excel por Fechas', icono: 'fa-solid fa-file-excel text-green-600' },
-      { ruta: 'exportarExcel', texto: 'Excel Programación', icono: 'fa-solid fa-building-user' },
-      { ruta: 'reporteTecnico', texto: 'R. Técnicos', icono: 'fa-solid fa-book-open-reader' },
-      { ruta: 'reporteRepuesto', texto: 'R. Repuestos', icono: 'fa-solid fa-screwdriver-wrench' },
-      { ruta: 'reporteMaquinas', texto: 'R. Máquinas', icono: 'fa-solid fa-cash-register' },
-      { ruta: 'reporteHistorial', texto: 'R. Historial', icono: 'fa-solid fa-timeline' },
-      { ruta: 'reporteDevolucion', texto: 'R. Devoluciones', icono: 'fa-solid fa-angles-left' },
-      { ruta: 'reporteTrazabilidad', texto: 'R. Trazabilidad Repuestos', icono: 'fa-solid fa-route text-teal-600' },
-      { ruta: 'reporteTarifas', texto: 'R. Tarifas', icono: 'fa-brands fa-bitcoin' },
-      { ruta: 'asistencia', texto: 'R. Horas Trabajadores', icono: 'fa-solid fa-stopwatch' }
+      { seccion: true, texto: 'Tablero' },
+      { ruta: 'reporteEjecutivo', texto: 'Reporte ejecutivo' },
+      { seccion: true, texto: 'Excel' },
+      { ruta: 'ordenReporte', texto: 'Servicios por fechas' },
+      { ruta: 'exportarExcel', texto: 'Programación' },
+      { seccion: true, texto: 'Reportes' },
+      { ruta: 'reporteTecnico', texto: 'Técnicos' },
+      { ruta: 'reporteRepuesto', texto: 'Repuestos' },
+      { ruta: 'reporteMaquinas', texto: 'Máquinas' },
+      { ruta: 'reporteHistorial', texto: 'Historial por punto' },
+      { ruta: 'reporteDevolucion', texto: 'Devoluciones' },
+      { ruta: 'reporteTrazabilidad', texto: 'Trazabilidad de repuestos' },
+      { ruta: 'reporteTarifas', texto: 'Tarifas' },
+      { ruta: 'asistencia', texto: 'Horas de trabajadores' }
     ]
   },
   {
     texto: 'Administración',
-    ancho: 'w-80',
+    icono: 'settings',
+    columnas: 2,
     alinearDerecha: true,
     items: [
-      { seccion: true, texto: 'Personas & Accesos' },
-      { ruta: 'usuarioVer', texto: 'Usuarios y Accesos' },
+      { seccion: true, texto: 'Personas y accesos' },
+      { ruta: 'usuarioVer', texto: 'Usuarios y accesos' },
       { ruta: 'tecnicoVer', texto: 'Técnicos' },
       { ruta: 'clienteVer', texto: 'Clientes' },
-      { seccion: true, texto: 'Maestros del Sistema' },
+      { seccion: true, texto: 'Maestros' },
       { ruta: 'maquinaVer', texto: 'Máquinas' },
       { ruta: 'puntoVer', texto: 'Puntos' },
       { ruta: 'tarifaVer', texto: 'Tarifas' },
-      { seccion: true, texto: 'Configuraciones Varias' },
-      { ruta: 'tecnicoVer', texto: 'Administrar Técnicos' },
-      { ruta: 'gestionDevolucion', texto: 'Devoluciones de Repuestos' },
-      { ruta: 'diasFestivosVer', texto: 'Días Festivos' },
-      { ruta: 'informacionBaseDatos', texto: 'Información Base de Datos' },
-      { ruta: 'calificacionServicioVer', texto: 'Tipos de Calificación' },
-      { ruta: 'delegacionVer', texto: 'Tipos de Delegación' },
-      { ruta: 'estadoMaquinaVer', texto: 'Tipos de Estado de Máquina' },
-      { ruta: 'tipoMantenimientoVer', texto: 'Tipos Mantenimiento' },
-      { ruta: 'tipoMaquinaVer', texto: 'Tipos de Máquina' },
-      { ruta: 'modalidadOperativaVer', texto: 'Tipos de Modalidad Operativa' },
-      { ruta: 'tipoNovedadVer', texto: 'Tipos de Novedades' },
-      { ruta: 'tipoUsuarioVer', texto: 'Tipos Usuario' },
-      { ruta: 'costosVer', texto: 'Costos Motorizados' },
-      { ruta: 'costosAdministrativosVer', texto: 'Costos Administrativos' },
-      { ruta: 'importarExcel', texto: 'Importar Excel Prosegur', clase: 'text-green-600 font-bold' },
-      { ruta: 'importarEstadoMaquina', texto: 'Importar Estado Maquinas', clase: 'text-red-600 font-bold' },
-      { ruta: 'importarMunicipios', texto: 'Importar Zonas Geográficas', clase: 'text-green-600 font-bold' },
-      { ruta: 'herramientasCarga', texto: 'Herramientas de Carga (CSV)', clase: 'text-gray-700 font-bold' }
+      { ruta: 'diasFestivosVer', texto: 'Días festivos' },
+      { ruta: 'gestionDevolucion', texto: 'Devoluciones de repuestos' },
+      { ruta: 'informacionBaseDatos', texto: 'Información de la base de datos' },
+      { seccion: true, texto: 'Costos' },
+      { ruta: 'costosVer', texto: 'Costos de motorizados' },
+      { ruta: 'costosAdministrativosVer', texto: 'Costos administrativos' },
+      { seccion: true, texto: 'Tipos' },
+      { ruta: 'calificacionServicioVer', texto: 'Calificación' },
+      { ruta: 'delegacionVer', texto: 'Delegación' },
+      { ruta: 'estadoMaquinaVer', texto: 'Estado de máquina' },
+      { ruta: 'tipoMantenimientoVer', texto: 'Mantenimiento' },
+      { ruta: 'tipoMaquinaVer', texto: 'Máquina' },
+      { ruta: 'modalidadOperativaVer', texto: 'Modalidad operativa' },
+      { ruta: 'tipoNovedadVer', texto: 'Novedades' },
+      { ruta: 'tipoUsuarioVer', texto: 'Usuario' },
+      { seccion: true, texto: 'Importar y cargar' },
+      { ruta: 'importarExcel', texto: 'Excel Prosegur' },
+      { ruta: 'importarEstadoMaquina', texto: 'Estado de máquinas' },
+      { ruta: 'importarMunicipios', texto: 'Zonas geográficas' },
+      { ruta: 'herramientasCarga', texto: 'Herramientas de carga (CSV)' }
     ]
   }
 ];
 
 export function menuPorRol(rol: number): GrupoMenu[] {
-  if (rol === 3) return TECNICO;
   if (rol === 4) return PROSEGUR;
   if (rol === 5) return SUPERVISOR;
   return ADMIN;
+}
+
+/** Ruta sin barra inicial, query ni fragmento: «/ordenVer?x=1» → «ordenVer». */
+export function rutaBase(url: string): string {
+  return url.split('?')[0].split('#')[0].replace(/^\/+/, '').split('/')[0];
+}
+
+/** Grupo del menú al que pertenece la ruta actual (para marcarlo como activo). */
+export function grupoDeRuta(menu: GrupoMenu[], url: string): string | null {
+  const r = rutaBase(url) || 'inicio';
+  for (const g of menu) {
+    if (g.ruta === r) return g.texto;
+    if (g.items?.some((i) => i.ruta === r)) return g.texto;
+  }
+  return null;
 }

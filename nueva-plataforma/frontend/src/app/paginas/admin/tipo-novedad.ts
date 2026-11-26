@@ -93,7 +93,7 @@ export class TipoNovedadVer implements OnInit {
             }
           </div>
           @if (errores.length) {
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+            <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md shadow-sm">
               <p class="font-bold">{{ editar ? '¡Ocurrió un problema!' : '¡Error!' }}</p>
               <ul class="list-disc list-inside ml-2 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
             </div>
@@ -122,7 +122,7 @@ export class TipoNovedadVer implements OnInit {
             }
             <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
               <a routerLink="/tipoNovedadVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50">Cancelar</a>
-              <button type="submit" class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transform hover:-translate-y-1 transition-all">
+              <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all">
                 <i class="fas mr-2" [class]="editar ? 'fa-sync-alt' : 'fa-save'"></i> {{ editar ? 'Actualizar' : 'Guardar' }}
               </button>
             </div>
@@ -251,7 +251,7 @@ export class FestivosVer implements OnInit {
               <p class="text-gray-500 mt-1">Registra una fecha no laboral.</p>
             </div>
             @if (errores.length) {
-              <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded">
+              <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md">
                 <p class="font-bold">¡Atención!</p>
                 <ul class="list-disc list-inside ml-2 text-sm">@for (e of errores; track $index) { <li>{{ e }}</li> }</ul>
               </div>
@@ -270,13 +270,13 @@ export class FestivosVer implements OnInit {
               </div>
               <div class="pt-6 border-t border-gray-100 flex justify-end space-x-4">
                 <a routerLink="/diasFestivosVer" class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50">Cancelar</a>
-                <button type="submit" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Festivo</button>
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transform hover:-translate-y-1 transition-all"><i class="fas fa-save mr-2"></i> Guardar Festivo</button>
               </div>
             </form>
           } @else {
             <div class="mb-6 border-b pb-4"><h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-edit text-orange-500 mr-2"></i> Editar Festivo</h1></div>
             @if (errores.length) {
-              <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded text-sm">@for (e of errores; track $index) { <p>{{ e }}</p> }</div>
+              <div class="bg-red-50 text-red-700 p-4 mb-6 rounded-md text-sm">@for (e of errores; track $index) { <p>{{ e }}</p> }</div>
             }
             <form (submit)="guardar($event)" class="space-y-6">
               <div>

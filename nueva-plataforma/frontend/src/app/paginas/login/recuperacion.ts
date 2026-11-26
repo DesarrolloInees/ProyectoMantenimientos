@@ -1,93 +1,114 @@
-﻿import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+﻿import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
+import { Icono } from '../../motorizado/icono';
+import { Acceso } from './acceso';
 
-/** Lista de requisitos de contraseÃ±a (misma lÃ³gica de cambiarPasswordValidacion.js). */
+const valor = (e: Event) => (e.target as HTMLInputElement).value;
+
+/** Lista de requisitos de contraseña (misma lógica de cambiarPasswordValidacion.js). */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-requisitos-pwd',
+  imports: [Icono],
   template: `
-    <ul class="text-sm space-y-1 text-gray-500" [class]="caja ? 'bg-gray-50 p-3 rounded-lg' : ''">
-      @for (r of lista; track r.k) {
-        <li [class.text-green-600]="r.ok" [class.text-gray-500]="!r.ok">
-          <i class="fa-solid mr-2 w-4 inline-block" [class.fa-check]="r.ok" [class.text-green-600]="r.ok" [class.fa-times]="!r.ok" [class.text-red-500]="!r.ok"></i>{{ r.t }}
+    <ul class="ac-requisitos" aria-label="Requisitos de la contraseña">
+      @for (r of lista(); track r.k) {
+        <li [class.ac-cumple]="r.ok">
+          <app-icono [nombre]="r.ok ? 'circle-check' : 'circle'" />{{ r.t }}
+          <span class="sr-only">{{ r.ok ? '(cumplido)' : '(pendiente)' }}</span>
         </li>
       }
     </ul>
   `
 })
 export class RequisitosPwd {
-  @Input() pwd = '';
-  @Input() caja = true;
-  @Input() textoSimbolo = 'Un sÃ­mbolo (@, $, !, %, *, ? o &)';
-  get lista() {
-    const p = this.pwd || '';
+  readonly pwd = input('');
+  readonly lista = computed(() => {
+    const p = this.pwd() || '';
     return [
       { k: 'l', t: 'Al menos 8 caracteres', ok: p.length >= 8 },
-      { k: 'mi', t: 'Una letra minÃºscula', ok: /[a-z]/.test(p) },
-      { k: 'ma', t: 'Una letra mayÃºscula', ok: /[A-Z]/.test(p) },
-      { k: 'n', t: 'Un nÃºmero', ok: /\d/.test(p) },
-      { k: 's', t: this.textoSimbolo, ok: /[@$!%*?&.]/.test(p) }
+      { k: 'mi', t: 'Una letra minúscula', ok: /[a-z]/.test(p) },
+      { k: 'ma', t: 'Una letra mayúscula', ok: /[A-Z]/.test(p) },
+      { k: 'n', t: 'Un número', ok: /\d/.test(p) },
+      { k: 's', t: 'Un símbolo: @ $ ! % * ? & o punto', ok: /[@$!%*?&.]/.test(p) }
     ];
-  }
+  });
 }
 
 export function pwdValida(p: string, c: string): boolean {
   return p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && /[@$!%*?&.]/.test(p) && c.length > 0 && p === c;
 }
 
-/** Port de cambiarPasswordVista.php (cambio de contraseÃ±a obligatorio). */
+/** Campos «nueva contraseña» + requisitos + «confirmar», compartidos por el cambio obligatorio y el restablecimiento. */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  selector: 'app-cambiar-password',
-  imports: [FormsModule, RequisitosPwd],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-nueva-pwd',
+  imports: [RequisitosPwd, Icono],
   template: `
-    <div class="bg-gray-100 flex items-center justify-center min-h-screen p-4" style="font-family: 'Poppins', sans-serif;">
-      <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-md">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center justify-center w-16 h-16 bg-yellow-100 rounded-full mb-4">
-            <i class="fa-solid fa-shield-halved text-yellow-600 text-2xl"></i>
-          </div>
-          <h2 class="text-2xl font-bold text-gray-800">Cambio de ContraseÃ±a</h2>
-          <p class="text-sm text-gray-500 mt-1">Por seguridad, debes crear una nueva contraseÃ±a antes de continuar.</p>
-        </div>
-
-        @if (error) {
-          <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-            <i class="fa-solid fa-circle-exclamation mr-2"></i><span class="sm:inline">{{ textoError }}</span>
-          </div>
-        }
-
-        <form (submit)="enviar($event)" class="space-y-4">
-          <div>
-            <label for="nueva_password" class="block text-sm font-medium text-gray-700">Nueva ContraseÃ±a</label>
-            <div class="relative mt-1">
-              <input [type]="v1 ? 'text' : 'password'" name="nueva_password" id="nueva_password" required autocomplete="new-password" [(ngModel)]="p1"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm pr-10 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
-              <i class="fa-solid absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer" [class.fa-eye]="!v1" [class.fa-eye-slash]="v1" (click)="v1 = !v1"></i>
-            </div>
-          </div>
-          <app-requisitos-pwd [pwd]="p1" />
-          <div>
-            <label for="confirmar_password" class="block text-sm font-medium text-gray-700">Confirmar ContraseÃ±a</label>
-            <div class="relative mt-1">
-              <input [type]="v2 ? 'text' : 'password'" name="confirmar_password" id="confirmar_password" required autocomplete="new-password" [(ngModel)]="p2"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm pr-10 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
-              <i class="fa-solid absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer" [class.fa-eye]="!v2" [class.fa-eye-slash]="v2" (click)="v2 = !v2"></i>
-            </div>
-            <p class="text-xs mt-1 h-4" [class.text-green-600]="p1 === p2" [class.text-red-500]="p1 !== p2">
-              @if (p2.length > 0) { {{ p1 === p2 ? 'âœ“ Las contraseÃ±as coinciden.' : 'âœ— Las contraseÃ±as no coinciden.' }} }
-            </p>
-          </div>
-          <button type="submit" [disabled]="!valida || enviando"
-            class="w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed">
-            <i class="fa-solid fa-floppy-disk mr-2"></i>Guardar Nueva ContraseÃ±a
-          </button>
-        </form>
+    <div class="ac-grupo">
+      <label for="nueva_password">Nueva contraseña</label>
+      <div class="ac-con-boton">
+        <input id="nueva_password" name="nueva_password" class="ac-input" [type]="v1() ? 'text' : 'password'" autocomplete="new-password"
+          required aria-describedby="requisitos-pwd" [value]="p1()" (input)="p1.set(valor($event))" />
+        <button type="button" class="ac-ver" aria-controls="nueva_password" [attr.aria-pressed]="v1()" (click)="v1.set(!v1())">
+          {{ v1() ? 'Ocultar' : 'Mostrar' }}
+        </button>
       </div>
+      <app-requisitos-pwd id="requisitos-pwd" [pwd]="p1()" />
     </div>
+    <div class="ac-grupo">
+      <label for="confirmar_password">Confirmar contraseña</label>
+      <div class="ac-con-boton">
+        <input id="confirmar_password" name="confirmar_password" class="ac-input" [type]="v2() ? 'text' : 'password'" autocomplete="new-password"
+          required [attr.aria-invalid]="p2() && p1() !== p2() ? true : null" [value]="p2()" (input)="p2.set(valor($event))" />
+        <button type="button" class="ac-ver" aria-controls="confirmar_password" [attr.aria-pressed]="v2()" (click)="v2.set(!v2())">
+          {{ v2() ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </div>
+      @if (p2()) {
+        <p class="ac-coincide" [class.ac-no]="p1() !== p2()" aria-live="polite">
+          <app-icono [nombre]="p1() === p2() ? 'check' : 'x'" />
+          {{ p1() === p2() ? 'Las contraseñas coinciden.' : 'Las contraseñas no coinciden.' }}
+        </p>
+      }
+    </div>
+  `
+})
+export class NuevaPwd {
+  readonly p1 = signal('');
+  readonly p2 = signal('');
+  readonly v1 = signal(false);
+  readonly v2 = signal(false);
+  readonly valida = computed(() => pwdValida(this.p1(), this.p2()));
+  protected readonly valor = valor;
+}
+
+/** Cambio de contraseña obligatorio (antes cambiarPasswordVista.php). */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-cambiar-password',
+  imports: [Acceso, NuevaPwd, Icono],
+  template: `
+    <app-acceso>
+      <h2 class="ac-titulo">Cambia tu contraseña</h2>
+      <p class="ac-ayuda">Por seguridad, crea una contraseña nueva antes de continuar.</p>
+      <form class="ac-form" (submit)="enviar($event, nueva)" novalidate>
+        <app-nueva-pwd #nueva class="contents" />
+        @if (error()) {
+          <div class="m-error" role="alert"><app-icono nombre="circle-alert" /><span>{{ textoError() }}</span></div>
+        }
+        <button type="submit" class="ac-btn" [disabled]="!nueva.valida() || enviando()" [attr.aria-busy]="enviando() || null">
+          @if (enviando()) {
+            <span class="ac-btn-franjas" aria-hidden="true"><i></i><i></i><i></i></span>
+            Guardando…
+          } @else {
+            Guardar contraseña
+          }
+        </button>
+      </form>
+    </app-acceso>
   `
 })
 export class CambiarPassword implements OnInit {
@@ -95,214 +116,216 @@ export class CambiarPassword implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  p1 = '';
-  p2 = '';
-  v1 = false;
-  v2 = false;
-  error: string | null = null;
-  enviando = false;
-
-  get valida() {
-    return pwdValida(this.p1, this.p2);
-  }
-
-  get textoError() {
+  readonly error = signal<string | null>(null);
+  readonly enviando = signal(false);
+  readonly textoError = computed(() => {
     const errores: Record<string, string> = {
-      no_coinciden: 'Las contraseÃ±as no coinciden. IntÃ©ntalo de nuevo.',
-      no_segura: 'La contraseÃ±a no cumple los requisitos de seguridad.',
-      error_db: 'Error al guardar la contraseÃ±a. Por favor intenta de nuevo.'
+      no_coinciden: 'Las contraseñas no coinciden. Escríbelas de nuevo.',
+      no_segura: 'La contraseña no cumple los requisitos de seguridad.',
+      error_db: 'No se pudo guardar la contraseña. Inténtalo de nuevo.',
+      sin_conexion: 'No hay conexión con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.'
     };
-    return errores[this.error!] ?? 'OcurriÃ³ un error desconocido.';
-  }
+    return errores[this.error()!] ?? 'Ocurrió un error inesperado. Inténtalo de nuevo.';
+  });
 
   async ngOnInit() {
-    document.title = 'Cambio de ContraseÃ±a Obligatorio - INEES';
+    document.title = 'Cambia tu contraseña · INEES Técnicos';
     const r = await this.api.get('cambiarPassword', 'index');
     if (!r.permitido) {
       this.router.navigateByUrl('/login');
       return;
     }
-    this.error = this.route.snapshot.queryParamMap.get('error');
+    this.error.set(this.route.snapshot.queryParamMap.get('error'));
   }
 
-  async enviar(e: Event) {
+  async enviar(e: Event, nueva: NuevaPwd) {
     e.preventDefault();
-    this.enviando = true;
-    const r = await this.api.post('procesarCambioPassword', 'index', { nueva_password: this.p1, confirmar_password: this.p2 });
-    this.enviando = false;
-    if (r.status === 'success') {
-      await this.auth.cargar(true);
-      this.router.navigateByUrl('/inicio');
-    } else if (r.redirect === 'login') {
-      this.router.navigateByUrl('/login');
-    } else {
-      this.error = r.error;
+    if (!nueva.valida() || this.enviando()) return;
+    this.enviando.set(true);
+    try {
+      const r = await this.api.post('procesarCambioPassword', 'index', { nueva_password: nueva.p1(), confirmar_password: nueva.p2() });
+      if (r.status === 'success') {
+        await this.auth.cargar(true);
+        this.router.navigateByUrl('/inicio');
+      } else if (r.redirect === 'login') {
+        this.router.navigateByUrl('/login');
+      } else {
+        this.error.set(r.error);
+      }
+    } catch {
+      this.error.set('sin_conexion');
+    } finally {
+      this.enviando.set(false);
     }
   }
 }
 
-/** Port de solicitarCodigoVista.php */
+/** Pedir el código de recuperación (antes solicitarCodigoVista.php). */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-solicitar-codigo',
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink, Acceso, Icono],
   template: `
-    <div class="bg-gray-100 flex items-center justify-center min-h-screen p-4" style="font-family: 'Poppins', sans-serif;">
-      <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-md">
-        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Recuperar ContraseÃ±a</h2>
-        <p class="text-center text-gray-600 mb-4">Ingresa tu email registrado.</p>
-        <form (submit)="enviar($event)">
-          <div class="mb-4">
-            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-            <input type="email" name="email" id="email" required [(ngModel)]="email"
-              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
-          </div>
-          <button type="submit" [disabled]="enviando" class="w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors">
-            {{ enviando ? 'Enviando...' : 'Enviar CÃ³digo' }}
-          </button>
-          <a routerLink="/login" class="block text-center mt-4 text-sm text-indigo-600 hover:underline">Volver a inicio de sesiÃ³n</a>
-        </form>
-      </div>
-    </div>
+    <app-acceso>
+      <a routerLink="/login" class="ac-volver"><app-icono nombre="arrow-left" />Volver a ingresar</a>
+      <h2 class="ac-titulo">Recuperar contraseña</h2>
+      <p class="ac-ayuda">Escribe el correo que tienes registrado y te enviaremos un código de 6 dígitos.</p>
+      <form class="ac-form" (submit)="enviar($event)" novalidate>
+        <div class="ac-grupo">
+          <label for="email">Correo</label>
+          <input id="email" name="email" type="email" class="ac-input" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"
+            [attr.aria-invalid]="falta() || null" [attr.aria-describedby]="falta() ? 'email-error' : null"
+            [value]="email()" (input)="email.set(valor($event)); falta.set(false)" />
+          @if (falta()) {
+            <p id="email-error" class="ac-error-campo">Escribe tu correo.</p>
+          }
+        </div>
+        @if (error()) {
+          <div class="m-error" role="alert"><app-icono nombre="circle-alert" /><span>{{ error() }}</span></div>
+        }
+        <button type="submit" class="ac-btn" [disabled]="enviando()" [attr.aria-busy]="enviando() || null">
+          @if (enviando()) {
+            <span class="ac-btn-franjas" aria-hidden="true"><i></i><i></i><i></i></span>
+            Enviando…
+          } @else {
+            Enviar código
+          }
+        </button>
+      </form>
+    </app-acceso>
   `
 })
 export class SolicitarCodigo implements OnInit {
   private api = inject(Api);
   private router = inject(Router);
-  email = '';
-  enviando = false;
+  readonly email = signal('');
+  readonly falta = signal(false);
+  readonly error = signal('');
+  readonly enviando = signal(false);
+  protected readonly valor = valor;
 
   ngOnInit() {
-    document.title = 'Recuperar ContraseÃ±a - INEES';
+    document.title = 'Recuperar contraseña · INEES Técnicos';
   }
 
   async enviar(e: Event) {
     e.preventDefault();
-    if (!this.email) return;
-    this.enviando = true;
-    try {
-      await this.api.post('solicitarCodigo', 'enviarCodigo', { email: this.email });
-    } finally {
-      this.enviando = false;
+    if (this.enviando()) return;
+    const correo = (e.target as HTMLFormElement).querySelector<HTMLInputElement>('#email')?.value.trim() ?? '';
+    this.email.set(correo);
+    this.error.set('');
+    if (!correo) {
+      this.falta.set(true);
+      return;
     }
-    this.router.navigate(['/mensajeEnviado']);
+    this.enviando.set(true);
+    try {
+      await this.api.post('solicitarCodigo', 'enviarCodigo', { email: correo });
+      this.router.navigate(['/mensajeEnviado']);
+    } catch {
+      this.error.set('No hay conexión con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.');
+    } finally {
+      this.enviando.set(false);
+    }
   }
 }
 
-/** Port de mensajeEnviadoVista.php */
+/** Aviso de código enviado (antes mensajeEnviadoVista.php). */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mensaje-enviado',
-  imports: [RouterLink],
+  imports: [RouterLink, Acceso, Icono],
   template: `
-    <div class="bg-gray-100 flex items-center justify-center min-h-screen p-4" style="font-family: 'Poppins', sans-serif;">
-      <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-md text-center">
-        <i class="fa-solid fa-envelope-circle-check text-6xl text-green-500 mb-6"></i>
-        <h2 class="text-2xl font-bold text-gray-800 mb-4">Â¡Revisa tu correo!</h2>
-        <p class="text-gray-600 mb-6">Si tu email estÃ¡ registrado, recibirÃ¡s un cÃ³digo de 6 dÃ­gitos. (Recuerda revisar tu carpeta de spam).</p>
-        <a routerLink="/resetPassword" class="w-full block py-3 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors">Ya tengo el cÃ³digo</a>
-        <a routerLink="/login" class="block text-center mt-4 text-sm text-indigo-600 hover:underline">Volver a inicio de sesiÃ³n</a>
-      </div>
-    </div>
+    <app-acceso>
+      <span class="ac-sello"><app-icono nombre="mail-check" /></span>
+      <h2 class="ac-titulo">Revisa tu correo</h2>
+      <p class="ac-ayuda">Si tu correo está registrado, te llegará un código de 6 dígitos. Si no lo ves, busca en la carpeta de spam.</p>
+      <a routerLink="/resetPassword" class="ac-btn" style="margin-top: 28px">Ya tengo el código</a>
+      <a routerLink="/login" class="ac-enlace">Volver a ingresar</a>
+    </app-acceso>
   `
 })
 export class MensajeEnviado implements OnInit {
   ngOnInit() {
-    document.title = 'Revisa tu Correo - INEES';
+    document.title = 'Revisa tu correo · INEES Técnicos';
   }
 }
 
-/** Port de resetPasswordVista.php + resetPasswordControlador */
+/** Restablecer la contraseña con el código (antes resetPasswordVista.php + resetPasswordControlador). */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-reset-password',
-  imports: [FormsModule, RequisitosPwd],
+  imports: [RouterLink, Acceso, NuevaPwd, Icono],
   template: `
-    <div class="bg-gray-100 flex items-center justify-center min-h-screen p-4" style="font-family: 'Poppins', sans-serif;">
-      <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-md">
-        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Crear Nueva ContraseÃ±a</h2>
-        @if (error) {
-          <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-            <span class="block sm:inline">{{ error }}</span>
-          </div>
+    <app-acceso>
+      <a routerLink="/login" class="ac-volver"><app-icono nombre="arrow-left" />Volver a ingresar</a>
+      <h2 class="ac-titulo">Crear nueva contraseña</h2>
+      <p class="ac-ayuda">Escribe el código que te llegó al correo y elige una contraseña nueva.</p>
+      <form class="ac-form" (submit)="enviar($event, nueva)" novalidate>
+        <div class="ac-grupo">
+          <label for="email">Correo</label>
+          <input id="email" name="email" type="email" class="ac-input" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"
+            required [value]="email()" (input)="email.set(valor($event))" />
+        </div>
+        <div class="ac-grupo">
+          <label for="codigo">Código de 6 dígitos</label>
+          <input id="codigo" name="codigo" type="text" class="ac-input ac-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+            required [value]="codigo()" (input)="codigo.set(valor($event))" />
+        </div>
+        <app-nueva-pwd #nueva class="contents" />
+        @if (error()) {
+          <div class="m-error" role="alert"><app-icono nombre="circle-alert" /><span>{{ error() }}</span></div>
         }
-        <form (submit)="enviar($event)" class="space-y-4">
-          <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-            <input type="email" name="email" id="email" [(ngModel)]="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label for="codigo" class="block text-sm font-medium text-gray-700">CÃ³digo de 6 dÃ­gitos</label>
-            <input type="text" name="codigo" id="codigo" [(ngModel)]="codigo" required autocomplete="off" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label for="nueva_password" class="block text-sm font-medium text-gray-700">Nueva ContraseÃ±a</label>
-            <div class="relative mt-1">
-              <input [type]="v1 ? 'text' : 'password'" name="nueva_password" id="nueva_password" [(ngModel)]="p1" required class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm pr-10" />
-              <i class="fa-solid absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer" [class.fa-eye]="!v1" [class.fa-eye-slash]="v1" (click)="v1 = !v1"></i>
-            </div>
-          </div>
-          <app-requisitos-pwd [pwd]="p1" [caja]="false" textoSimbolo="Un sÃ­mbolo (ej: @, $, !)" />
-          <div>
-            <label for="confirmar_password" class="block text-sm font-medium text-gray-700">Confirmar ContraseÃ±a</label>
-            <div class="relative mt-1">
-              <input [type]="v2 ? 'text' : 'password'" name="confirmar_password" id="confirmar_password" [(ngModel)]="p2" required class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm pr-10" />
-              <i class="fa-solid absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer" [class.fa-eye]="!v2" [class.fa-eye-slash]="v2" (click)="v2 = !v2"></i>
-            </div>
-            <p class="text-xs mt-1" [class.text-green-600]="p1 === p2" [class.text-red-500]="p1 !== p2">
-              @if (p2.length > 0) { {{ p1 === p2 ? 'Las contraseÃ±as coinciden.' : 'Las contraseÃ±as no coinciden.' }} }
-            </p>
-          </div>
-          <button type="submit" [disabled]="!valida || enviando"
-            class="w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed">
-            Restablecer ContraseÃ±a
-          </button>
-        </form>
-      </div>
-    </div>
+        <button type="submit" class="ac-btn" [disabled]="!nueva.valida() || enviando()" [attr.aria-busy]="enviando() || null">
+          @if (enviando()) {
+            <span class="ac-btn-franjas" aria-hidden="true"><i></i><i></i><i></i></span>
+            Guardando…
+          } @else {
+            Restablecer contraseña
+          }
+        </button>
+      </form>
+    </app-acceso>
   `
 })
 export class ResetPassword implements OnInit {
   private api = inject(Api);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  email = '';
-  codigo = '';
-  p1 = '';
-  p2 = '';
-  v1 = false;
-  v2 = false;
-  error = '';
-  enviando = false;
-
-  get valida() {
-    return pwdValida(this.p1, this.p2);
-  }
+  readonly email = signal('');
+  readonly codigo = signal('');
+  readonly error = signal('');
+  readonly enviando = signal(false);
+  protected readonly valor = valor;
 
   ngOnInit() {
-    document.title = 'Restablecer ContraseÃ±a - INEES';
+    document.title = 'Crear nueva contraseña · INEES Técnicos';
     const q = this.route.snapshot.queryParamMap;
-    this.email = q.get('email') ?? '';
-    this.error = q.get('error') ?? '';
+    this.email.set(q.get('email') ?? '');
+    this.error.set(q.get('error') ?? '');
   }
 
-  async enviar(e: Event) {
+  async enviar(e: Event, nueva: NuevaPwd) {
     e.preventDefault();
-    this.enviando = true;
+    if (!nueva.valida() || this.enviando()) return;
+    this.enviando.set(true);
+    this.error.set('');
     try {
       const r = await this.api.post('resetPassword', 'procesarResetPassword', {
-        email: this.email,
-        codigo: this.codigo,
-        nueva_password: this.p1,
-        confirmar_password: this.p2
+        email: this.email(),
+        codigo: this.codigo(),
+        nueva_password: nueva.p1(),
+        confirmar_password: nueva.p2()
       });
       if (r.status === 'success') {
         this.router.navigate(['/login'], { queryParams: { success: r.success } });
       } else {
-        this.error = r.error;
+        this.error.set(r.error);
       }
+    } catch {
+      this.error.set('No hay conexión con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.');
     } finally {
-      this.enviando = false;
+      this.enviando.set(false);
     }
   }
 }

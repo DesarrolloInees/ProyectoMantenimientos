@@ -19,16 +19,16 @@ function ymd(f: any) {
   encapsulation: ViewEncapsulation.None,
   styles: [
     `
-      .bar-wrapper.estado-activo .bar { fill: #22c55e !important; }
-      .bar-wrapper.estado-aplazado .bar { fill: #eab308 !important; }
-      .bar-wrapper.estado-cancelado .bar { fill: #ef4444 !important; }
-      .bar-wrapper.estado-finalizado .bar { fill: #3b82f6 !important; }
-      .bar-wrapper.estado-sin-estado .bar { fill: #94a3b8 !important; }
-      .badge-estado-activo { background: #dcfce7; color: #166534; }
-      .badge-estado-aplazado { background: #fef9c3; color: #854d0e; }
-      .badge-estado-cancelado { background: #fee2e2; color: #991b1b; }
-      .badge-estado-finalizado { background: #dbeafe; color: #1e40af; }
-      .badge-estado-sin-estado { background: #f1f5f9; color: #475569; }
+      .bar-wrapper.estado-activo .bar { fill: #4ba844 !important; }
+      .bar-wrapper.estado-aplazado .bar { fill: #e09a0b !important; }
+      .bar-wrapper.estado-cancelado .bar { fill: #d0483b !important; }
+      .bar-wrapper.estado-finalizado .bar { fill: #368aba !important; }
+      .bar-wrapper.estado-sin-estado .bar { fill: #7d8a97 !important; }
+      .badge-estado-activo { background: #e9f4eb; color: #236431; }
+      .badge-estado-aplazado { background: #fef3c7; color: #77450e; }
+      .badge-estado-cancelado { background: #fbe9e7; color: #8f2219; }
+      .badge-estado-finalizado { background: #e8f0f7; color: #08426f; }
+      .badge-estado-sin-estado { background: #f2f5f8; color: #435260; }
     `
   ],
   template: `
@@ -213,6 +213,6 @@ export class Planeacion implements OnInit {
     if (r.status === 'success') {
       this.modal = '';
       this.cargarGantt();
-    } else alert('⚠️ ' + (r.message || 'No se pudo guardar.'));
+    } else alert((r.message || 'No se pudo guardar.'));
   }
 }

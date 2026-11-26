@@ -1,0 +1,677 @@
+/* =====================================================================
+   Oficina (administración, supervisor, Prosegur) — marca inees.com.co
+   Escena: computador de escritorio, a diario, muchas pantallas y tablas.
+   El mismo mundo del motorizado y del ingreso: barra azul noche con el
+   logo «sobre azul», trabajo en paneles blancos sobre fondo frío. En
+   menos de 1280 px los grupos pasan al menú lateral (clases m-menu*).
+   Ver DESIGN.md › Oficina.
+   ===================================================================== */
+
+.o-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+/* ---------------------------------------------------------------- barra */
+.o-barra {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: var(--azul-noche);
+  color: #fff;
+  padding-top: env(safe-area-inset-top);
+}
+
+.o-barra-in {
+  height: 56px;
+  max-width: 1680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+}
+
+.o-logo {
+  flex: none;
+  display: inline-flex;
+  margin-right: 16px;
+  padding: 8px 0;
+  border-radius: 6px;
+}
+
+.o-logo img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.o-nav {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.o-nav-lista {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 2px;
+}
+
+.o-grupo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.o-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--sobre-azul);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.12s ease-out,
+    color 0.12s ease-out;
+}
+
+.o-nav:not(.o-suprimir) .o-grupo:hover > .o-nav-item,
+.o-grupo.o-abierto > .o-nav-item,
+.o-nav-item:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.o-nav-item:active {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.o-nav-flecha {
+  font-size: 15px;
+  opacity: 0.7;
+  transition: transform 0.15s ease-out;
+}
+
+.o-grupo.o-abierto .o-nav-flecha,
+.o-usuario.o-abierto .o-nav-flecha {
+  transform: rotate(180deg);
+}
+
+.o-grupo.o-activo > .o-nav-item {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Las tres franjas verdes marcan dónde estás, como en el menú del motorizado. */
+.o-grupo.o-activo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 20px;
+  height: 5px;
+  margin-left: -10px;
+  transform: skewX(-32deg);
+  background: repeating-linear-gradient(90deg, var(--verde-auto) 0 4px, transparent 4px 8px);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- desplegables */
+.o-desplegable {
+  display: none;
+  position: absolute;
+  top: calc(100% - 6px);
+  left: -4px;
+  z-index: 46;
+  min-width: 248px;
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  box-shadow: var(--sombra-2);
+}
+
+.o-derecha {
+  left: auto;
+  right: -4px;
+}
+
+.o-nav:not(.o-suprimir) .o-grupo:hover > .o-desplegable,
+.o-grupo:focus-within > .o-desplegable,
+.o-grupo.o-abierto > .o-desplegable,
+.o-usuario.o-abierto > .o-desplegable {
+  display: block;
+}
+
+.o-dos-columnas {
+  width: 540px;
+}
+
+.o-dos-columnas ul {
+  columns: 2;
+  column-gap: 8px;
+}
+
+.o-dos-columnas li {
+  break-inside: avoid;
+}
+
+.o-seccion {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--mut);
+  break-after: avoid;
+}
+
+.o-desplegable li + .o-seccion {
+  margin-top: 6px;
+}
+
+.o-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--tinta);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    background-color 0.12s ease-out,
+    color 0.12s ease-out;
+}
+
+.o-opcion:hover {
+  background: var(--azul-tinte);
+  color: var(--azul-nube);
+}
+
+.o-opcion-activa {
+  background: var(--azul-tinte);
+  color: var(--azul-nube);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- usuario */
+.o-usuario {
+  position: relative;
+  display: none;
+  margin-left: auto;
+}
+
+.o-usuario-boton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--radio-boton);
+  color: #fff;
+  text-align: left;
+  transition: background-color 0.12s ease-out;
+}
+
+.o-usuario-boton:hover,
+.o-usuario.o-abierto .o-usuario-boton {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.o-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.o-usuario-txt {
+  display: none;
+  line-height: 1.2;
+}
+
+.o-usuario-nombre,
+.o-usuario-cargo {
+  display: block;
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.o-usuario-nombre {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.o-usuario-cargo {
+  font-size: 12px;
+  color: var(--sobre-azul);
+}
+
+.o-desplegable-usuario {
+  top: calc(100% + 6px);
+}
+
+.o-cuenta {
+  margin-bottom: 4px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.o-cuenta-nombre {
+  font-weight: 600;
+  color: var(--azul-noche);
+}
+
+.o-cuenta-cargo {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.o-salir {
+  color: var(--error-texto);
+}
+
+.o-salir:hover {
+  background: var(--error-fondo);
+  color: var(--error-texto);
+}
+
+.o-salir app-icono {
+  font-size: 17px;
+}
+
+.o-menu-boton {
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------------- contenido */
+.o-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 20px 12px 40px;
+}
+
+.o-main-inicio {
+  max-width: none;
+  padding: 0 0 48px;
+}
+
+/* Banda del título: continúa la barra, así barra + título son un solo marco azul noche. */
+.o-titular {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--azul-noche);
+  color: #fff;
+}
+
+.o-titular-in {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 6px 16px 22px;
+}
+
+.o-titulo {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.o-titular-franjas {
+  right: max(24px, calc((100vw - 1680px) / 2 + 40px));
+}
+
+.o-titular-franjas span {
+  width: 16px;
+}
+
+/* Franjas de página heredadas (azul con flecha y título, p. ej. planeación): se funden con la banda del título. */
+.o-main .bg-blue-800.sticky.top-0.z-40 {
+  position: relative;
+  top: auto;
+  z-index: auto;
+  margin: -20px -12px 16px;
+  padding: 0 16px 16px;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--azul-noche);
+  clip-path: inset(0 -100vmax);
+}
+
+.o-main .bg-blue-800.sticky.top-0.z-40 button:has(> .fa-arrow-left),
+.o-main .bg-blue-800.sticky.top-0.z-40 h1 {
+  display: none;
+}
+
+.o-main .bg-blue-800.sticky.top-0.z-40 p {
+  margin: 0;
+  color: var(--sobre-azul);
+  font-size: 14px;
+}
+
+/* Los encabezados fijos de página (franja azul con título) se pegan debajo de la barra, no detrás de ella.
+   Solo los de página (z-40): los encabezados de tabla fijos viven dentro de su propio contenedor con scroll. */
+.o-main .sticky.top-0.z-40 {
+  top: calc(56px + env(safe-area-inset-top));
+}
+
+.o-pie {
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linea);
+  text-align: center;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.o-vacio {
+  max-width: 560px;
+  margin: 6vh auto 0;
+}
+
+.o-boton-auto {
+  width: auto;
+}
+
+/* ---------------------------------------------------------------- inicio de oficina */
+.o-banda {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.o-banda-in {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 24px;
+}
+
+.o-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 14px;
+}
+
+.o-cifras b {
+  margin-right: 4px;
+  font-size: 17px;
+}
+
+/* Las tres franjas del corte de la nube, como en el ingreso: salen del borde derecho de la banda. */
+.o-banda-franjas {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  right: max(28px, calc((100vw - 1200px) / 2 + 40px));
+  display: none;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.o-banda-franjas span {
+  width: 22px;
+  transform: skewX(-32deg);
+  transform-origin: 0 100%;
+}
+
+.o-banda-franjas span:nth-child(1) {
+  background: var(--verde-auto);
+}
+
+.o-banda-franjas span:nth-child(2) {
+  background: var(--azul-nube);
+}
+
+.o-banda-franjas span:nth-child(3) {
+  background: var(--azul-nube);
+  opacity: 0.45;
+}
+
+.o-inicio {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 12px 0;
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.o-inicio-angosto {
+  max-width: 592px;
+}
+
+.o-inicio .m-h2-fuerte {
+  margin-bottom: 2px;
+}
+
+.o-accion-principal {
+  margin: 12px 0 8px;
+}
+
+.o-atajos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.o-atajo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-boton);
+  color: var(--tinta);
+  font-size: 14.5px;
+  font-weight: 500;
+  transition:
+    background-color 0.12s ease-out,
+    border-color 0.12s ease-out;
+}
+
+.o-atajo app-icono {
+  font-size: 18px;
+  color: var(--azul-nube);
+}
+
+.o-atajo:hover {
+  background: var(--azul-tinte);
+  border-color: #cddff0;
+  color: var(--azul-nube);
+}
+
+@media (min-width: 720px) {
+  .o-banda-in {
+    padding: 28px 24px 32px;
+  }
+
+  .o-banda-franjas {
+    display: flex;
+  }
+
+  .o-inicio {
+    padding: 20px 24px 0;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .o-inicio-angosto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .o-panel-ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- menú lateral (menos de 1280 px) */
+.o-menu-cuerpo {
+  padding-top: 8px;
+}
+
+.o-acordeon-flecha {
+  font-size: 18px;
+  color: var(--sobre-azul-2);
+  transition: transform 0.15s ease-out;
+}
+
+.o-acordeon[aria-expanded='true'] .o-acordeon-flecha {
+  transform: rotate(180deg);
+}
+
+.o-acordeon-activo {
+  font-weight: 600;
+}
+
+.o-acordeon-activo .m-menu-icono {
+  color: #fff;
+}
+
+.o-sub {
+  margin: 2px 0 8px 22px;
+  padding-left: 12px;
+  border-left: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.o-sub-seccion {
+  padding: 12px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sobre-azul-2);
+}
+
+.o-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radio-boton);
+  color: var(--sobre-azul);
+  font-size: 14.5px;
+  line-height: 1.25;
+  transition:
+    background-color 0.12s ease-out,
+    color 0.12s ease-out;
+}
+
+.o-sub-item:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #fff;
+}
+
+.o-sub-item.m-activo {
+  background: var(--azul-nube);
+  color: #fff;
+  font-weight: 600;
+}
+
+.o-sub-item.m-activo::after {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 12px;
+  margin-left: auto;
+  margin-right: 4px;
+  transform: skewX(-32deg);
+  background: repeating-linear-gradient(90deg, var(--verde-auto) 0 4px, transparent 4px 8px);
+}
+
+/* ---------------------------------------------------------------- tamaños */
+@media (min-width: 768px) {
+  .o-main {
+    padding: 24px 24px 48px;
+  }
+
+  .o-main-inicio {
+    padding: 0 0 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .o-barra-in {
+    padding: 0 16px 0 24px;
+  }
+
+  .o-nav,
+  .o-usuario {
+    display: block;
+  }
+
+  .o-menu-boton {
+    display: none;
+  }
+}
+
+@media (min-width: 1440px) {
+  .o-usuario-txt {
+    display: block;
+  }
+
+  .o-nav-item {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .o-nav-flecha,
+  .o-acordeon-flecha {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .o-titular-in {
+    padding: 8px 24px 26px;
+  }
+
+  .o-main .bg-blue-800.sticky.top-0.z-40 {
+    margin: -24px -24px 20px;
+    padding: 0 24px 18px;
+  }
+}
+
+.o-inicio-col {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 720px) {
+  .o-inicio-col {
+    gap: 16px;
+  }
+}
