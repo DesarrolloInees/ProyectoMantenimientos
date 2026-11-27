@@ -234,6 +234,8 @@
                     remision: d.numero_remision,
                     cliente: d.nombre_cliente,
                     punto: d.nombre_punto,
+                    municipio: d.municipio || "",
+                    zona: d.zona || "",
                     prev_basico: esPrevBasico,
                     prev_profundo: esPrevProfundo,
                     correctivo: esCorrectivo,
@@ -264,6 +266,8 @@
                         remision: "",
                         cliente: "",
                         punto: "",
+                        municipio: "",
+                        zona: "",
                         prev_basico: "",
                         prev_profundo: "",
                         correctivo: "",
@@ -313,6 +317,7 @@
                 let matriz = [
                     [
                         "Device_id", "Número de Remisión", "Cliente", "Nombre Punto",
+                        "Municipio", "Zona",
                         "Preventivo Básico", "Preventivo Profundo", "Correctivo", "Tarifa",
                         "Observaciones", "Delegación", "Fecha", "Técnico",
                         "Tipo de Máquina", "Tipo de Servicio", "Hora Entrada", "Hora Salida",
@@ -323,6 +328,7 @@
                 filas.forEach(f => {
                     matriz.push([
                         f.device_id, f.remision, f.cliente, f.punto,
+                        f.municipio, f.zona,
                         f.prev_basico, f.prev_profundo, f.correctivo, f.valor,
                         f.obs, f.delegacion, f.fecha, f.tecnico,
                         f.tipo_maquina, f.tipo_servicio, f.hora_entrada, f.hora_salida,
@@ -331,6 +337,11 @@
                 });
 
                 let ws = XLSX.utils.aoa_to_sheet(matriz);
+
+                // Filtros automáticos de Excel en los encabezados (permite filtrar por Zona, Municipio, etc.)
+                if (ws['!ref']) {
+                    ws['!autofilter'] = { ref: ws['!ref'] };
+                }
 
                 // ==========================================
                 // APLICAR FORMATO A HOJAS POR DELEGACIÓN
@@ -341,7 +352,7 @@
                 if (ws['!ref']) {
                     const range = XLSX.utils.decode_range(ws['!ref']);
                     const colDeviceId = 0; // Columna A
-                    const colTarifa = 7;   // Columna H (Tarifa)
+                    const colTarifa = 9;   // Columna J (Tarifa)
 
                     for (let R = range.s.r + 1; R <= range.e.r; ++R) {
                         // --- DEVICE_ID: NÚMERO REAL CON MÁSCARA DE 12 CEROS ---
@@ -372,6 +383,10 @@
                     wch: 25
                 }, {
                     wch: 25
+                }, {
+                    wch: 20
+                }, {
+                    wch: 12
                 },
                 {
                     wch: 8
@@ -425,6 +440,7 @@
             let matrizResumen = [
                 [
                     "Device_id", "Número de Remisión", "Cliente", "Nombre Punto",
+                    "Municipio", "Zona",
                     "Preventivo Básico", "Preventivo Profundo", "Correctivo", "Tarifa",
                     "Observaciones", "Delegación", "Fecha", "Técnico",
                     "Tipo de Máquina", "Tipo de Servicio", "Hora Entrada", "Hora Salida",
@@ -440,6 +456,7 @@
                 filasDel.forEach(f => {
                     matrizResumen.push([
                         f.device_id, f.remision, f.cliente, f.punto,
+                        f.municipio, f.zona,
                         f.prev_basico, f.prev_profundo, f.correctivo, f.valor,
                         f.obs, f.delegacion, f.fecha, f.tecnico,
                         f.tipo_maquina, f.tipo_servicio, f.hora_entrada, f.hora_salida,
@@ -451,20 +468,26 @@
 
             // --- LA MAGIA DE LA AUTOSUMA ---
             // Creamos una fila vacía, ponemos un texto de TOTAL y agregamos la fórmula
-            let filaTotal = ["", "", "", "", "", "", "TOTAL GENERAL:"];
+            let filaTotal = ["", "", "", "", "", "", "", "", "TOTAL GENERAL:"];
 
-            // Inyectamos la fórmula de suma nativa de Excel en la columna H (índice 7 = Tarifa)
-            filaTotal.push({ t: 'n', f: 'SUM(H2:H' + (filaActual - 1) + ')' });
+            // Inyectamos la fórmula de suma nativa de Excel en la columna J (índice 9 = Tarifa)
+            filaTotal.push({ t: 'n', f: 'SUM(J2:J' + (filaActual - 1) + ')' });
 
             // Rellenamos el resto del array para que no descuadre la tabla
-            for (let i = 8; i < 22; i++) filaTotal.push("");
+            for (let i = 10; i < 24; i++) filaTotal.push("");
 
             matrizResumen.push(filaTotal);
 
             // Convertimos la matriz en una hoja de SheetJS
             let wsResumen = XLSX.utils.aoa_to_sheet(matrizResumen);
 
-            // Le damos formato de contabilidad a la columna de Tarifas (Columna H)
+            // Filtros automáticos de Excel (excluye la fila del TOTAL GENERAL)
+            if (wsResumen['!ref']) {
+                const ultimaFilaDatos = matrizResumen.length - 1;
+                wsResumen['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(23) + ultimaFilaDatos };
+            }
+
+            // Le damos formato de contabilidad a la columna de Tarifas (Columna J)
             const formatoMoneda = '_-"$"* #,##0_-;-"$"* #,##0_-;-"$"* "-"??_-;-_-@_-';
             // ==========================================
             // APLICAR FORMATO A HOJA "RESUMEN TOTAL"
@@ -472,7 +495,7 @@
             if (wsResumen['!ref']) {
                 const rangeResumen = XLSX.utils.decode_range(wsResumen['!ref']);
                 const colDeviceId = 0; // Columna A
-                const colTarifa = 7;   // Columna H
+                const colTarifa = 9;   // Columna J
 
                 for (let R = rangeResumen.s.r + 1; R <= rangeResumen.e.r; ++R) {
                     let cellDeviceId = XLSX.utils.encode_cell({ c: colDeviceId, r: R });
@@ -495,6 +518,7 @@
             // Copiamos los mismos anchos de columna que ya tenías
             wsResumen["!cols"] = [
                 { wch: 15 }, { wch: 12 }, { wch: 25 }, { wch: 25 },
+                { wch: 20 }, { wch: 12 },
                 { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 15 },
                 { wch: 50 }, { wch: 15 }, { wch: 12 }, { wch: 20 },
                 { wch: 15 }, { wch: 20 }, { wch: 10 }, { wch: 10 },
