@@ -176,6 +176,8 @@
             return {
                 "Cliente": item.Cliente,
                 "Punto": item.Punto,
+                "Municipio": item.Municipio || 'N/A',
+                "Zona": item.Zona || 'N/A',
                 "Tipo de Máquina": item.Tipo_Maquina || 'Sin Máquina',
                 "Device ID": item.Device_ID || 'N/A',
                 "Dirección": item.Direccion
@@ -190,6 +192,8 @@
         hoja['!cols'] = [
             {wch: 25}, // Cliente
             {wch: 35}, // Punto
+            {wch: 22}, // Municipio
+            {wch: 20}, // Zona
             {wch: 20}, // Tipo de Máquina
             {wch: 15}, // Device ID
             {wch: 40}  // Dirección

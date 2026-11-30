@@ -45,11 +45,14 @@ class PuntoVerModelo
                     p.id_punto,
                     c.nombre_cliente AS 'Cliente',
                     p.nombre_punto AS 'Punto',
+                    mun.nombre_municipio AS 'Municipio',
+                    p.zona AS 'Zona',
                     tm.nombre_tipo_maquina AS 'Tipo_Maquina',
                     m.device_id AS 'Device_ID',
                     p.direccion AS 'Direccion'
                 FROM punto p
                 INNER JOIN cliente c ON p.id_cliente = c.id_cliente
+                INNER JOIN municipio mun ON p.id_municipio = mun.id_municipio
                 LEFT JOIN maquina m ON p.id_punto = m.id_punto AND m.estado = 1
                 LEFT JOIN tipo_maquina tm ON m.id_tipo_maquina = tm.id_tipo_maquina
                 WHERE p.estado = 1
