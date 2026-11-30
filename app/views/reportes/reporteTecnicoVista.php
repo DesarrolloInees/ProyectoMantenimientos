@@ -323,6 +323,10 @@ $rolActual = isset($_SESSION['nivel_acceso']) ? (int) $_SESSION['nivel_acceso'] 
     }
 
 
+    // IMPORTANTE: Los domingos NO suman meta aquí, aunque ya se trabajen.
+    // Regla: quien trabaja un domingo descansa un día entre semana (descanso
+    // compensatorio), así que la meta del período NO cambia. El domingo solo
+    // se evalúa con meta 6 en el PDF del día.
     function calcularMetaPeriodo(fechaInicio, fechaFin) {
         let meta = 0;
         let fechaActual = new Date(fechaInicio + 'T00:00:00');
@@ -332,7 +336,7 @@ $rolActual = isset($_SESSION['nivel_acceso']) ? (int) $_SESSION['nivel_acceso'] 
             let stringFecha = fechaActual.toISOString().split('T')[0];
             let diaSemana = fechaActual.getDay(); // 0: Dom, 1: Lun... 6: Sab
 
-            // Si NO es festivo y NO es domingo
+            // Solo se suma cuando el día no es festivo ni domingo (descanso compensatorio: la meta del período no aumenta)
             if (!festivosDB.includes(stringFecha) && diaSemana !== 0) {
                 if (diaSemana >= 1 && diaSemana <= 5) {
                     meta += 6; // Lunes a Viernes

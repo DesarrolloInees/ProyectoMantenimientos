@@ -211,9 +211,9 @@ class reporteTecnicoControlador
         $esSabado = ($diaNum === 6);
         $esDomingo = ($diaNum === 7);
         $esFestivo = in_array($fecha, $this->modelo->obtenerFestivos($fecha, $fecha));
-        $esNoLaboral = ($esDomingo || $esFestivo);
+        $esNoLaboral = $esFestivo; // Domingos ya se trabajan: se evalúan con meta de L-V (6). Solo festivos sin meta.
 
-        // Día hábil: 6 | Sábado: 3 | Nueva Arquitectura (por técnico): 3 (2 en sábado)
+        // Día hábil y domingo: 6 | Sábado: 3 | Nueva Arquitectura (por técnico): 3 (2 en sábado) | Festivo: sin meta
         $metaVerde = $esSabado ? 3 : 6;
         $metaAmarillo = (int)ceil($metaVerde * 2 / 3); // 6->4 | 3->2
         $metaNuevaArquitectura = $esSabado ? 2 : 3;
@@ -329,7 +329,7 @@ class reporteTecnicoControlador
         // fallidos (tono claro). El % de cumplimiento cuenta todos los servicios
         // del técnico (los fallidos cuentan como servicio realizado).
         // Reglas de meta: hábil 6 | sábado 3 | Nueva Arquitectura 3 (2 en sábado).
-        // Domingos y festivos: sin meta.
+        // Domingos: meta de lunes a viernes (6). Solo festivos: sin meta.
         $rendimiento = [];
         foreach ($resumen as $tec => $fila) {
             $servicios = array_sum($fila); // incluye fallidos

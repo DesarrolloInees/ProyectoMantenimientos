@@ -93,8 +93,8 @@
                                     </span>
                                 <?php endif; ?>
                                 <?php if ($dia['esDomingo']): ?>
-                                    <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-black uppercase">
-                                        No laborable
+                                    <span class="ml-1 px-1.5 py-0.5 rounded bg-teal-100 text-teal-700 text-[9px] font-black uppercase">
+                                        Jornada de domingo
                                     </span>
                                 <?php elseif ($dia['esSabado']): ?>
                                     <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[9px] font-black uppercase">
@@ -445,10 +445,10 @@
 
         <p class="text-[8.5px] text-slate-400 italic mt-1.5">
             (-) = Sin actividad registrada. Entrada/Salida corresponden al primer ingreso y la última salida del día.
-            Meta = servicios esperados del técnico según el día: hábil 6, sábado 3, Nueva Arquitectura
-            <?= (int)$dia['metaNuevaArquitectura'] ?> (<?= $dia['esSabado'] ? 'sábado' : 'día hábil' ?>).
+            Meta = servicios esperados del técnico según el día: hábil y domingo 6, sábado 3, Nueva Arquitectura
+            <?= (int)$dia['metaNuevaArquitectura'] ?> (<?= $dia['esSabado'] ? 'sábado' : 'día hábil o domingo' ?>).
             La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta.
-            Domingos y festivos no tienen meta. El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado).
+            Solo los festivos no tienen meta; los domingos se evalúan con la meta de lunes a viernes (quien trabaja domingo descansa un día entre semana, por eso la meta del período no aumenta). El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado).
             Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico, descontando 1 hora de almuerzo (franja 12:00–14:00).
         </p>
     </div>
