@@ -141,6 +141,15 @@
     function abrirModal(id) { /* ... */ }
     function cerrarModal() { /* ... */ }
 
+    // Helper: formatea 'YYYY-MM-DD' (o 'YYYY-MM-DD HH:MM:SS') a 'DD/MM/YYYY'.
+    // Evita mostrar basura si la fecha es NULL o '0000-00-00' en la BD.
+    function formatearFechaVisita(f) {
+        if (!f || String(f).startsWith('0000')) return '';
+        const soloFecha = String(f).split(' ')[0];
+        const partes = soloFecha.split('-');
+        return (partes.length === 3) ? partes[2] + '/' + partes[1] + '/' + partes[0] : f;
+    }
+
     // 2. FUNCIÓN PARA EXPORTAR RESPETANDO EL FILTRO
     function descargarExcelPuntos() {
         if (!datosCompletosPuntos || datosCompletosPuntos.length === 0) {
@@ -181,7 +190,8 @@
                 "Zona": item.Zona || 'N/A',
                 "Tipo de Máquina": item.Tipo_Maquina || 'Sin Máquina',
                 "Device ID": item.Device_ID || 'N/A',
-                "Dirección": item.Direccion
+                "Dirección": item.Direccion,
+                "Fecha Última Visita": formatearFechaVisita(item.Fecha_Ultima_Visita)
             };
         });
 
@@ -198,7 +208,8 @@
             {wch: 20}, // Zona
             {wch: 20}, // Tipo de Máquina
             {wch: 15}, // Device ID
-            {wch: 40}  // Dirección
+            {wch: 40}, // Dirección
+            {wch: 18}  // Fecha Última Visita
         ];
 
         XLSX.utils.book_append_sheet(libro, hoja, "Puntos de Atención");

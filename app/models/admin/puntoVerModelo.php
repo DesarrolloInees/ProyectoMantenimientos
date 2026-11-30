@@ -50,7 +50,8 @@ class PuntoVerModelo
                     p.zona AS 'Zona',
                     tm.nombre_tipo_maquina AS 'Tipo_Maquina',
                     m.device_id AS 'Device_ID',
-                    p.direccion AS 'Direccion'
+                    p.direccion AS 'Direccion',
+                    p.fecha_ultima_visita AS 'Fecha_Ultima_Visita'
                 FROM punto p
                 INNER JOIN cliente c ON p.id_cliente = c.id_cliente
                 INNER JOIN municipio mun ON p.id_municipio = mun.id_municipio
