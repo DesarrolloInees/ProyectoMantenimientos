@@ -177,6 +177,7 @@
                 "Cliente": item.Cliente,
                 "Punto": item.Punto,
                 "Municipio": item.Municipio || 'N/A',
+                "Delegación": item.Delegacion || 'N/A',
                 "Zona": item.Zona || 'N/A',
                 "Tipo de Máquina": item.Tipo_Maquina || 'Sin Máquina',
                 "Device ID": item.Device_ID || 'N/A',
@@ -193,6 +194,7 @@
             {wch: 25}, // Cliente
             {wch: 35}, // Punto
             {wch: 22}, // Municipio
+            {wch: 22}, // Delegación
             {wch: 20}, // Zona
             {wch: 20}, // Tipo de Máquina
             {wch: 15}, // Device ID
