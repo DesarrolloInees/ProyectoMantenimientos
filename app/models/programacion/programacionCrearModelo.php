@@ -256,7 +256,8 @@ class programacionCrearModelo
             3 => 'miercoles',
             4 => 'jueves',
             5 => 'viernes',
-            6 => 'sabado'
+            6 => 'sabado',
+            7 => 'domingo'
         ];
 
         // Obtener todos los puntos (Caché inicial)

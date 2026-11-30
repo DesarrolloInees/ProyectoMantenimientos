@@ -433,7 +433,8 @@
                                     'miercoles' => ['color' => 'yellow', 'bg' => 'bg-yellow-50', 'border' => 'border-yellow-300'],
                                     'jueves' => ['color' => 'orange', 'bg' => 'bg-orange-50', 'border' => 'border-orange-300'],
                                     'viernes' => ['color' => 'red', 'bg' => 'bg-red-50', 'border' => 'border-red-300'],
-                                    'sabado' => ['color' => 'purple', 'bg' => 'bg-purple-50', 'border' => 'border-purple-300']
+                                    'sabado' => ['color' => 'purple', 'bg' => 'bg-purple-50', 'border' => 'border-purple-300'],
+                                    'domingo' => ['color' => 'pink', 'bg' => 'bg-pink-50', 'border' => 'border-pink-300']
                                 ];
                                 foreach ($diasConfig as $dia => $config):
                                     ?>

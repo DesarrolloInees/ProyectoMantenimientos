@@ -5,7 +5,7 @@
  * los puntos a visitar mediante un modal interactivo.
  */
 (function () {
-    const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 
     // Estado en memoria de los puntos seleccionados por cada día
     const puntosSeleccionadosPorDia = {
@@ -14,7 +14,8 @@
         miercoles: [],
         jueves: [],
         viernes: [],
-        sabado: []
+        sabado: [],
+        domingo: []
     };
 
     let diaActualModal = null;

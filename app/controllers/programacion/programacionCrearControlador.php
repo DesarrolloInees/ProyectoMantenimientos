@@ -129,7 +129,7 @@ class programacionCrearControlador
             $errores[] = "Debe ingresar el número de semanas a programar.";
         }
 
-        $diasSemana = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+        $diasSemana = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
         $hayConfiguracion = false;
 
         foreach ($diasSemana as $dia) {
@@ -174,7 +174,8 @@ class programacionCrearControlador
                     'miercoles' => 2,
                     'jueves' => 3,
                     'viernes' => 4,
-                    'sabado' => 5
+                    'sabado' => 5,
+                    'domingo' => 6
                 ];
 
                 $todosIdsPuntos = [];
