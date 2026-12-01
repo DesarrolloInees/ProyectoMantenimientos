@@ -4,6 +4,8 @@ La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: 42 tablas y 55
 
 > Este documento se generó leyendo `information_schema` de la base local. Las cantidades de filas son aproximadas (estimación de InnoDB) y sirven solo como referencia de tamaño. Para regenerarlo después de un cambio de esquema, ver la sección [Regenerar este documento](#regenerar-este-documento).
 
+> **Diagrama editable en draw.io**: [diagrama-entidad-relacion.drawio](diagrama-entidad-relacion.drawio) (modelo completo y una página por dominio, con todas las columnas, llaves y relaciones; las relaciones por convención sin llave foránea van punteadas). Se abre con draw.io / diagrams.net o con la extensión *Draw.io Integration* de VS Code. Se regenera con `python herramientas/generar-diagrama-er.py`.
+
 ## Contenido
 
 - [Diagrama entidad-relación general](#diagrama-entidad-relación-general)
@@ -95,6 +97,7 @@ erDiagram
         varchar codigo_cliente UK
         varchar nombre_cliente
         tinyint estado
+        tinyint prioridad_programacion
     }
     PUNTO {
         int id_punto PK
@@ -131,6 +134,7 @@ erDiagram
         varchar nombre_tipo_maquina UK
         tinyint estado
         int frecuencia_base_dias
+        tinyint prioridad_programacion
     }
     ESTADO_MAQUINA {
         int id_estado PK
@@ -558,7 +562,7 @@ Por cada tabla: columnas en orden, tipo, si admite nulos, llave (PK primaria, FK
 
 #### `cliente`
 
-Filas aproximadas: 332.
+Filas aproximadas: 336.
 Referenciada por: `monitoreo_motorizados_live.id_cliente`, `ordenes_servicio.id_cliente`, `punto.id_cliente`, `registro_horas_extra.id_cliente`.
 Restricciones únicas: (codigo_cliente).
 
@@ -568,10 +572,11 @@ Restricciones únicas: (codigo_cliente).
 | `codigo_cliente` | varchar(15) | sí | UNI | NULL | código de identificación del cliente que proviene de la base de datos de Prosegur |
 | `nombre_cliente` | varchar(150) | no |  |  | Nombre del cliente que proviene de la base de datos de Prosegur |
 | `estado` | tinyint(4) | sí |  | 1 | 1: Activo, 0: Inactivo |
+| `prioridad_programacion` | tinyint(3) unsigned | sí |  | NULL | Jerarquía para programación: 1=Super VIP, 2=VIP... NULL=al final |
 
 #### `punto`
 
-Filas aproximadas: 4394.
+Filas aproximadas: 4451.
 Referencia a: `id_cliente` → `cliente.id_cliente`, `id_delegacion` → `delegacion.id_delegacion`, `id_modalidad` → `modalidad_operativa.id_modalidad`, `id_municipio` → `municipio.id_municipio`, `id_ultimo_tipo_mantenimiento` → `tipo_mantenimiento.id_tipo_mantenimiento`.
 Referenciada por: `facturas_parqueadero.id_punto`, `maquina.id_punto`, `monitoreo_motorizados_live.id_punto`, `ordenes_servicio.id_punto`, `registro_horas_extra.id_punto`.
 
@@ -598,7 +603,7 @@ Referenciada por: `facturas_parqueadero.id_punto`, `maquina.id_punto`, `monitore
 
 #### `maquina`
 
-Filas aproximadas: 4378.
+Filas aproximadas: 4405.
 Referencia a: `id_punto` → `punto.id_punto`, `id_tipo_maquina` → `tipo_maquina.id_tipo_maquina`.
 Referenciada por: `ordenes_servicio.id_maquina`.
 Restricciones únicas: (device_id).
@@ -616,7 +621,7 @@ Restricciones únicas: (device_id).
 
 #### `tipo_maquina`
 
-Filas aproximadas: 23.
+Filas aproximadas: 25.
 Referenciada por: `instalaciones_desinstalaciones.id_tipo_maquina`, `maquina.id_tipo_maquina`, `tarifa.id_tipo_maquina`.
 Restricciones únicas: (nombre_tipo_maquina).
 
@@ -626,6 +631,7 @@ Restricciones únicas: (nombre_tipo_maquina).
 | `nombre_tipo_maquina` | varchar(40) | no | UNI |  | Nombre del tipo de máquina |
 | `estado` | tinyint(4) | sí |  | 1 | estado 1 = Activo 0 = Desactivado (Borrado Lógico) |
 | `frecuencia_base_dias` | int(11) | sí |  | NULL | 30=Mensual, 60=Bimestral, 90=Trimestral |
+| `prioridad_programacion` | tinyint(3) unsigned | sí |  | NULL | Orden técnico: SDM-500=10, EDS=11-30, D1/ARA/PlanB=40, OXXO/BBI=50. NULL=al final |
 
 #### `estado_maquina`
 
@@ -651,7 +657,7 @@ Restricciones únicas: (nombre_delegacion).
 
 #### `municipio`
 
-Filas aproximadas: 338.
+Filas aproximadas: 366.
 Referencia a: `id_delegacion` → `delegacion.id_delegacion`.
 Referenciada por: `punto.id_municipio`.
 
@@ -676,7 +682,7 @@ Referenciada por: `ordenes_servicio.id_modalidad`, `punto.id_modalidad`, `tarifa
 
 #### `ordenes_servicio`
 
-Filas aproximadas: 11857.
+Filas aproximadas: 13148.
 Referencia a: `id_calificacion` → `calificacion_servicio.id_calificacion`, `id_cliente` → `cliente.id_cliente`, `id_estado_maquina` → `estado_maquina.id_estado`, `id_maquina` → `maquina.id_maquina`, `id_modalidad` → `modalidad_operativa.id_modalidad`, `id_punto` → `punto.id_punto`, `id_tecnico` → `tecnico.id_tecnico`, `id_tipo_mantenimiento` → `tipo_mantenimiento.id_tipo_mantenimiento`.
 Referenciada por: `control_remisiones.id_orden_servicio`, `evidencia_servicio.id_orden_servicio`, `ordenes_servicio_complemento.id_orden_servicio`, `orden_servicio_novedad.id_orden_servicio`, `orden_servicio_repuesto.id_orden_servicio`.
 Restricciones únicas: (id_tecnico,numero_remision).
@@ -711,7 +717,7 @@ Restricciones únicas: (id_tecnico,numero_remision).
 
 #### `ordenes_servicio_complemento`
 
-Filas aproximadas: 3165.
+Filas aproximadas: 4227.
 Referencia a: `id_estado_inicial` → `estado_maquina.id_estado`, `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -734,7 +740,7 @@ Referencia a: `id_estado_inicial` → `estado_maquina.id_estado`, `id_orden_serv
 
 #### `evidencia_servicio`
 
-Filas aproximadas: 32284.
+Filas aproximadas: 44069.
 Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -747,7 +753,7 @@ Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`.
 
 #### `orden_servicio_novedad`
 
-Filas aproximadas: 2713.
+Filas aproximadas: 3029.
 Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`, `id_tipo_novedad` → `tipo_novedad.id_tipo_novedad`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -768,7 +774,7 @@ Referenciada por: `orden_servicio_novedad.id_tipo_novedad`.
 
 #### `orden_servicio_repuesto`
 
-Filas aproximadas: 2416.
+Filas aproximadas: 2597.
 Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`, `id_repuesto` → `repuesto.id_repuesto`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -845,7 +851,7 @@ Referenciada por: `control_remisiones.id_tecnico`, `costos_operativos.id_tecnico
 
 #### `turno_tecnico`
 
-Filas aproximadas: 322.
+Filas aproximadas: 512.
 Referencia a: `id_tecnico` → `tecnico.id_tecnico`.
 Restricciones únicas: (id_tecnico,fecha).
 
@@ -884,7 +890,7 @@ Referencia a: `id_cliente` → `cliente.id_cliente`, `id_punto` → `punto.id_pu
 
 #### `registro_horas_extra`
 
-Filas aproximadas: 372.
+Filas aproximadas: 519.
 Referencia a: `id_cliente` → `cliente.id_cliente`, `id_estado_aprobacion` → `estados_aprobacion_he.id_estado`, `id_punto` → `punto.id_punto`, `id_tecnico` → `tecnico.id_tecnico`.
 Referenciada por: `evidencia_horas_extra.id_registro_he`.
 
@@ -905,7 +911,7 @@ Referenciada por: `evidencia_horas_extra.id_registro_he`.
 
 #### `evidencia_horas_extra`
 
-Filas aproximadas: 539.
+Filas aproximadas: 728.
 Referencia a: `id_registro_he` → `registro_horas_extra.id_registro_he`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -927,7 +933,7 @@ Referenciada por: `registro_horas_extra.id_estado_aprobacion`.
 
 #### `facturas_parqueadero`
 
-Filas aproximadas: 50.
+Filas aproximadas: 59.
 Referencia a: `id_punto` → `punto.id_punto`, `id_tecnico` → `tecnico.id_tecnico`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -948,7 +954,7 @@ Referencia a: `id_punto` → `punto.id_punto`, `id_tecnico` → `tecnico.id_tecn
 
 #### `repuesto`
 
-Filas aproximadas: 387.
+Filas aproximadas: 394.
 Referenciada por: `inventario_tecnico.id_repuesto`, `orden_servicio_repuesto.id_repuesto`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -962,7 +968,7 @@ Referenciada por: `inventario_tecnico.id_repuesto`, `orden_servicio_repuesto.id_
 
 #### `inventario_tecnico`
 
-Filas aproximadas: 858.
+Filas aproximadas: 954.
 Referencia a: `id_repuesto` → `repuesto.id_repuesto`, `id_tecnico` → `tecnico.id_tecnico`.
 Restricciones únicas: (id_tecnico,id_repuesto).
 
@@ -977,7 +983,7 @@ Restricciones únicas: (id_tecnico,id_repuesto).
 
 #### `control_remisiones`
 
-Filas aproximadas: 15746.
+Filas aproximadas: 16739.
 Referencia a: `id_estado` → `estados_remision.id_estado`, `id_instalacion` → `instalaciones_desinstalaciones.id_instalacion`, `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`, `id_tecnico` → `tecnico.id_tecnico`.
 Referenciada por: `instalaciones_desinstalaciones.id_control_remision`.
 Restricciones únicas: (id_tecnico,numero_remision).
@@ -1127,7 +1133,7 @@ Filas aproximadas: 0.
 
 #### `usuarios`
 
-Filas aproximadas: 35.
+Filas aproximadas: 37.
 Referencia a: `nivel_acceso` → `tipousuario.idTipoUsuario`.
 Referenciada por: `costos_operativos.id_usuario`, `login.usuario_id`, `tecnico.usuario_id`.
 
@@ -1159,7 +1165,7 @@ Referenciada por: `rol_permisos.rol_id`, `usuarios.nivel_acceso`.
 
 #### `rutas`
 
-Filas aproximadas: 146.
+Filas aproximadas: 147.
 Referenciada por: `rol_permisos.ruta_id`.
 Restricciones únicas: (nombre_ruta).
 
@@ -1184,7 +1190,7 @@ Referencia a: `rol_id` → `tipousuario.idTipoUsuario`, `ruta_id` → `rutas.id_
 
 #### `login`
 
-Filas aproximadas: 6208.
+Filas aproximadas: 8029.
 Referencia a: `usuario_id` → `usuarios.usuario_id`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |

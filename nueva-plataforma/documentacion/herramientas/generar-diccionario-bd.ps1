@@ -53,6 +53,8 @@ L "La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: $($todas.Co
 L ''
 L '> Este documento se generó leyendo `information_schema` de la base local. Las cantidades de filas son aproximadas (estimación de InnoDB) y sirven solo como referencia de tamaño. Para regenerarlo después de un cambio de esquema, ver la sección [Regenerar este documento](#regenerar-este-documento).'
 L ''
+L '> **Diagrama editable en draw.io**: [diagrama-entidad-relacion.drawio](diagrama-entidad-relacion.drawio) (modelo completo y una página por dominio, con todas las columnas, llaves y relaciones; las relaciones por convención sin llave foránea van punteadas). Se abre con draw.io / diagrams.net o con la extensión *Draw.io Integration* de VS Code. Se regenera con `python herramientas/generar-diagrama-er.py`.'
+L ''
 L '## Contenido'
 L ''
 L '- [Diagrama entidad-relación general](#diagrama-entidad-relación-general)'

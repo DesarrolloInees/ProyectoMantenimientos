@@ -107,7 +107,7 @@ Para registrar una página **nueva** ver [10-manual-de-cambios.md → Agregar un
 
 ## Matriz de permisos
 
-Generada desde la base de datos: 146 páginas registradas en `rutas`. ✔ = el rol tiene la página en `rol_permisos`; ★ = el rol 1 la ve por ser administrador aunque no tenga fila. Las páginas inactivas no las ve nadie.
+Generada desde la base de datos: 147 páginas registradas en `rutas`. ✔ = el rol tiene la página en `rol_permisos`; ★ = el rol 1 la ve por ser administrador aunque no tenga fila. Las páginas inactivas no las ve nadie.
 
 | Página | Estado | 1 SuperUsuario | 2 Auxiliar | 3 Técnico | 4 Prosegur | 5 Supervisor Motorizados | Descripción |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -207,6 +207,7 @@ Generada desde la base de datos: 146 páginas registradas en `rutas`. ✔ = el r
 | `reporteRepuestos` | activo | ★ |  |  |  |  | Módulo encargado de Hacer el Reporte de los Repuestos PDF  |
 | `reporteTarifas` | activo | ★ |  |  |  |  | Módulo encargado de Hacer el Reporte de las Tarifas de las Máquinas |
 | `reporteTecnico` | activo | ★ |  | ✔ |  | ✔ | Reporte de los servicios hechos por tecnico |
+| `reporteTiposDia` | activo | ★ |  |  |  |  | Reporte diario de técnicos por tipo de servicio  |
 | `reporteTrazabilidad` | activo | ★ |  |  |  |  | Módulo encargado de Trazabilidad de repuestos suministrados (Excel 2 hojas) |
 | `repuestoCrear` | activo | ★ |  |  |  | ✔ | Formulario de Creación de Repuestos |
 | `repuestoEditar` | activo | ★ |  |  |  | ✔ | Edita los Repuestos Registrados en la Base de Datos |
