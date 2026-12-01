@@ -78,6 +78,7 @@ public class ReporteTecnicoController {
                     os.hora_salida,
                     os.valor_servicio,
                     os.actividades_realizadas,
+                    os.soporte_remoto,
                     t.nombre_tecnico,
                     c.nombre_cliente,
                     p.nombre_punto,
@@ -108,6 +109,7 @@ public class ReporteTecnicoController {
                     TIME(cr.fecha_uso) AS hora_salida,
                     0 AS valor_servicio,
                     er.nombre_estado AS actividades_realizadas,
+                    '' AS soporte_remoto,
                     t.nombre_tecnico,
                     'SIN CLIENTE (REMISIÓN)' AS nombre_cliente,
                     'N/A' AS nombre_punto,
@@ -252,7 +254,9 @@ public class ReporteTecnicoController {
         int dow = fd.getDayOfWeek().getValue();
         boolean esSabado = dow == 6, esDomingo = dow == 7;
         boolean esFestivo = festivos(fecha, fecha).contains(fecha);
-        boolean esNoLaboral = esDomingo || esFestivo;
+        // V-11.07: los domingos ya se trabajan y se evalúan con la meta de L-V (6). Solo los festivos van sin meta.
+        boolean esNoLaboral = esFestivo;
+        // Día hábil y domingo: 6 | Sábado: 3 | Nueva Arquitectura (por técnico): 3 (2 en sábado) | Festivo: sin meta
         int metaVerde = esSabado ? 3 : 6;
         int metaAmarillo = (int) Math.ceil(metaVerde * 2 / 3.0);
         int metaNA = esSabado ? 2 : 3;
@@ -339,20 +343,23 @@ public class ReporteTecnicoController {
                 meta = metaVerde;
                 metaAm = metaAmarillo;
             }
-            double pct = meta > 0 ? (sinF / (double) meta) * 100 : 0;
+            // V-11.04: el % mostrado cuenta TODOS los servicios del técnico (los fallidos cuentan como servicio realizado)
+            double pct = meta > 0 ? (servicios / (double) meta) * 100 : 0;
+            // La barra conserva el desglose: sólido = servicios sin fallidos, claro = fallidos
+            double pctSolido = meta > 0 ? (sinF / (double) meta) * 100 : 0;
             double pctF = meta > 0 ? (fall / (double) meta) * 100 : 0;
-            double solido = Math.min(pct, 100);
+            double solido = Math.min(pctSolido, 100);
             double anchoF = Math.min(Math.max(0, 100 - solido), pctF);
             String color, txt, sem;
             if (meta <= 0) {
                 color = "bg-slate-300";
                 txt = "text-slate-500";
                 sem = "Sin meta";
-            } else if (sinF >= meta) {
+            } else if (servicios >= meta) {
                 color = "bg-emerald-500";
                 txt = "text-emerald-700";
                 sem = "Cumple meta";
-            } else if (sinF >= metaAm) {
+            } else if (servicios >= metaAm) {
                 color = "bg-amber-400";
                 txt = "text-amber-700";
                 sem = "Por debajo";

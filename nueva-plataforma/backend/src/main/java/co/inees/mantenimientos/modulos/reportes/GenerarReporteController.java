@@ -185,6 +185,15 @@ public class GenerarReporteController {
         }
         d.put("matrizPuntosTipo", matrizPuntos);
 
+        // Novedades de los servicios fallidos por punto (V-11.04: top 3 junto a cada punto crítico del PDF)
+        Map<Integer, List<Map<String, Object>>> novedadesPorPuntoFallido = new LinkedHashMap<>();
+        for (var n : modelo.getNovedadesDePuntosFallidos(inicio, fin)) {
+            int idPunto = Conv.toInt(n.get("id_punto"));
+            if (idPunto <= 0) continue;
+            novedadesPorPuntoFallido.computeIfAbsent(idPunto, k -> new ArrayList<>())
+                    .add(Excel.fila("nombre", n.get("nombre_novedad"), "total", Conv.toInt(n.get("total"))));
+        }
+
         // Puntos fallidos por delegación (ksort)
         Map<String, Map<String, Object>> pf = new TreeMap<>();
         for (var r : modelo.getPuntosConMasFallidos(inicio, fin)) {
@@ -195,7 +204,9 @@ public class GenerarReporteController {
             });
             @SuppressWarnings("unchecked")
             var items = (List<Map<String, Object>>) g.get("items");
-            items.add(Excel.fila("nombre", r.get("nombre_punto"), "cantidad", r.get("total_fallidos")));
+            List<Map<String, Object>> novs = novedadesPorPuntoFallido.getOrDefault(Conv.toInt(r.get("id_punto")), List.of());
+            items.add(Excel.fila("nombre", r.get("nombre_punto"), "cantidad", r.get("total_fallidos"),
+                    "novedades", new ArrayList<>(novs.subList(0, Math.min(3, novs.size())))));
             g.put("total_zona", Conv.toLong(g.get("total_zona")) + Conv.toLong(r.get("total_fallidos")));
         }
         d.put("puntosFallidosPorDelegacion", new ArrayList<>(pf.values()));

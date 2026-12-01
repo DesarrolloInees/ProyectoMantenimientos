@@ -6,12 +6,15 @@ import { Api } from '../../core/api';
 
 const ENCABEZADOS = [
   'Device_id', 'Número de Remisión', 'Cliente', 'Nombre Punto',
+  'Municipio', 'Zona',
   'Preventivo Básico', 'Preventivo Profundo', 'Correctivo', 'Tarifa',
   'Observaciones', 'Delegación', 'Fecha', 'Técnico',
   'Tipo de Máquina', 'Tipo de Servicio', 'Hora Entrada', 'Hora Salida',
   'Duración', 'Desplazamiento', 'Repuestos', 'Estado', 'Calificación', 'Modalidad'
 ];
-const ANCHOS = [15, 12, 25, 25, 8, 8, 8, 15, 50, 15, 12, 20, 15, 20, 10, 10, 10, 12, 30, 15, 15, 15].map((wch) => ({ wch }));
+const ANCHOS = [15, 12, 25, 25, 20, 12, 8, 8, 8, 15, 50, 15, 12, 20, 15, 20, 10, 10, 10, 12, 30, 15, 15, 15].map((wch) => ({ wch }));
+/** Índice de la columna Tarifa (J) desde que se agregaron Municipio y Zona (V-11.05). */
+const COL_TARIFA = 9;
 const FORMATO_MONEDA = '_-"$"* #,##0_-;-"$"* #,##0_-;-"$"* "-"??_-;-_-@_-';
 
 function fechaLocal(d: Date) {
@@ -141,7 +144,7 @@ export class OrdenReporte {
         ws[cd].v = limpio !== '' ? Number(limpio) : 0;
         ws[cd].z = '000000000000';
       }
-      const ct = XLSX.utils.encode_cell({ c: 7, r: R });
+      const ct = XLSX.utils.encode_cell({ c: COL_TARIFA, r: R });
       if (rellenarTarifa) {
         if (!ws[ct]) ws[ct] = { t: 'n', v: 0 };
         ws[ct].t = 'n';
@@ -182,13 +185,16 @@ export class OrdenReporte {
 
       porDel[del].push([
         d.device_id, d.numero_remision, d.nombre_cliente, d.nombre_punto,
+        d.municipio || '', d.zona || '',
         basico, profundo, correctivo, valorServicio,
         d.que_se_hizo, del, d.fecha_visita, d.nombre_tecnico,
         d.nombre_tipo_maquina, d.txt_servicio, d.hora_entrada, d.hora_salida,
         duracion, desplazamiento, d.repuestos_texto, d.estado_maquina, d.nombre_calificacion, d.tipo_zona
       ]);
       if (valorViaticos > 0) {
-        viaticoPendiente = ['', '', '', '', '', '', '', valorViaticos, 'TARIFA ADICIONAL POR DÍA', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+        viaticoPendiente = ENCABEZADOS.map(() => '') as any[];
+        viaticoPendiente[COL_TARIFA] = valorViaticos;
+        viaticoPendiente[COL_TARIFA + 1] = 'TARIFA ADICIONAL POR DÍA';
       }
       const sig = datos[index + 1];
       const cerrar = !sig || sig.fecha_visita !== d.fecha_visita || sig.nombre_tecnico !== d.nombre_tecnico || (sig.delegacion || 'SIN ASIGNAR') !== del;
@@ -200,6 +206,8 @@ export class OrdenReporte {
 
     for (const del in porDel) {
       const ws = XLSX.utils.aoa_to_sheet([ENCABEZADOS, ...porDel[del]]);
+      // Filtros automáticos en los encabezados (permite filtrar por Zona, Municipio, etc.)
+      if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
       this.formatearHoja(ws, true);
       ws['!cols'] = ANCHOS;
       const nombre = del.replace(/[:\\/?*\[\]]/g, '').substring(0, 30) || 'Data';
@@ -214,10 +222,14 @@ export class OrdenReporte {
         filaActual++;
       });
     }
-    const total: any[] = ['', '', '', '', '', '', 'TOTAL GENERAL:', { t: 'n', f: 'SUM(H2:H' + (filaActual - 1) + ')' }];
-    for (let i = 8; i < 22; i++) total.push('');
+    const colTarifa = XLSX.utils.encode_col(COL_TARIFA);
+    const total: any[] = ENCABEZADOS.map(() => '');
+    total[COL_TARIFA - 1] = 'TOTAL GENERAL:';
+    total[COL_TARIFA] = { t: 'n', f: `SUM(${colTarifa}2:${colTarifa}${filaActual - 1})` };
     resumen.push(total);
     const wsR = XLSX.utils.aoa_to_sheet(resumen);
+    // Filtros automáticos (sin incluir la fila del TOTAL GENERAL)
+    if (wsR['!ref']) wsR['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(ENCABEZADOS.length - 1) + (resumen.length - 1) };
     this.formatearHoja(wsR, false);
     wsR['!cols'] = ANCHOS;
     XLSX.utils.book_append_sheet(wb, wsR, 'RESUMEN TOTAL');

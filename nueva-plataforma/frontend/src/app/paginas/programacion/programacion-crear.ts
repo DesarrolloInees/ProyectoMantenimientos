@@ -3,14 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 
-const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+// Desde V-11.09 también se programa el domingo.
+const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 const DIAS_CONFIG: Record<string, { color: string; bg: string; border: string; icono: string }> = {
   lunes: { color: 'blue', bg: 'bg-blue-50', border: 'border-blue-300', icono: 'text-blue-600' },
   martes: { color: 'green', bg: 'bg-green-50', border: 'border-green-300', icono: 'text-green-600' },
   miercoles: { color: 'yellow', bg: 'bg-yellow-50', border: 'border-yellow-300', icono: 'text-yellow-600' },
   jueves: { color: 'orange', bg: 'bg-orange-50', border: 'border-orange-300', icono: 'text-orange-600' },
   viernes: { color: 'red', bg: 'bg-red-50', border: 'border-red-300', icono: 'text-red-600' },
-  sabado: { color: 'purple', bg: 'bg-purple-50', border: 'border-purple-300', icono: 'text-purple-600' }
+  sabado: { color: 'purple', bg: 'bg-purple-50', border: 'border-purple-300', icono: 'text-purple-600' },
+  domingo: { color: 'pink', bg: 'bg-pink-50', border: 'border-pink-300', icono: 'text-pink-600' }
 };
 const NOMBRES_DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];

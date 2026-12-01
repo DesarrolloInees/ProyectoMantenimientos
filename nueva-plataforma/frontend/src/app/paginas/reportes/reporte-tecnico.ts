@@ -198,6 +198,9 @@ export class ReporteTecnico implements OnInit {
     return r;
   }
 
+  // Los domingos NO suman meta aquí aunque ya se trabajen (V-11.07): quien trabaja un domingo
+  // descansa un día entre semana, así que la meta del período no cambia. El domingo solo se
+  // evalúa con meta 6 en el PDF del día.
   private metaPeriodo(ini: string, fin: string) {
     let meta = 0;
     const a = new Date(ini + 'T00:00:00'),

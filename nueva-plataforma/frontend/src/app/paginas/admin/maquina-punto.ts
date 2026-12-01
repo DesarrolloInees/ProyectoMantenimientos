@@ -222,6 +222,13 @@ export class MaquinaForm implements OnInit {
   }
 }
 
+/** 'YYYY-MM-DD' (o con hora) -> 'DD/MM/YYYY'; vacío si es NULL o '0000-00-00'. */
+function fechaVisitaExcel(f: any): string {
+  if (!f || String(f).startsWith('0000')) return '';
+  const partes = String(f).split(' ')[0].split('-');
+  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(f);
+}
+
 /** Port de puntoVerVista.php (con exportación Excel respetando el filtro) */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -323,13 +330,18 @@ export class PuntoVer implements OnInit {
       .map((i) => ({
         Cliente: i.Cliente,
         Punto: i.Punto,
+        Municipio: i.Municipio || 'N/A',
+        Delegación: i.Delegacion || 'N/A',
+        Zona: i.Zona || 'N/A',
         'Tipo de Máquina': i.Tipo_Maquina || 'Sin Máquina',
         'Device ID': i.Device_ID || 'N/A',
-        Dirección: i.Direccion
+        Dirección: i.Direccion,
+        'Fecha Última Visita': fechaVisitaExcel(i.Fecha_Ultima_Visita)
       }));
     const hoja = XLSX.utils.json_to_sheet(data);
     const libro = XLSX.utils.book_new();
-    hoja['!cols'] = [{ wch: 25 }, { wch: 35 }, { wch: 20 }, { wch: 15 }, { wch: 40 }];
+    // Cliente, Punto, Municipio, Delegación, Zona, Tipo de Máquina, Device ID, Dirección, Fecha Última Visita
+    hoja['!cols'] = [{ wch: 25 }, { wch: 35 }, { wch: 22 }, { wch: 22 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 40 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(libro, hoja, 'Puntos de Atención');
     const hoy = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     XLSX.writeFile(libro, `Reporte_Puntos_${hoy}.xlsx`);

@@ -31,6 +31,7 @@ import co.inees.mantenimientos.core.Db;
 import co.inees.mantenimientos.core.Descarga;
 import co.inees.mantenimientos.core.Excel;
 import co.inees.mantenimientos.core.F;
+import co.inees.mantenimientos.core.FormatoHorasExtra;
 import co.inees.mantenimientos.core.Pdf;
 import co.inees.mantenimientos.core.PdfMarca;
 import co.inees.mantenimientos.core.Req;
@@ -469,7 +470,7 @@ public class HoraExtraController {
                     .append("</td><td><span class=\"tecnico\">").append(Conv.h(r.get("nombre_tecnico"))).append("</span></td><td><strong>")
                     .append(Conv.h(r.get("nombre_punto"))).append("</strong><span class=\"cliente-detalle\">").append(Conv.h(r.get("nombre_cliente")))
                     .append("</span></td><td><span class=\"horario\">").append(hm(r.get("hora_inicio"))).append(" – ").append(hm(r.get("hora_fin")))
-                    .append("</span></td><td style=\"text-align: center;\"><span class=\"horas\">").append(String.format(java.util.Locale.US, "%,.2f", Conv.toDouble(r.get("total_horas"))))
+                    .append("</span></td><td style=\"text-align: center;\"><span class=\"horas\">").append(FormatoHorasExtra.decimalASexagesimal(r.get("total_horas")))
                     .append("</span></td><td><span class=\"justificacion\">").append(Conv.h(r.get("justificacion_tecnico"))).append("</span>");
             List<String> fotos = new ArrayList<>();
             if (!Conv.empty(r.get("rutas_fotos"))) {
@@ -494,7 +495,7 @@ public class HoraExtraController {
             h.append("</td><td style=\"text-align: center;\"><span class=\"badge ").append(b).append("\">").append(Conv.h(est)).append("</span></td></tr>");
         }
         h.append("</tbody></table></div><div class=\"total-box\"><span class=\"label\">" + marca.icono("chart-column") + " Total Horas Registradas en el período</span><span class=\"value\">")
-                .append(String.format(java.util.Locale.US, "%,.2f", suma)).append(" <small>hrs</small></span></div></body></html>");
+                .append(FormatoHorasExtra.decimalASexagesimal(suma)).append(" <small>hrs</small></span></div></body></html>");
         try {
             byte[] b = pdf.generar(h.toString());
             return Descarga.pdf(b, "Reporte_Horas_Extra_" + fi + "_al_" + ff + ".pdf", true);
@@ -566,7 +567,7 @@ public class HoraExtraController {
             x.setTexto("C" + fila, hm(r.get("hora_inicio")));
             x.setTexto("D" + fila, hm(r.get("hora_fin")));
             x.setTexto("E" + fila, r.get("nombre_punto"));
-            x.setTexto("F" + fila, String.format(java.util.Locale.US, "%,.2f", Conv.toDouble(r.get("total_horas"))));
+            x.setTexto("F" + fila, FormatoHorasExtra.decimalASexagesimal(r.get("total_horas")));
             x.setTexto("G" + fila, "Cliente: " + Conv.str(r.get("nombre_cliente")) + " - Detalle: " + Conv.str(r.get("justificacion_tecnico")));
             x.estilo("G" + fila, Excel.E.of().wrap().v("top"));
             if (!Conv.empty(r.get("rutas_fotos"))) {
@@ -608,7 +609,7 @@ public class HoraExtraController {
         x.set("A" + t1, "_______________________          _______________________          _______________________\nFIRMA FUNCIONARIO                          FIRMA JEFE                            FIRMA SUPERVISOR");
         x.estilo("A" + t1, Excel.E.of().wrap().v("bottom").h("center").bold());
         x.merge("G" + t1 + ":H" + t1).set("G" + t1, "TOTAL DOMINICALES:").setTexto("I" + t1, "0.00");
-        x.merge("G" + t2 + ":H" + t2).set("G" + t2, "TOTAL ORDINARIAS:").setTexto("I" + t2, String.format(java.util.Locale.US, "%,.2f", total));
+        x.merge("G" + t2 + ":H" + t2).set("G" + t2, "TOTAL ORDINARIAS:").setTexto("I" + t2, FormatoHorasExtra.decimalASexagesimal(total));
         x.merge("G" + t3 + ":H" + t3).set("G" + t3, "TOTAL CON RECARGO NOCT:").setTexto("I" + t3, "0.00");
         x.estilo("G" + t1 + ":H" + t3, Excel.E.of().bold().fill("F1F5F9"));
         x.estilo("I" + t1 + ":I" + t3, Excel.E.of().h("right").bold());

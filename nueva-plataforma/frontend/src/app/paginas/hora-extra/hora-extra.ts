@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe, Location } from '@angular/common';
+import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -14,6 +14,18 @@ function dmy(f: any) {
 }
 function hm(t: any) {
   return String(t ?? '').substring(0, 5);
+}
+/** Minutos -> "H.MM" (horas.minutos, base 60). */
+function minutosATexto(minutosTotales: number) {
+  const m = Math.max(0, Math.round(minutosTotales));
+  return Math.floor(m / 60) + '.' + String(m % 60).padStart(2, '0');
+}
+/**
+ * Port de FormatoHorasExtra (V-11.02): total_horas se guarda en decimal (2.75 = 2 h 45 min)
+ * pero se muestra en sexagesimal "H.MM" (2.75 -> "2.45").
+ */
+function horasDecimalATexto(valor: any) {
+  return minutosATexto((parseFloat(valor) || 0) * 60);
 }
 function hora12(t: any) {
   const [h0, m] = String(t ?? '').split(':').map(Number);
@@ -122,13 +134,12 @@ export class HoraExtraCrear implements OnInit {
     this.location.back();
   }
   totalTexto() {
-    if (!this.f.hora_inicio || !this.f.hora_fin) return '0h 0m';
+    if (!this.f.hora_inicio || !this.f.hora_fin) return '0.00 hrs';
     const [h1, m1] = this.f.hora_inicio.split(':').map(Number);
     const [h2, m2] = this.f.hora_fin.split(':').map(Number);
     let a = h1 * 60 + m1, b = h2 * 60 + m2;
     if (b < a) b += 1440;
-    const diff = b - a;
-    return `${Math.floor(diff / 60)}h ${diff % 60}m`;
+    return `${minutosATexto(b - a)} hrs`;
   }
   cambioCliente() {
     this.puntos = (this.d.puntos || []).filter((p: any) => !this.f.id_cliente || p.id_cliente == this.f.id_cliente);
@@ -179,7 +190,7 @@ export class HoraExtraCrear implements OnInit {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-hora-extra-historial',
-  imports: [FormsModule, RouterLink, DecimalPipe],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="bg-blue-800 text-white p-4 shadow-md sticky top-0 z-40 flex items-center justify-between gap-3 -mx-4 md:mx-0 md:rounded-lg">
       <div class="flex items-center gap-3">
@@ -209,7 +220,7 @@ export class HoraExtraCrear implements OnInit {
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="bg-gray-50 p-2 rounded border border-gray-100"><span class="block text-gray-400 uppercase font-bold text-[9px]">Horario</span><span class="text-gray-700 font-semibold">{{ hora12(he.hora_inicio) }} - {{ hora12(he.hora_fin) }}</span></div>
-              <div class="bg-blue-50 p-2 rounded border border-blue-100 text-right"><span class="block text-blue-500 uppercase font-bold text-[9px]">Total Horas</span><span class="text-blue-700 font-bold text-sm">{{ +he.total_horas | number: '1.2-2' : 'en-US' }} hrs</span></div>
+              <div class="bg-blue-50 p-2 rounded border border-blue-100 text-right"><span class="block text-blue-500 uppercase font-bold text-[9px]">Total Horas</span><span class="text-blue-700 font-bold text-sm">{{ hx(he.total_horas) }} hrs</span></div>
             </div>
             <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><span class="block text-gray-400 uppercase font-bold text-[9px] mb-0.5">Justificación:</span><p class="text-xs text-gray-700 italic leading-snug">"{{ he.justificacion_tecnico }}"</p></div>
             @if (he.observacion_supervisor) {
@@ -292,6 +303,7 @@ export class HoraExtraCrear implements OnInit {
 export class HoraExtraHistorial implements OnInit {
   private api = inject(Api);
   private location = inject(Location);
+  hx = horasDecimalATexto;
   lista: any[] = [];
   cargado = false;
   error = '';
@@ -345,7 +357,7 @@ export class HoraExtraHistorial implements OnInit {
     const d1 = new Date('2000/01/01 ' + e.hora_inicio);
     const d2 = new Date('2000/01/01 ' + e.hora_fin);
     if (d2 <= d1) d2.setDate(d2.getDate() + 1);
-    return ((d2.getTime() - d1.getTime()) / 3600000).toFixed(2);
+    return minutosATexto((d2.getTime() - d1.getTime()) / 60000);
   }
   nuevasFotos(ev: Event) {
     const input = ev.target as HTMLInputElement;
@@ -392,7 +404,7 @@ export class HoraExtraHistorial implements OnInit {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-hora-extra-admin',
-  imports: [FormsModule, DecimalPipe, SelectBuscar, DtArriba, DtAbajo],
+  imports: [FormsModule, SelectBuscar, DtArriba, DtAbajo],
   template: `
     <div class="p-4 md:p-6 max-w-full mx-auto space-y-6">
       <div class="flex justify-between items-center bg-white p-5 rounded-xl shadow-sm border border-gray-100">
@@ -423,10 +435,10 @@ export class HoraExtraHistorial implements OnInit {
       </div>
       @if (r) {
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-check-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas aprobadas</p><p class="o-cifra-valor">{{ r.totalHorasAprobadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantAprobadas }} registros listos para nómina</p></div></div>
-          <div class="o-cifra"><span class="o-cifra-icono o-tono-ambar"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Por revisar</p><p class="o-cifra-valor">{{ r.totalHorasPendientes | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantPendientes }} solicitudes pendientes</p></div></div>
-          <div class="o-cifra"><span class="o-cifra-icono o-tono-rojo"><i class="fas fa-times-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas rechazadas</p><p class="o-cifra-valor">{{ r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantRechazadas }} registros denegados</p></div></div>
-          <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-history" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Total solicitado</p><p class="o-cifra-valor">{{ r.totalHorasAprobadas + r.totalHorasPendientes + r.totalHorasRechazadas | number: '1.2-2' : 'en-US' }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">Volumen total reportado</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-verde"><i class="fas fa-check-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas aprobadas</p><p class="o-cifra-valor">{{ hx(r.totalHorasAprobadas) }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantAprobadas }} registros listos para nómina</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-ambar"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Por revisar</p><p class="o-cifra-valor">{{ hx(r.totalHorasPendientes) }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantPendientes }} solicitudes pendientes</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-rojo"><i class="fas fa-times-circle" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Horas rechazadas</p><p class="o-cifra-valor">{{ hx(r.totalHorasRechazadas) }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">{{ r.cantRechazadas }} registros denegados</p></div></div>
+          <div class="o-cifra"><span class="o-cifra-icono o-tono-azul"><i class="fas fa-history" aria-hidden="true"></i></span><div class="min-w-0"><p class="o-cifra-etiqueta">Total solicitado</p><p class="o-cifra-valor">{{ hx(r.totalHorasAprobadas + r.totalHorasPendientes + r.totalHorasRechazadas) }} <span class="o-cifra-unidad">hrs</span></p><p class="o-cifra-nota">Volumen total reportado</p></div></div>
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <div class="p-2 overflow-x-auto">
@@ -440,7 +452,7 @@ export class HoraExtraHistorial implements OnInit {
                     <td class="p-3 font-semibold text-blue-700">{{ x.nombre_tecnico }}</td>
                     <td class="p-3"><span class="block text-xs font-bold text-gray-700">{{ x.nombre_punto || 'N/A' }}</span><span class="block text-[11px] text-gray-400">{{ x.nombre_cliente || 'Sin cliente' }}</span></td>
                     <td class="p-3"><span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono border border-gray-200">{{ hm(x.hora_inicio) }} - {{ hm(x.hora_fin) }}</span></td>
-                    <td class="p-3 text-center font-bold text-gray-800">{{ +x.total_horas | number: '1.2-2' : 'en-US' }} hrs</td>
+                    <td class="p-3 text-center font-bold text-gray-800">{{ hx(x.total_horas) }} hrs</td>
                     <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full border text-xs font-bold uppercase" [class]="badge(x.estado_nombre)">{{ x.estado_nombre }}</span></td>
                     <td class="p-3 text-center">
                       <div class="inline-flex items-center gap-1.5">
@@ -470,7 +482,7 @@ export class HoraExtraHistorial implements OnInit {
           <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
             <div class="grid grid-cols-2 gap-3 text-xs bg-gray-50 p-3 rounded-lg border border-gray-200">
               <div><span class="block text-gray-400 font-bold uppercase text-[10px]">Cliente / Punto:</span><strong class="text-gray-800">{{ modal.x.nombre_punto || 'Sin punto' }} ({{ modal.x.nombre_cliente || 'Sin cliente' }})</strong></div>
-              <div><span class="block text-gray-400 font-bold uppercase text-[10px]">Horario y Total:</span><strong class="text-blue-700">{{ modal.x.hora_inicio }} - {{ modal.x.hora_fin }} ({{ modal.x.total_horas }} hrs)</strong></div>
+              <div><span class="block text-gray-400 font-bold uppercase text-[10px]">Horario y Total:</span><strong class="text-blue-700">{{ modal.x.hora_inicio }} - {{ modal.x.hora_fin }} ({{ hx(modal.x.total_horas) }} hrs)</strong></div>
             </div>
             <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Justificación del Técnico:</label><div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-700 italic">"{{ modal.x.justificacion_tecnico }}"</div></div>
             <div>
@@ -505,6 +517,7 @@ export class HoraExtraHistorial implements OnInit {
 })
 export class HoraExtraAdmin implements OnInit {
   private api = inject(Api);
+  hx = horasDecimalATexto;
   private ruta = inject(ActivatedRoute);
   private router = inject(Router);
   r: any = null;

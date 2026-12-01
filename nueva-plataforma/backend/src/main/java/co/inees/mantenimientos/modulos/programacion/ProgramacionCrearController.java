@@ -27,7 +27,8 @@ import co.inees.mantenimientos.core.Req;
 public class ProgramacionCrearController {
 
     private static final Logger log = LoggerFactory.getLogger(ProgramacionCrearController.class);
-    private static final List<String> DIAS = List.of("lunes", "martes", "miercoles", "jueves", "viernes", "sabado");
+    /** Desde V-11.09 también se programa el domingo (índice 6 = fecha de inicio + 6 días). */
+    private static final List<String> DIAS = List.of("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo");
     private final Db db;
     private final TransactionTemplate tx;
 
@@ -423,7 +424,7 @@ public class ProgramacionCrearController {
             }
         }
         for (int s = 0; s < semanas; s++) {
-            for (int n = 1; n <= 6; n++) {
+            for (int n = 1; n <= DIAS.size(); n++) {
                 Map<String, Object> c = cal.get(DIAS.get(n - 1));
                 if (c == null) continue;
                 String fecha = ini.plusDays(s * 7L + (n - 1)).toString();

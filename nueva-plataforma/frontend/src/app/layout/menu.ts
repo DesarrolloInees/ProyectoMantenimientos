@@ -41,6 +41,7 @@ const SUPERVISOR: GrupoMenu[] = [
     items: [
       { ruta: 'reporteTecnico', texto: 'Reporte técnico' },
       { ruta: 'reporteEjecutivo', texto: 'Reporte ejecutivo' },
+      { ruta: 'reporteTiposDia', texto: 'Tipos de servicio por día' },
       { ruta: 'horaExtraAdmin', texto: 'Administrar horas extra' },
       { ruta: 'parqueaderoAdmin', texto: 'Administrar parqueaderos' }
     ]
@@ -118,6 +119,7 @@ const ADMIN: GrupoMenu[] = [
       { ruta: 'exportarExcel', texto: 'Programación' },
       { seccion: true, texto: 'Reportes' },
       { ruta: 'reporteTecnico', texto: 'Técnicos' },
+      { ruta: 'reporteTiposDia', texto: 'Tipos de servicio por día' },
       { ruta: 'reporteRepuesto', texto: 'Repuestos' },
       { ruta: 'reporteMaquinas', texto: 'Máquinas' },
       { ruta: 'reporteHistorial', texto: 'Historial por punto' },

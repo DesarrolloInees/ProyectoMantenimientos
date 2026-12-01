@@ -142,12 +142,13 @@ Backend: `supervisor/SupervisorController`, `tareas/TareasProgramadas`.
 | `reporteEjecutivo` | Tablero con gráficas: servicios, novedades, puntos, clientes, top de fallas | Pantalla + 4 Excel |
 | `generarReporte` | Elige secciones y genera el PDF ejecutivo (plantilla `reporte-ejecutivo.html`) | PDF |
 | `reporteFacturacion` | Analizador de facturación por periodo, cliente y tipo | Pantalla, Excel, PDF (pdfmake) |
-| `reporteTecnico` | Servicios por técnico | Pantalla, Excel, PDF |
+| `reporteTecnico` | Servicios por técnico (PDF diario: los domingos tienen la meta de lunes a viernes; solo los festivos van sin meta) | Pantalla, Excel, PDF |
+| `reporteTiposDia` | Tipos de servicio por día (una tabla y una gráfica por tipo, fila por técnico y columna por día) y validación de conexión remota (campo «soporte remoto» del servicio) | Pantalla, Excel, PDF |
 | `reporteHistorial` | Historial de mantenimientos por punto | Pantalla, Excel |
 | `reporteRepuesto`, `reporteRepuestos`, `reporteTrazabilidad` | Uso de repuestos, inventario y trazabilidad de lo suministrado | Pantalla, Excel, PDF |
 | `reporteMaquinas`, `reporteTarifas`, `reporteDevolucion`, `remisionesPendientes` | Informes simples (por tipo de máquina, tarifas del mes, devoluciones, remisiones salteadas) | Pantalla, Excel |
 
-Backend: `reportes/` (`ReporteEjecutivoController` + `ReporteEjecutivoModelo`, `GenerarReporteController`, `ReporteFacturacionController`, `ReporteTecnicoController`, `ReportesInventarioController`, `ReportesSimplesController`, `PlantillaTecnicoPdf`, `PlantillaRepuestosPdf`).
+Backend: `reportes/` (`ReporteEjecutivoController` + `ReporteEjecutivoModelo`, `GenerarReporteController`, `ReporteFacturacionController`, `ReporteTecnicoController`, `ReporteTiposDiaController`, `ReportesInventarioController`, `ReportesSimplesController`, `PlantillaTecnicoPdf`, `PlantillaTiposDiaPdf`, `PlantillaRepuestosPdf`).
 
 ## Horas extra
 
@@ -156,6 +157,8 @@ Backend: `reportes/` (`ReporteEjecutivoController` + `ReporteEjecutivoModelo`, `
 | `horaExtraCrear` (técnico) | Reporta horas extra con fotos de evidencia |
 | `horaExtraHistorial` (técnico) | Ve, edita y borra evidencias de sus registros |
 | `horaExtraAdmin` | Aprueba o rechaza, elimina, genera PDF (con fotos) y Excel con una hoja por técnico |
+
+Las horas se guardan en decimal (`total_horas` 2.75) y se muestran en horas.minutos (2.45 = 2 h 45 min) en pantallas, PDF y Excel (`core/FormatoHorasExtra`).
 
 Backend: `horaextra/HoraExtraController`. Tablas: `registro_horas_extra`, `evidencia_horas_extra`, `estados_aprobacion_he`. Fotos en `app/uploads/` en una carpeta por técnico.
 

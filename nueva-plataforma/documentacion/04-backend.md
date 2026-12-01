@@ -112,6 +112,7 @@ Cada módulo conserva **las mismas claves que devolvía su PHP**, porque el fron
 | `Parametros` | Leer la tabla `parametros` | `obtenerParametro()` |
 | `Hash` | bcrypt compatible con `password_hash`/`password_verify` | `password_hash()` |
 | `ResumenTiposServicio` | Clasificar y resumir tipos de servicio | `app/helpers/resumenTiposServicio.php` |
+| `FormatoHorasExtra` | Mostrar horas extra en horas.minutos (se guardan en decimal: 2.75 → «2.45») | `app/helpers/formatoHorasExtra.php` |
 | `ApiErrores` | Convierte excepciones en JSON de error | `try/catch` de cada controlador |
 | `SpaController` | Devuelve `index.html` para las URLs de Angular (`/inicio`, `/ordenDetalle/2026-01-10`) | `.htaccess` + `index.php` |
 | `WebConfig` | Registra el interceptor, el inyector de `Req`/`Sesion` y sirve las carpetas de archivos | — |

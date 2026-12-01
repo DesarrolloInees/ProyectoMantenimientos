@@ -77,6 +77,9 @@ public class OrdenReporteController {
                     COALESCE(c_directo.nombre_cliente, c_maq.nombre_cliente) as nombre_cliente,
                     COALESCE(p_directo.nombre_punto, p_maq.nombre_punto) as nombre_punto,
                     COALESCE(d_directo.nombre_delegacion, d_maq.nombre_delegacion) as delegacion,
+                    -- Zona y municipio del punto (V-11.05)
+                    COALESCE(NULLIF(p_directo.zona, ''), NULLIF(p_maq.zona, '')) as zona,
+                    COALESCE(mu_directo.nombre_municipio, mu_maq.nombre_municipio) as municipio,
                     CASE
                         WHEN o.id_modalidad = 1 THEN 'URBANO'
                         WHEN o.id_modalidad = 2 THEN 'INTERURBANO'
@@ -112,6 +115,8 @@ public class OrdenReporteController {
                     LEFT JOIN cliente c_directo ON o.id_cliente = c_directo.id_cliente
                     LEFT JOIN punto p_directo ON o.id_punto = p_directo.id_punto
                     LEFT JOIN delegacion d_directo ON p_directo.id_delegacion = d_directo.id_delegacion
+                    LEFT JOIN municipio mu_maq ON p_maq.id_municipio = mu_maq.id_municipio
+                    LEFT JOIN municipio mu_directo ON p_directo.id_municipio = mu_directo.id_municipio
                 WHERE o.fecha_visita BETWEEN :ini AND :fin
                     AND o.estado = 1
                 """ + filtro + """

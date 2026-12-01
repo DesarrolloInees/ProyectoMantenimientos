@@ -186,7 +186,7 @@ Ejemplos de importación: `import Chart from 'chart.js/auto'`, `import * as L fr
 
 | Librería | Uso | Dónde se usa |
 | --- | --- | --- |
-| Chart.js | Gráficas | `cronometro.ts`, `reporte-ejecutivo.ts`, `varios.ts` |
+| Chart.js | Gráficas | `cronometro.ts`, `reporte-ejecutivo.ts`, `reporte-tipos-dia.ts`, `varios.ts` |
 | Leaflet | Mapas | `programacion-mapa.ts`, `varios.ts` (rastreo) |
 | frappe-gantt | Diagrama de Gantt | `planeacion.ts` |
 | SweetAlert2 | Ventanas de mensaje | `core/ui.ts` (todas las páginas lo usan a través de `ui`) |

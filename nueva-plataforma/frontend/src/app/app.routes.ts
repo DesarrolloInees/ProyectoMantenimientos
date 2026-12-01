@@ -91,6 +91,7 @@ export const routes: Routes = [
       pag('reporteTrazabilidad', 'Trazabilidad de Repuestos Suministrados', () => import('./paginas/reportes/reportes-inventario').then((m) => m.ReporteTrazabilidad)),
       pag('reporteTecnico', 'Reporte de Servicios por Técnico', () => import('./paginas/reportes/reporte-tecnico').then((m) => m.ReporteTecnico)),
       pag('reporteEjecutivo', 'Tablero Ejecutivo de Servicios', () => import('./paginas/reportes/reporte-ejecutivo').then((m) => m.ReporteEjecutivo)),
+      pag('reporteTiposDia', 'Tipos de Servicio por Día', () => import('./paginas/reportes/reporte-tipos-dia').then((m) => m.ReporteTiposDia)),
       pag('costosVer', 'Resumen de Costos', () => import('./paginas/costos/costos').then((m) => m.CostosVer)),
       pag('costosCrear', 'Costos Motorizados', () => import('./paginas/costos/costos').then((m) => m.CostosCrear)),
       pag('costosEditar', 'Editar Costos', () => import('./paginas/costos/costos').then((m) => m.CostosEditar)),

@@ -1,6 +1,6 @@
 # 7. Referencia de endpoints
 
-Lista generada desde el código de los controladores: **344 endpoints** en **152 páginas**, agrupados por módulo y controlador. Las convenciones (URL, sesión, permisos, formato de respuesta) se explican en [04-backend.md](04-backend.md#ciclo-de-una-petición).
+Lista generada desde el código de los controladores: **346 endpoints** en **153 páginas**, agrupados por módulo y controlador. Las convenciones (URL, sesión, permisos, formato de respuesta) se explican en [04-backend.md](04-backend.md#ciclo-de-una-petición).
 
 > Para regenerar este archivo después de agregar o cambiar endpoints: `powershell -ExecutionPolicy Bypass -File documentacion\herramientas\generar-endpoints.ps1`.
 
@@ -36,7 +36,7 @@ Cómo leer las tablas:
 - [orden](#orden) — 59 endpoints
 - [parqueadero](#parqueadero) — 9 endpoints
 - [programacion](#programacion) — 25 endpoints
-- [reportes](#reportes) — 18 endpoints
+- [reportes](#reportes) — 20 endpoints
 - [supervisor](#supervisor) — 11 endpoints
 - [tecnico](#tecnico) — 23 endpoints
 - [transporte](#transporte) — 12 endpoints
@@ -649,6 +649,17 @@ Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/reportes/Reporte
 | --- | --- | --- | --- |
 | `/api/reporteTecnico` | GET/POST | `index` | `ReporteTecnicoController.index` |
 | `/api/reporteTecnico` | GET | `generarPDF` | `ReporteTecnicoController.generarPDF` |
+
+### ReporteTiposDiaController
+
+Port de reporteTiposDiaControlador.php (V-11.03): tipos de servicio por día (una tabla y una gráfica por tipo, con una fila por técnico y una columna por día) y validación de conexión remota (servicios con ordenes_servicio.soporte_remoto diligenciado, por técnico). Usa los mismos datos del Reporte Técnico (generarReporteServicios).
+
+Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/reportes/ReporteTiposDiaController.java`
+
+| URL | Método | accion | Método Java |
+| --- | --- | --- | --- |
+| `/api/reporteTiposDia` | GET/POST | `index` | `ReporteTiposDiaController.index` |
+| `/api/reporteTiposDia` | GET | `generarPDF` | `ReporteTiposDiaController.generarPDF` |
 
 ## supervisor
 

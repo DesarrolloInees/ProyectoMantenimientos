@@ -58,7 +58,7 @@ final class PlantillaTecnicoPdf {
             String chip = "<span class=\"mx-meta-chip\" style=\"margin:0 0 0 1.6mm\">";
             StringBuilder sub = new StringBuilder("Reporte Diario · ").append(h(d.get("diaSemana")));
             if (Boolean.TRUE.equals(d.get("esFestivo"))) sub.append(chip).append("Festivo</span>");
-            if (Boolean.TRUE.equals(d.get("esDomingo"))) sub.append(chip).append("No laborable</span>");
+            if (Boolean.TRUE.equals(d.get("esDomingo"))) sub.append(chip).append("Jornada de domingo</span>");
             else if (Boolean.TRUE.equals(d.get("esSabado"))) sub.append(chip).append("Jornada de sábado</span>");
             if (!sinMeta) {
                 sub.append("<br><span class=\"mx-meta-chip\">").append(d.get("metaVerde")).append(" por técnico · Nueva Arq. ").append(d.get("metaNuevaArquitectura")).append("</span>");
@@ -75,8 +75,8 @@ final class PlantillaTecnicoPdf {
             String metaTxt = sinMeta ? "N/A" : String.valueOf(d.get("metaVerde"));
             if (!sinMeta && Boolean.TRUE.equals(d.get("hayNuevaArquitectura"))) metaTxt = d.get("metaVerde") + " / " + d.get("metaNuevaArquitectura") + " Nueva Arq.";
             int totalServ = Conv.toInt(rt.get("total"));
-            int sinFall = rend.values().stream().mapToInt(r -> Conv.toInt(r.get("sin_fallidos"))).sum();
-            int pctCumpl = metaTotal > 0 ? (int) Math.round((sinFall / (double) metaTotal) * 100) : 0;
+            // El % de cumplimiento cuenta TODOS los servicios del día (los fallidos cuentan como servicio realizado)
+            int pctCumpl = metaTotal > 0 ? (int) Math.round((totalServ / (double) metaTotal) * 100) : 0;
             String pctColor = metaTotal <= 0 ? "text-slate-400" : pctCumpl >= 100 ? "text-emerald-700" : pctCumpl >= 66 ? "text-amber-700" : "text-rose-700";
             List<String> tecOrd = (List<String>) d.get("tecnicosOrdenados");
             String[][] kpis = { { "Meta por técnico", metaTxt, "emerald-700", "emerald-50", "emerald-200" },
@@ -88,7 +88,7 @@ final class PlantillaTecnicoPdf {
                     .append("</div><div class=\"text-right leading-none\">");
             if (metaTotal > 0) {
                 s.append("<div class=\"text-[13px] font-black text-emerald-700 leading-none\">Meta ").append(nf(metaTotal)).append("</div>")
-                        .append("<div class=\"text-[16px] font-black ").append(pctColor).append(" leading-none mt-1\" title=\"Cumplimiento calculado con servicios sin fallidos\">")
+                        .append("<div class=\"text-[16px] font-black ").append(pctColor).append(" leading-none mt-1\" title=\"Cumplimiento = Servicios del día ÷ Meta del día (fallidos incluidos)\">")
                         .append(pctCumpl).append("% cumpl.</div>");
             } else {
                 s.append("<div class=\"text-[10px] font-black text-slate-400 leading-none\">Meta N/A</div>");
@@ -191,9 +191,11 @@ final class PlantillaTecnicoPdf {
                     .append("<td class=\"px-2 py-2.5 text-center font-black border-l border-white/20\">").append(totalDesp > 0 ? hm(totalDesp) + "m" : "--").append("</td>");
             for (String t : tipos) s.append("<td class=\"px-1 py-2.5 text-center font-black border-l border-white/20\">").append(nf(totCol.getOrDefault(t, 0))).append("</td>");
             s.append("</tr></tfoot></table></div><p class=\"text-[8.5px] text-slate-400 italic mt-1.5\">(-) = Sin actividad registrada. Entrada/Salida corresponden al primer ingreso y la última salida del día. ")
-                    .append("Meta = servicios esperados del técnico según el día: hábil 6, sábado 3, Nueva Arquitectura ").append(d.get("metaNuevaArquitectura")).append(" (")
-                    .append(Boolean.TRUE.equals(d.get("esSabado")) ? "sábado" : "día hábil")
-                    .append("). La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta. Domingos y festivos no tienen meta. El porcentaje se calcula solo con servicios sin fallidos. ")
+                    .append("Meta = servicios esperados del técnico según el día: hábil y domingo 6, sábado 3, Nueva Arquitectura ").append(d.get("metaNuevaArquitectura")).append(" (")
+                    .append(Boolean.TRUE.equals(d.get("esSabado")) ? "sábado" : "día hábil o domingo")
+                    .append("). La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta. ")
+                    .append("Solo los festivos no tienen meta; los domingos se evalúan con la meta de lunes a viernes (quien trabaja domingo descansa un día entre semana, por eso la meta del período no aumenta). ")
+                    .append("El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado). ")
                     .append("Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico, descontando 1 hora de almuerzo (franja 12:00–14:00).</p></div>");
 
             // Tabla de fallidos

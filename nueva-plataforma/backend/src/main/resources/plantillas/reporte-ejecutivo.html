@@ -56,72 +56,77 @@ if (activa('portada')) {
     h += `
     <div class="portada-container w-full rounded-none flex flex-col items-center justify-start pb-4 relative mb-8 card-wrapper" style="height: auto;">
         <div class="w-full px-8 mb-4 flex-1 flex items-end">
-            <div class="grid grid-cols-3 gap-4 w-full">
+            <div class="grid gap-4 w-full grid-cols-4">
                 <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl shadow-sm">
-                    <div class="text-[10px] uppercase font-bold text-emerald-700 tracking-wide">Servicios Esperados (Meta)</div>
+                    <div class="uppercase font-bold text-emerald-700 tracking-wide text-[14px]">Servicios Esperados (Meta)</div>
                     <div class="text-3xl font-black text-emerald-700 mt-1">${nf(D.metaServicios.esperados)}</div>
-                    <div class="text-[9px] text-emerald-600/80 mt-1">${nf(D.metaServicios.dias_laborables)} días laborables</div>
+                    <div class="mt-1 text-sm text-emerald-600">${nf(D.metaServicios.dias_laborables)} días laborables</div>
                 </div>
                 <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-sm">
-                    <div class="text-[10px] uppercase font-bold text-blue-700 tracking-wide">Servicios Realizados</div>
+                    <div class="uppercase font-bold text-blue-700 tracking-wide text-[14px]">Servicios Realizados</div>
                     <div class="flex items-baseline gap-2 mt-1">
                         <div class="text-3xl font-black text-blue-700">${nf(D.totalGlobalServicios)}</div>
-                        <span class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full whitespace-nowrap">${nf(D.totalServiciosFallidos)} fallidos</span>
+                        <span class="font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full whitespace-nowrap text-xs">${nf(D.totalServiciosFallidos)} fallidos</span>
                     </div>
-                    <div class="text-[9px] text-blue-600/80 mt-1">Total de servicios registrados en el período</div>
+                    <div class="mt-1 text-sm text-blue-600">Total de servicios registrados en el período</div>
                 </div>
                 <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
-                    <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wide">Cumplimiento de Meta</div>
+                    <div class="uppercase font-bold text-slate-500 tracking-wide text-[14px]">Cumplimiento de Meta</div>
                     <div class="text-3xl font-black mt-1 ${cm >= 100 ? 'text-emerald-600' : cm >= 80 ? 'text-amber-600' : 'text-rose-600'}">${nf(cm, 1)}%</div>
-                    <div class="text-[9px] text-slate-400 mt-1">Realizados / Esperados del período</div>
+                    <div class="text-sm text-slate-500 mt-1">Realizados / Esperados del período</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl shadow-sm">
+                    <div class="text-[14px] uppercase font-bold text-slate-600 tracking-wide">Delegaciones Activas</div>
+                    <div class="text-3xl font-black text-slate-700 mt-1">${kd.length}</div>
+                    <div class="text-sm text-slate-500 mt-1">Con servicios registrados en el período</div>
                 </div>
             </div>
         </div>
         <div class="w-full px-8 mb-4 flex-1 flex items-end">
             <div class="grid grid-cols-4 gap-4 w-full items-stretch">
-                <div class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
+                <div class="bg-white border border-slate-200 rounded-xl text-left flex flex-col shadow-sm p-5 min-h-[13rem]">
                     <div class="flex justify-between items-start border-b border-slate-100 pb-2 mb-2">
-                        <div class="text-xs uppercase font-bold text-slate-400">Total Servicios</div>
+                        <div class="uppercase font-bold text-slate-400 text-[15px]">Total Servicios</div>
                         <div class="flex items-baseline gap-2">
                             <div class="text-3xl font-black text-blue-600">${nf(D.totalGlobalServicios)}</div>
-                            <span class="text-[9px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-full whitespace-nowrap">${nf(D.totalServiciosFallidos)} fallidos</span>
+                            <span class="font-bold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-full whitespace-nowrap text-[12px]">${nf(D.totalServiciosFallidos)} fallidos</span>
                         </div>
                     </div>
-                    <div class="space-y-1.5 text-[10px] flex-1">
+                    <div class="space-y-1.5 flex-1 text-[15px] leading-tight">
                         ${kd.map((k) => `<div class="flex items-center justify-between border-b border-slate-50 last:border-0 py-1">
-                            <span class="truncate w-16 text-slate-600 font-medium">${e(k.delegacion)}</span>
-                            <div class="flex items-center gap-2"><span class="font-bold text-slate-800">${k.total}</span><span class="text-[9px] text-slate-400 w-8 text-right">${k.porcentaje}%</span></div>
+                            <span class="truncate text-slate-600 font-medium w-28">${e(k.delegacion)}</span>
+                            <div class="flex items-center gap-2"><span class="font-bold text-slate-800">${k.total}</span><span class="text-slate-400 text-right text-[13px] w-12">${k.porcentaje}%</span></div>
                         </div>`).join('')}
                     </div>
                 </div>
-                <div class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
-                    <div class="text-xs uppercase font-bold text-slate-400 mb-2 border-b border-slate-100 pb-2">Promedio / Téc. <span class="normal-case opacity-50">(Diario)</span></div>
-                    <div class="space-y-1.5 text-[10px] flex-1">
+                <div class="bg-white border border-slate-200 rounded-xl text-left flex flex-col shadow-sm p-5 min-h-[13rem]">
+                    <div class="uppercase font-bold text-slate-400 mb-2 border-b border-slate-100 pb-2 text-[15px]">Promedio / Téc. <span class="normal-case opacity-70">(Diario)</span></div>
+                    <div class="space-y-1.5 flex-1 text-[15px] leading-tight">
                         ${kd.map((k) => `<div class="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
                             <span class="text-slate-600">${e(k.delegacion)}</span>
                             <div class="flex items-center gap-2">
-                                <div class="w-10 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width: ${(num(k.promedio_diario) / 8) * 100}%"></div></div>
-                                <span class="font-bold text-emerald-600 w-6 text-right">${k.promedio_diario}</span>
+                                <div class="bg-slate-100 rounded-full overflow-hidden w-16 h-2.5"><div class="h-full bg-emerald-500" style="width: ${(num(k.promedio_diario) / 8) * 100}%"></div></div>
+                                <span class="font-bold text-emerald-600 text-right w-14">${k.promedio_diario}</span>
                             </div>
                         </div>`).join('')}
                     </div>
                 </div>
-                <div class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
+                <div class="bg-white border border-slate-200 rounded-xl text-left flex flex-col shadow-sm p-5 min-h-[13rem]">
                     <div class="flex justify-between items-start border-b border-slate-100 pb-2 mb-2">
-                        <div class="text-xs uppercase font-bold text-slate-400">Novedades</div>
+                        <div class="uppercase font-bold text-slate-400 text-[15px]">Novedades</div>
                         <div class="text-3xl font-black text-red-500">${nf(D.datosNovedad?.con_novedad)}</div>
                     </div>
-                    <div class="space-y-1.5 text-[10px] flex-1">
+                    <div class="space-y-1.5 flex-1 text-[15px] leading-tight">
                         ${kd.map((k) => `<div class="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
                             <span class="text-slate-600">${e(k.delegacion)}</span>
                             <span class="font-bold ${num(k.novedades) > 0 ? 'text-red-500' : 'text-slate-300'}">${k.novedades}</span>
                         </div>`).join('')}
                     </div>
                 </div>
-                <div class="bg-white border border-slate-200 p-4 rounded-xl text-left flex flex-col shadow-sm min-h-[12rem]">
-                    <div class="text-xs uppercase font-bold text-slate-400 mb-3 border-b border-slate-100 pb-2">Delegaciones</div>
+                <div class="bg-white border border-slate-200 rounded-xl text-left flex flex-col shadow-sm p-5 min-h-[13rem]">
+                    <div class="uppercase font-bold text-slate-400 mb-3 border-b border-slate-100 pb-2 text-[15px]">Delegaciones</div>
                     <div class="flex flex-wrap gap-2 content-start">
-                        ${kd.map((k) => `<span class="bg-slate-50 border border-slate-200 text-slate-600 px-2 py-1 rounded text-[9px] font-medium">${e(k.delegacion)}</span>`).join('')}
+                        ${kd.map((k) => `<span class="bg-slate-50 border border-slate-200 text-slate-600 rounded font-medium px-2.5 py-1.5 text-[13px]">${e(k.delegacion)}</span>`).join('')}
                     </div>
                 </div>
             </div>
@@ -148,38 +153,38 @@ if (activa('delegaciones')) {
     <div class="card-wrapper mt-4"><div class="card p-3">
         <div class="flex justify-between items-start mb-2">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">${ICO('chart-column')}</div>
-                <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Participación por Delegación</h3><p class="text-[9px] text-slate-400">Volumen, % Global y Fuerza Técnica</p></div>
+                <div class="rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 w-11 h-11 text-2xl">${ICO('chart-column')}</div>
+                <div><h3 class="font-bold text-slate-800 leading-tight text-lg">Participación por Delegación</h3><p class="text-slate-400 text-xs">Volumen, % Global y Fuerza Técnica</p></div>
             </div>
             <div class="date-badge text-lg font-bold text-slate-700">${rango}</div>
         </div>
-        <div class="relative h-96 w-full pl-8 pr-2 pt-6 pb-12 border-l border-b border-slate-200 mx-auto">
+        <div class="relative w-full pl-8 pr-2 pt-6 border-l border-b border-slate-200 mx-auto h-[420px] pb-16">
             <div class="absolute inset-0 pl-8 pointer-events-none flex flex-col justify-between opacity-10">
                 ${'<div class="w-full border-t border-slate-400 border-dashed h-0"></div>'.repeat(3)}<div class="w-full h-0"></div>
             </div>
-            <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-[8px] text-slate-300 font-bold pr-2 pb-12 pt-6"><span>MAX</span><span>0</span></div>
+            <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-slate-300 font-bold pr-2 pt-6 text-[11px] pb-16"><span>MAX</span><span>0</span></div>
             <div class="flex items-end justify-around h-full w-full gap-2 relative z-10">
                 ${kd.map((k) => {
                     const alto = (num(k.total) / (maxValor || 1)) * 100;
                     const dest = num(k.porcentaje) > 20;
                     return `<div class="flex flex-col items-center justify-end h-full flex-1 group max-w-[35px]">
-                        <div class="mb-1 text-[9px] ${dest ? 'text-indigo-700 font-bold' : 'text-slate-500'}">${k.total}</div>
+                        <div class="mb-1 ${dest ? 'text-indigo-700 font-bold' : 'text-slate-500'} text-sm">${k.total}</div>
                         <div class="${dest ? 'bg-indigo-600' : 'bg-indigo-400'} w-full rounded-t-sm shadow-sm transition-all duration-700" style="height: ${alto}%;"></div>
-                        <div class="absolute -bottom-10 flex flex-col items-center w-full">
-                            <div class="text-[7px] font-bold text-slate-600 uppercase truncate w-full text-center">${e(String(k.delegacion ?? '').substring(0, 8))}</div>
-                            <div class="text-[8px] font-bold text-indigo-600 bg-indigo-50 px-1 rounded-sm mt-0.5 border border-indigo-100">${k.porcentaje}%</div>
-                            <div class="flex items-center gap-0.5 mt-0.5 text-[7px] text-slate-400" title="Técnicos Activos"><span>${ICO('hard-hat')}</span> ${k.num_tecnicos ?? 0}</div>
+                        <div class="absolute flex flex-col items-center w-full -bottom-12">
+                            <div class="font-bold text-slate-600 uppercase w-full text-center text-[11px] leading-[1.15] break-all line-clamp-2">${e(String(k.delegacion ?? '').substring(0, 8))}</div>
+                            <div class="font-bold text-indigo-600 bg-indigo-50 rounded-sm mt-0.5 border border-indigo-100 text-xs px-1.5">${k.porcentaje}%</div>
+                            <div class="flex items-center gap-0.5 mt-0.5 text-slate-400 text-xs" title="Técnicos Activos"><span>${ICO('hard-hat')}</span> ${k.num_tecnicos ?? 0}</div>
                         </div>
                     </div>`;
                 }).join('')}
             </div>
         </div>
-        <div class="mt-4 flex justify-between items-center text-[8px] text-slate-400 bg-slate-50/50 p-1.5 rounded-lg border border-slate-100">
+        <div class="mt-4 flex justify-between items-center text-slate-400 bg-slate-50/50 p-1.5 rounded-lg border border-slate-100 text-xs">
             <div class="flex gap-3">
-                <div class="flex items-center gap-1"><span class="w-2 h-2 bg-indigo-600 rounded-xs"></span> &gt; 20% Part.</div>
+                <div class="flex items-center gap-1"><span class="bg-indigo-600 rounded-xs w-2.5 h-2.5"></span> &gt; 20% Part.</div>
                 <div class="flex items-center gap-1">${ICO('hard-hat')} Técnicos Activos</div>
             </div>
-            <div class="flex flex-col"><span class="text-sm uppercase tracking-wide text-slate-500 font-semibold">Total Global</span><strong class="text-xl text-slate-800 tracking-tight">${nf(D.totalGlobalServicios)}</strong></div>
+            <div class="flex flex-col"><span class="uppercase tracking-wide text-slate-500 font-semibold text-lg">Total Global</span><strong class="text-slate-800 tracking-tight text-2xl">${nf(D.totalGlobalServicios)}</strong></div>
         </div>
     </div></div>`;
 }
@@ -195,24 +200,24 @@ if (activa('tendencias')) {
             <div class="flex justify-between items-start mb-4 border-b border-gray-100 pb-3 shrink-0">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-xl">${ICO('calendar')}</div>
-                    <div><h3 class="text-lg font-bold text-slate-800 leading-tight">Evolución Diaria de Servicios</h3><p class="text-[10px] text-slate-400">Detalle por semanas operativas del período</p></div>
+                    <div><h3 class="text-lg font-bold text-slate-800 leading-tight">Evolución Diaria de Servicios</h3><p class="text-slate-400 text-xs">Detalle por semanas operativas del período</p></div>
                 </div>
                 <div class="date-badge text-xs font-bold text-slate-700 px-3 py-1.5">${rango}</div>
             </div>
             <div class="grid grid-cols-2 gap-4 text-xs flex-1">
                 ${sem.map((s) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col justify-between h-fit break-inside-avoid">
-                    <h4 class="font-bold text-blue-600 uppercase mb-2 border-b border-blue-100 pb-1 text-[10px] tracking-wider shrink-0">${e(s.nombre)}</h4>
+                    <h4 class="font-bold text-blue-600 uppercase mb-2 border-b border-blue-100 pb-1 tracking-wider shrink-0 text-xs">${e(s.nombre)}</h4>
                     <div class="space-y-1.5 flex-1 flex flex-col justify-center">
                         ${s.dias.map((d) => `<div class="flex items-center gap-2">
-                            <div class="w-9 font-bold text-slate-600 leading-none text-[10px]">${d.dia_nombre}<div class="text-[8px] font-normal text-slate-400 mt-0.5">${String(d.fecha).substring(8, 10)}</div></div>
+                            <div class="font-bold text-slate-600 leading-none w-10 text-sm">${d.dia_nombre}<div class="font-normal text-slate-400 mt-0.5 text-[10px]">${String(d.fecha).substring(8, 10)}</div></div>
                             <div class="flex-1 h-2.5 bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner"><div class="h-full bg-gradient-to-r from-blue-400 to-blue-500 rounded-full" style="width: ${(num(d.total) / maxVal) * 100}%"></div></div>
-                            <div class="w-5 text-right font-black text-slate-700 text-[10px]">${d.total}</div>
-                            <div class="flex items-center gap-0.5 text-[9px] text-slate-500 bg-slate-200/50 px-1 py-0.5 rounded" title="Técnicos trabajando"><span>${ICO('hard-hat')}</span><span class="font-bold">${d.num_tecnicos ?? 0}</span></div>
+                            <div class="text-right font-black text-slate-700 w-6 text-sm">${d.total}</div>
+                            <div class="flex items-center gap-0.5 text-slate-500 bg-slate-200/50 px-1 py-0.5 rounded text-xs" title="Técnicos trabajando"><span>${ICO('hard-hat')}</span><span class="font-bold">${d.num_tecnicos ?? 0}</span></div>
                         </div>`).join('')}
                     </div>
                 </div>`).join('')}
             </div>
-            <div class="mt-4 flex justify-end items-center text-[10px] text-slate-500 bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100 shrink-0">
+            <div class="mt-4 flex justify-end items-center text-slate-500 bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100 shrink-0 text-xs">
                 <div class="flex items-center gap-1 font-medium"><span>${ICO('hard-hat')}</span> = Cantidad de técnicos activos operando ese día</div>
             </div>
         </div>
@@ -233,42 +238,42 @@ if (activa('mantenimiento')) {
             const val = num(mm[del]?.[t]);
             totCol[t] += val;
             const pct = rowTotal > 0 ? phpRound((val / rowTotal) * 100, 1) : 0;
-            if (val == 0) return `<td class="px-1 py-0.5 align-middle text-slate-200">-</td>`;
+            if (val == 0) return `<td class="px-1 py-1 align-middle text-slate-200">-</td>`;
             const bg = pct > 50 ? 'bg-purple-100 text-purple-900' : 'bg-purple-50 text-purple-700';
-            return `<td class="px-1 py-0.5 align-middle font-black ${bg}"><div class='text-[9px] leading-tight'>${val}</div><div class='text-[7px] font-normal opacity-70 leading-none'>${pct}%</div></td>`;
+            return `<td class="px-1 py-1 align-middle font-black ${bg}"><div class='leading-tight whitespace-nowrap'><span class='text-sm font-black'>${val}</span> <span class='text-xs font-bold opacity-80'>${pct}%</span></div></td>`;
         }).join('');
         gran += rowTotal;
         return `<tr class="hover:bg-slate-50">
-            <td class="px-2.5 py-0.5 text-left font-bold text-slate-700 bg-slate-50/50 text-[9px] border-r border-slate-100"><div class="truncate hover:text-clip hover:whitespace-normal transition-all duration-200" title="${e(del)}">${e(del)}</div></td>
+            <td class="px-2.5 py-1 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100"><div class="truncate hover:text-clip hover:whitespace-normal transition-all duration-200" title="${e(del)}">${e(del)}</div></td>
             ${celdas}
-            <td class="px-2.5 py-0.5 font-bold bg-slate-100 text-slate-800 text-[9px]">${rowTotal}</td>
+            <td class="px-2.5 py-1 font-bold bg-slate-100 text-slate-800 text-sm">${rowTotal}</td>
         </tr>`;
     }).join('');
     h += `
     <div class="card-wrapper w-full" style="page-break-before: always !important; break-before: page !important; margin-top: 0 !important; align-self: flex-start !important;">
-        <div class="card py-3 px-4 flex flex-col justify-between">
+        <div class="card py-3 px-4 flex flex-col justify-between" style="min-height: 148mm;">
             <div class="flex justify-between items-start mb-2 border-b border-gray-100 pb-2 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 text-base">${ICO('wrench')}</div>
-                    <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Servicios por Tipo de Mantenimiento</h3><p class="text-[9px] text-slate-400 leading-none">Distribución de cantidades y porcentajes por delegación</p></div>
+                    <div class="rounded-full bg-purple-50 flex items-center justify-center text-purple-600 w-11 h-11 text-lg">${ICO('wrench')}</div>
+                    <div><h3 class="font-bold text-slate-800 leading-tight text-xl">Servicios por Tipo de Mantenimiento</h3><p class="text-slate-400 leading-none text-xs">Distribución de cantidades y porcentajes por delegación</p></div>
                 </div>
-                <div class="date-badge text-[9px] font-bold text-slate-700 px-2 py-1">${rango}</div>
+                <div class="date-badge font-bold text-slate-700 px-2 py-1 text-[10.5px]">${rango}</div>
             </div>
-            <div class="overflow-hidden rounded-md border border-slate-200">
-                <table class="w-full text-[9px] text-center border-collapse">
+            <div class="overflow-hidden rounded-md border border-slate-200 flex-1 flex flex-col">
+                <table class="w-full text-center border-collapse h-full text-sm">
                     <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider shrink-0">
                         <tr>
-                            <th class="px-2 py-1 text-left bg-slate-100 border-b border-slate-200 text-[9px] w-36">Delegación</th>
-                            ${tipos.map((t) => `<th class="px-1 py-1 border-b border-slate-200 align-bottom"><div class="text-[8px] leading-tight break-words w-14 mx-auto text-slate-500">${e(t)}</div></th>`).join('')}
-                            <th class="px-2 py-1 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-[9px]">Total</th>
+                            <th class="px-2 text-left bg-slate-100 border-b border-slate-200 w-36 py-1.5 text-xs">Delegación</th>
+                            ${tipos.map((t) => `<th class="px-1 border-b border-slate-200 align-bottom py-1.5"><div class="leading-tight break-words w-14 mx-auto text-slate-500 text-[11px]">${e(t)}</div></th>`).join('')}
+                            <th class="px-2 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 py-1.5 text-xs">Total</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">${filas}</tbody>
                     <tfoot class="bg-slate-100 font-bold text-slate-800 border-t border-slate-200 shrink-0">
-                        <tr class="text-[9px]">
-                            <td class="px-2.5 py-1 text-left font-bold">TOTAL</td>
-                            ${tipos.map((t) => `<td class="px-1 py-1"><div class="text-slate-800 text-[9px]">${totCol[t]}</div><div class="text-[7px] text-purple-600 font-normal leading-none">${gran > 0 ? phpRound((totCol[t] / gran) * 100, 1) : 0}%</div></td>`).join('')}
-                            <td class="px-2.5 py-1 bg-slate-200 text-purple-900 font-black text-xs">${gran}</td>
+                        <tr class="text-sm">
+                            <td class="px-2.5 text-left font-bold py-1.5">TOTAL</td>
+                            ${tipos.map((t) => `<td class="px-1 py-1.5 whitespace-nowrap"><div class="text-slate-800 text-sm">${totCol[t]}</div><div class="text-purple-600 text-xs font-bold">${gran > 0 ? phpRound((totCol[t] / gran) * 100, 1) : 0}%</div></td>`).join('')}
+                            <td class="px-2.5 bg-slate-200 text-purple-900 font-black py-1.5 text-xl">${gran}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -291,13 +296,13 @@ if (activa('maquinas')) {
             rowT += val;
             totCol[t] += val;
             const cls = val == 0 ? 'text-slate-200 font-normal' : 'text-teal-800 font-black bg-teal-50';
-            return `<td class="px-1 py-1.5 align-middle border-r border-slate-100/50 last:border-r-0 text-xs ${cls}">${val == 0 ? '-' : val}</td>`;
+            return `<td class="px-1 py-3 align-middle border-r border-slate-100/50 last:border-r-0 text-sm ${cls}">${val == 0 ? '-' : val}</td>`;
         }).join('');
         gran += rowT;
         return `<tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="px-3 py-1.5 text-left font-bold text-slate-700 bg-slate-50/50 text-xs border-r border-slate-100"><div class="truncate max-w-[150px]" title="${e(del)}">${e(del)}</div></td>
+            <td class="px-3 py-3 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100"><div class="truncate max-w-[150px]" title="${e(del)}">${e(del)}</div></td>
             ${celdas}
-            <td class="px-3 py-1.5 font-extrabold bg-slate-100/50 text-slate-800 text-xs">${rowT}</td>
+            <td class="px-3 py-3 font-extrabold bg-slate-100/50 text-slate-800 text-sm">${rowT}</td>
         </tr>`;
     }).join('');
     h += `
@@ -310,20 +315,20 @@ if (activa('maquinas')) {
             <div class="date-badge text-xs font-bold text-slate-700 px-3 py-1.5">${rango}</div>
         </div>
         <div class="overflow-hidden rounded-xl border border-slate-200 flex-1">
-            <table class="w-full text-xs text-center border-collapse h-full">
+            <table class="w-full text-center border-collapse h-full text-sm">
                 <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider shrink-0">
                     <tr>
-                        <th class="px-3 py-2 text-left bg-slate-100 border-b border-slate-200 w-40 text-[10px]">Delegación</th>
-                        ${tiposMaq.map((t) => `<th class="px-1 py-2 border-b border-slate-200 align-bottom" title="${e(t)}"><div class="break-words text-[9px] w-16 mx-auto leading-tight font-extrabold text-slate-600">${e(t)}</div></th>`).join('')}
-                        <th class="px-3 py-2 border-b border-slate-200 bg-slate-100 font-bold text-slate-700 text-[10px] w-16">Total</th>
+                        <th class="px-3 text-left bg-slate-100 border-b border-slate-200 w-40 py-2.5 text-[11px]">Delegación</th>
+                        ${tiposMaq.map((t) => `<th class="px-1 border-b border-slate-200 align-bottom py-2.5" title="${e(t)}"><div class="break-words w-16 mx-auto leading-tight font-extrabold text-slate-600 text-[10px]">${e(t)}</div></th>`).join('')}
+                        <th class="px-3 border-b border-slate-200 bg-slate-100 font-bold text-slate-700 w-16 py-2.5 text-[11px]">Total</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">${filas}</tbody>
                 <tfoot class="bg-slate-100 font-black text-slate-800 border-t-2 border-slate-200 shrink-0">
-                    <tr class="text-xs">
-                        <td class="px-3 py-2 text-left font-black tracking-wider border-r border-slate-200/50 text-[10px]">TOTALES</td>
-                        ${tiposMaq.map((t) => `<td class="px-1 py-2 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-xs">${totCol[t]}</td>`).join('')}
-                        <td class="px-3 py-2 bg-teal-800 text-white font-black text-sm">${gran}</td>
+                    <tr class="text-sm">
+                        <td class="px-3 text-left font-black tracking-wider border-r border-slate-200/50 py-3 text-[11px]">TOTALES</td>
+                        ${tiposMaq.map((t) => `<td class="px-1 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 py-3 text-sm">${totCol[t]}</td>`).join('')}
+                        <td class="px-3 bg-teal-800 text-white font-black py-3 text-lg">${gran}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -344,7 +349,7 @@ if (activa('estados')) {
             </div>
             <div class="date-badge text-xs font-bold text-slate-700 px-3 py-1.5">${rango}</div>
         </div>
-        <div class="space-y-5 flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full">
+        <div class="flex-1 flex flex-col justify-center mx-auto w-full space-y-6 max-w-6xl">
             ${est.map((x) => {
                 const pct = totalEstados > 0 ? phpRound((num(x.total) / totalEstados) * 100, 1) : 0;
                 const n = String(x.nombre_estado ?? '').toLowerCase();
@@ -352,15 +357,15 @@ if (activa('estados')) {
                 if (n.includes('operativ') || n.includes('funcional') || n.includes('buen')) { barra = 'bg-gradient-to-r from-emerald-400 to-emerald-500'; texto = 'text-emerald-700 bg-emerald-50 border border-emerald-100'; }
                 else if (n.includes('limit') || n.includes('parcial') || n.includes('observacion')) { barra = 'bg-gradient-to-r from-amber-400 to-amber-500'; texto = 'text-amber-700 bg-amber-50 border border-amber-100'; }
                 else { barra = 'bg-gradient-to-r from-red-400 to-red-500'; texto = 'text-red-700 bg-red-50 border border-red-100'; }
-                return `<div class="bg-slate-50/50 p-3.5 rounded-xl border border-slate-100">
-                    <div class="flex justify-between items-center text-xs mb-2">
-                        <span class="font-extrabold text-slate-700 text-sm tracking-tight">${e(x.nombre_estado)}</span>
+                return `<div class="bg-slate-50/50 rounded-xl border border-slate-100 p-4">
+                    <div class="flex items-center gap-3 flex-wrap mb-3">
+                        <span class="font-extrabold text-slate-700 tracking-tight text-lg">${e(x.nombre_estado)}</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-slate-400 font-bold bg-white px-2 py-0.5 rounded border border-slate-200">${x.total} serv.</span>
-                            <span class="font-black px-2 py-0.5 rounded text-xs ${texto}">${pct}%</span>
+                            <span class="font-bold bg-white border border-slate-200 text-slate-500 text-lg px-2.5 py-1 rounded-lg">${x.total} serv.</span>
+                            <span class="font-black ${texto} px-2.5 py-1 rounded-lg text-lg">${pct}%</span>
                         </div>
                     </div>
-                    <div class="h-3.5 w-full bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner"><div class="h-full ${barra} rounded-full transition-all duration-500" style="width: ${pct}%"></div></div>
+                    <div class="w-full bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner h-5"><div class="h-full ${barra} rounded-full transition-all duration-500" style="width: ${pct}%"></div></div>
                 </div>`;
             }).join('')}
         </div>
@@ -381,47 +386,47 @@ if (activa('puntos_atendidos')) {
             const val = num(mp[del]?.[t]);
             rowTotal += val;
             const bg = val > 0 ? 'bg-green-50 text-green-800 font-black' : 'text-slate-200 font-normal';
-            return `<td class="px-0.5 py-1 ${bg} border-r border-slate-100/50 last:border-r-0 text-[9.5px]">${val > 0 ? val : '-'}</td>`;
+            return `<td class="px-0.5 py-2 ${bg} border-r border-slate-100/50 last:border-r-0 text-sm">${val > 0 ? val : '-'}</td>`;
         }).join('');
         return `<tr class="hover:bg-slate-50 transition-colors">
-            <td class="px-2.5 py-1 text-left font-bold text-slate-700 bg-slate-50/50 text-[9.5px] border-r border-slate-100"><div class="truncate max-w-[140px]" title="${e(del)}">${e(del)}</div></td>
+            <td class="px-2.5 py-2 text-left font-bold text-slate-700 bg-slate-50/50 text-sm border-r border-slate-100"><div class="truncate max-w-[140px]" title="${e(del)}">${e(del)}</div></td>
             ${celdas}
-            <td class="px-2.5 py-1 font-extrabold bg-slate-100 text-slate-800 text-[9.5px]">${rowTotal}</td>
+            <td class="px-2.5 py-2 font-extrabold bg-slate-100 text-slate-800 text-sm">${rowTotal}</td>
         </tr>`;
     }).join('');
     h += `
     <div class="card-wrapper"><div class="card p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200 shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 text-sm">${ICO('map-pin')}</div>
-                <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Puntos Atendidos</h3><p class="text-[10px] text-slate-400 leading-none">Detalle de cobertura geográfica por tipo de máquina</p></div>
+                <div class="rounded-full bg-rose-50 flex items-center justify-center text-rose-500 w-11 h-11 text-lg">${ICO('map-pin')}</div>
+                <div><h3 class="font-bold text-slate-800 leading-tight text-[17px]">Puntos Atendidos</h3><p class="text-slate-400 leading-none text-[11px]">Detalle de cobertura geográfica por tipo de máquina</p></div>
             </div>
-            <div class="date-badge text-[10px] font-bold text-slate-700">${rango}</div>
+            <div class="date-badge font-bold text-slate-700 text-[11px]">${rango}</div>
         </div>
         <div class="flex items-center gap-2.5 mb-2.5 shrink-0">
-            <div class="flex items-center px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[10px] shadow-sm"><span class="mr-1">${ICO('wrench')}</span><span class="font-extrabold text-slate-800 mr-1">${nf(D.totalGlobalServicios)}</span><span class="text-[8.5px] text-slate-500">Servicios Atendidos</span></div>
-            <div class="flex items-center px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-[10px] shadow-sm"><span class="mr-1">${ICO('map-pin')}</span><span class="font-extrabold text-slate-800 mr-1">${nf(gran)}</span><span class="text-[8.5px] text-rose-500 font-bold">Puntos Atendidos</span></div>
+            <div class="flex items-center px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-sm text-sm"><span class="mr-1">${ICO('wrench')}</span><span class="font-extrabold text-slate-800 mr-1">${nf(D.totalGlobalServicios)}</span><span class="text-slate-500 text-xs">Servicios Atendidos</span></div>
+            <div class="flex items-center px-2.5 py-1 bg-white border border-rose-200 rounded-lg shadow-sm text-sm"><span class="mr-1">${ICO('map-pin')}</span><span class="font-extrabold text-slate-800 mr-1">${nf(gran)}</span><span class="text-rose-500 font-bold text-xs">Puntos Atendidos</span></div>
         </div>
         <div class="overflow-hidden rounded-lg border border-slate-200">
-            <table class="w-full text-[9.5px] text-center border-collapse">
+            <table class="w-full text-center border-collapse text-sm">
                 <thead class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider shrink-0">
                     <tr>
-                        <th class="px-2.5 py-2 text-left bg-slate-100 border-b border-slate-200 w-40 text-[9.5px]">Delegación</th>
-                        ${tiposMaq.map((t) => `<th class="px-1 py-2 border-b border-slate-200 align-bottom"><div class="whitespace-normal break-words text-[8.5px] leading-tight w-14 mx-auto text-slate-500 font-extrabold">${e(t)}</div></th>`).join('')}
-                        <th class="px-2.5 py-2 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 text-[9.5px] w-16">TOTAL</th>
+                        <th class="px-2.5 py-2 text-left bg-slate-100 border-b border-slate-200 w-44 text-xs">Delegación</th>
+                        ${tiposMaq.map((t) => `<th class="px-1 py-2 border-b border-slate-200 align-bottom"><div class="whitespace-normal break-words leading-tight w-14 mx-auto text-slate-500 font-extrabold text-[10px]">${e(t)}</div></th>`).join('')}
+                        <th class="px-2.5 py-2 border-b border-slate-200 bg-slate-50 font-bold text-slate-700 w-16 text-xs">TOTAL</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">${filas}</tbody>
                 <tfoot class="bg-slate-100 font-black text-slate-800 border-t-2 border-slate-200 shrink-0">
-                    <tr class="text-[9.5px]">
-                        <td class="px-2.5 py-2 text-left font-black tracking-wider border-r border-slate-200/50 text-[9.5px]">TOTALES</td>
-                        ${tiposMaq.map((t) => `<td class="px-0.5 py-2 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 text-[9.5px]">${totCol[t]}</td>`).join('')}
-                        <td class="px-2.5 py-2 bg-slate-800 text-white font-black text-xs w-16">${gran}</td>
+                    <tr class="text-sm">
+                        <td class="px-2.5 text-left font-black tracking-wider border-r border-slate-200/50 py-2.5 text-sm">TOTALES</td>
+                        ${tiposMaq.map((t) => `<td class="px-0.5 border-r border-slate-200/30 last:border-r-0 font-black text-slate-900 py-2.5 text-sm">${totCol[t]}</td>`).join('')}
+                        <td class="px-2.5 bg-slate-800 text-white font-black w-16 py-2.5 text-base">${gran}</td>
                     </tr>
                 </tfoot>
             </table>
         </div>
-        <div class="mt-2 pt-1 border-t border-slate-100 flex justify-between items-center shrink-0"><p class="text-[8px] text-slate-400 font-medium">(-) = Sin actividad registrada en el período</p></div>
+        <div class="mt-2 pt-1 border-t border-slate-100 flex justify-between items-center shrink-0"><p class="text-slate-400 font-medium text-xs">(-) = Sin actividad registrada en el período</p></div>
     </div></div>`;
 }
 
@@ -432,10 +437,10 @@ if (activa('puntos_fallidos')) {
     <div class="card-wrapper"><div class="card p-5 flex flex-col justify-between">
         <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-2.5 shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-base border border-blue-100">${ICO('map-pin')}</div>
-                <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Puntos Más Frecuentes</h3><p class="text-[10px] text-slate-400 leading-tight">Global por delegación (Top 5 puntos con mayor recurrencia)</p></div>
+                <div class="rounded-full bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100 w-11 h-11 text-lg">${ICO('map-pin')}</div>
+                <div><h3 class="font-bold text-slate-800 leading-tight text-[17px]">Puntos Más Frecuentes</h3><p class="text-slate-400 leading-tight text-xs">Global por delegación (Top 5 puntos con mayor recurrencia)</p></div>
             </div>
-            <div class="date-badge text-[10px] font-bold text-slate-700 px-2.5 py-1.5">${rango}</div>
+            <div class="date-badge font-bold text-slate-700 px-2.5 py-1.5 text-[11px]">${rango}</div>
         </div>
         <div class="grid grid-cols-3 gap-4 flex-1">
             ${pva.map((g) => {
@@ -443,21 +448,21 @@ if (activa('puntos_fallidos')) {
                 const maxLocal = num(pts[0]?.total) || 1;
                 return `<div class="bg-slate-50/60 rounded-xl border border-slate-200 p-3 flex flex-col justify-between h-fit">
                     <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-200/60">
-                        <h4 class="font-bold text-slate-800 text-[10px] uppercase truncate max-w-[70%]" title="${e(g.delegacion)}">${e(g.delegacion)}</h4>
-                        <span class="text-[8px] font-black text-blue-600 bg-blue-100/80 px-2 py-0.5 rounded-full">${pts.length} pts</span>
+                        <h4 class="font-bold text-slate-800 uppercase truncate max-w-[70%] text-sm" title="${e(g.delegacion)}">${e(g.delegacion)}</h4>
+                        <span class="font-black text-blue-600 bg-blue-100/80 px-2 py-0.5 rounded-full text-[11px]">${pts.length} pts</span>
                     </div>
-                    <div class="space-y-2">
+                    <div class="space-y-3">
                         ${pts.slice(0, 5).map((p) => `<div class="flex flex-col">
-                            <div class="flex justify-between items-start text-[9.5px] mb-1">
+                            <div class="flex justify-between items-start mb-1 text-sm">
                                 <div class="flex-1 min-w-0 pr-2">
                                     <div class="font-bold text-slate-700 leading-snug truncate" title="${e(p.punto)}">${e(p.punto)}</div>
-                                    <div class="text-[7.5px] font-medium text-slate-400 uppercase leading-none mt-0.5">${e(p.tipo)}</div>
+                                    <div class="font-medium text-slate-400 uppercase leading-none mt-0.5 text-[10px]">${e(p.tipo)}</div>
                                 </div>
-                                <div class="font-extrabold text-blue-600 text-[10px] shrink-0">${p.total}</div>
+                                <div class="font-extrabold text-blue-600 shrink-0 text-sm">${p.total}</div>
                             </div>
-                            <div class="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden shadow-inner"><div class="h-full bg-blue-500 rounded-full" style="width: ${(num(p.total) / maxLocal) * 100}%"></div></div>
+                            <div class="w-full bg-slate-200/70 rounded-full overflow-hidden shadow-inner h-2.5"><div class="h-full bg-blue-500 rounded-full" style="width: ${(num(p.total) / maxLocal) * 100}%"></div></div>
                         </div>`).join('')}
-                        ${pts.length > 5 ? `<div class="text-center text-[8px] font-bold text-slate-400 pt-1.5 border-t border-slate-100">+${pts.length - 5} puntos más</div>` : ''}
+                        ${pts.length > 5 ? `<div class="text-center font-bold text-slate-400 pt-1.5 border-t border-slate-100 text-[11px]">+${pts.length - 5} puntos más</div>` : ''}
                     </div>
                 </div>`;
             }).join('')}
@@ -479,39 +484,39 @@ if (activa('repuestos')) {
     <div class="card-wrapper"><div class="card p-4 flex flex-col justify-between">
         <div class="flex justify-between items-start mb-3 border-b border-gray-100 pb-2 shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-base">${ICO('settings')}</div>
-                <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Repuestos Usados en Servicios</h3><p class="text-[9px] text-slate-400 leading-none">Distribución de consumos y origen de repuestos del período</p></div>
+                <div class="rounded-full bg-orange-100 flex items-center justify-center text-orange-600 w-11 h-11 text-lg">${ICO('settings')}</div>
+                <div><h3 class="font-bold text-slate-800 leading-tight text-[17px]">Repuestos Usados en Servicios</h3><p class="text-slate-400 leading-none text-xs">Distribución de consumos y origen de repuestos del período</p></div>
             </div>
-            <div class="date-badge text-[9px] font-bold text-slate-700 px-2 py-1">${rango}</div>
+            <div class="date-badge font-bold text-slate-700 px-2 py-1 text-[10.5px]">${rango}</div>
         </div>
         <div class="grid grid-cols-3 gap-3 flex-1">
-            <div class="break-inside-avoid bg-orange-50/20 rounded-xl border border-orange-100 p-2.5 flex flex-col justify-between h-fit min-h-[140px]">
-                <div class="border-b border-orange-100/50 pb-1 mb-2 shrink-0"><h4 class="font-extrabold text-orange-700 text-[8.5px] uppercase tracking-wider">Origen de Repuestos</h4></div>
+            <div class="break-inside-avoid bg-orange-50/20 rounded-xl border border-orange-100 flex flex-col justify-between h-fit p-3.5 min-h-[210px]">
+                <div class="border-b border-orange-100/50 pb-1 mb-2 shrink-0"><h4 class="font-extrabold text-orange-700 uppercase tracking-wider text-sm">Origen de Repuestos</h4></div>
                 <div class="flex items-center justify-around gap-2.5 flex-1">
-                    <div class="relative w-14 h-14 rounded-full shadow-inner border-2 border-white shrink-0" style="background: conic-gradient(#c8782a ${pctInees}%, #0b5591 0);">
-                        <div class="absolute inset-0 m-auto w-8 h-8 bg-slate-50 rounded-full flex items-center justify-center text-[7px] font-bold text-slate-500 shadow-sm text-center leading-none">Total<br>${totalRep}</div>
+                    <div class="relative rounded-full shadow-inner border-white shrink-0 w-28 h-28 border-4" style="background: conic-gradient(#c8782a ${pctInees}%, #0b5591 0);">
+                        <div class="absolute inset-0 m-auto bg-slate-50 rounded-full flex items-center justify-center font-bold text-slate-500 shadow-sm text-center leading-none w-14 h-14 text-xs">Total<br>${totalRep}</div>
                     </div>
-                    <div class="text-[8.5px] space-y-1 flex-1">
+                    <div class="flex-1 text-sm space-y-1.5">
                         <div class="flex justify-between items-center border-b border-orange-100/30 pb-0.5">
-                            <div class="flex items-center gap-1 font-semibold text-slate-600"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> INEES</div>
-                            <div class="text-right leading-none"><span class="font-bold text-slate-700">${pctInees}%</span><span class="text-[7.5px] text-slate-400 block">(${inees})</span></div>
+                            <div class="flex items-center gap-1 font-semibold text-slate-600"><span class="rounded-full bg-orange-500 w-2.5 h-2.5"></span> INEES</div>
+                            <div class="text-right leading-none"><span class="font-bold text-slate-700">${pctInees}%</span><span class="text-slate-400 block text-xs">(${inees})</span></div>
                         </div>
                         <div class="flex justify-between items-center pt-0.5">
-                            <div class="flex items-center gap-1 font-semibold text-slate-600"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> PROSEGUR</div>
-                            <div class="text-right leading-none"><span class="font-bold text-slate-700">${100 - pctInees}%</span><span class="text-[7.5px] text-slate-400 block">(${prosegur})</span></div>
+                            <div class="flex items-center gap-1 font-semibold text-slate-600"><span class="rounded-full bg-blue-500 w-2.5 h-2.5"></span> PROSEGUR</div>
+                            <div class="text-right leading-none"><span class="font-bold text-slate-700">${100 - pctInees}%</span><span class="text-slate-400 block text-xs">(${prosegur})</span></div>
                         </div>
                     </div>
                 </div>
             </div>
-            ${(D.repuestosPorDelegacion || []).map((r) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-2.5 h-fit">
-                <div class="flex justify-between items-center mb-1.5 border-b border-slate-100 pb-1">
-                    <h4 class="font-bold text-slate-700 text-[8.5px] uppercase truncate max-w-[65%]" title="${e(r.delegacion)}">${e(r.delegacion)}</h4>
-                    <span class="bg-orange-100 text-orange-700 text-[7.5px] px-1.5 py-0.5 rounded-full font-black leading-none">Total: ${r.total_gral}</span>
+            ${(D.repuestosPorDelegacion || []).map((r) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 h-fit p-3">
+                <div class="flex justify-between items-center border-b border-slate-100 mb-2 pb-1.5">
+                    <h4 class="font-bold text-slate-700 uppercase truncate max-w-[65%] text-sm" title="${e(r.delegacion)}">${e(r.delegacion)}</h4>
+                    <span class="bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-black leading-none text-xs">Total: ${r.total_gral}</span>
                 </div>
-                <ul class="space-y-[2px]">
-                    ${r.items.slice(0, 5).map((it) => `<li class="flex justify-between items-start text-[8px] gap-2 py-0.5 border-b border-slate-50/50 last:border-0">
+                <ul class="space-y-1.5">
+                    ${r.items.slice(0, 5).map((it) => `<li class="flex justify-between items-start gap-2 py-0.5 border-b border-slate-50/50 last:border-0 text-sm">
                         <span class="text-slate-600 text-left leading-tight flex-1 break-words whitespace-normal pr-1">${e(it.nombre)}</span>
-                        <span class="font-bold text-slate-800 bg-slate-100 px-1 py-0 rounded shrink-0 text-[7.5px] leading-none">${it.cantidad}</span>
+                        <span class="font-bold text-slate-800 bg-slate-100 rounded shrink-0 leading-none px-1.5 py-0.5 text-xs">${it.cantidad}</span>
                     </li>`).join('')}
                 </ul>
             </div>`).join('')}
@@ -525,18 +530,18 @@ if (activa('calificaciones')) {
     <div class="card-wrapper mt-4">
         <div class="flex justify-between items-center mb-4 px-2">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-lg border border-amber-200">${ICO('star')}</div>
-                <div><h3 class="text-lg font-bold text-slate-800">Calidad de Atención</h3><p class="text-xs text-slate-500">Satisfacción del cliente por Delegación</p></div>
+                <div class="rounded-full bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-200 w-10 h-10 text-xl">${ICO('star')}</div>
+                <div><h3 class="font-bold text-slate-800 text-xl">Calidad de Atención</h3><p class="text-slate-500 text-sm">Satisfacción del cliente por Delegación</p></div>
             </div>
             <div class="date-badge text-xl font-bold text-slate-700">${rango}</div>
         </div>
         <div class="columns-1 md:columns-2 lg:columns-3 gap-4 space-y-4">
-            ${(D.calificacionesAgrupadas || []).map((c) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-3 mb-4">
+            ${(D.calificacionesAgrupadas || []).map((c) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-slate-200 p-4">
                 <div class="flex justify-between items-center mb-2 pb-1 border-b border-slate-100">
-                    <h4 class="font-extrabold text-slate-700 text-xs uppercase tracking-wide">${e(c.delegacion)}</h4>
-                    <span class="bg-amber-50 text-amber-700 text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-amber-100">Total: ${c.total_zona}</span>
+                    <h4 class="font-extrabold text-slate-700 uppercase tracking-wide text-lg">${e(c.delegacion)}</h4>
+                    <span class="bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-100 text-[12.5px]">Total: ${c.total_zona}</span>
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-3">
                     ${c.items.map((it) => {
                         const pct = num(c.total_zona) > 0 ? phpRound((num(it.total) / num(c.total_zona)) * 100, 1) : 0;
                         let barra = 'bg-amber-400', texto = 'text-amber-700';
@@ -544,11 +549,11 @@ if (activa('calificaciones')) {
                         if (n.includes('mal') || n.includes('pésim')) { barra = 'bg-red-400'; texto = 'text-red-700'; }
                         else if (n.includes('excelente')) { barra = 'bg-emerald-400'; texto = 'text-emerald-700'; }
                         return `<div>
-                            <div class="flex justify-between text-[11px] mb-0.5">
+                            <div class="flex justify-between mb-0.5 text-[14.5px]">
                                 <span class="font-bold text-slate-600">${e(it.nombre)}</span>
-                                <div class="flex gap-2"><span class="text-slate-400 font-medium text-[9.5px]">(${it.total})</span><span class="font-extrabold ${texto} text-[11px]">${pct}%</span></div>
+                                <div class="flex gap-2"><span class="text-slate-400 font-medium text-[13px]">(${it.total})</span><span class="font-extrabold ${texto} text-[15.5px]">${pct}%</span></div>
                             </div>
-                            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${barra}" style="width: ${pct}%"></div></div>
+                            <div class="w-full bg-slate-100 rounded-full overflow-hidden h-3"><div class="h-full ${barra}" style="width: ${pct}%"></div></div>
                         </div>`;
                     }).join('')}
                 </div>
@@ -570,18 +575,21 @@ if (activa('puntos_mas_fallidos')) {
             <div class="date-badge text-xl font-bold text-slate-700">${rango}</div>
         </div>
         <div class="grid grid-cols-3 gap-4 flex-1">
-            ${pf.map((d) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-rose-100 p-3.5 h-fit">
+            ${pf.map((d) => `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-rose-100 h-fit p-4">
                 <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                    <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]" title="${e(d.delegacion)}">${e(d.delegacion)}</h4>
-                    <span class="bg-rose-100 text-rose-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">Tot: ${d.total_zona}</span>
+                    <h4 class="font-extrabold text-slate-800 uppercase truncate max-w-[70%] text-lg" title="${e(d.delegacion)}">${e(d.delegacion)}</h4>
+                    <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-black text-xs">Tot: ${d.total_zona}</span>
                 </div>
-                <ul class="space-y-2.5">
+                <ul class="space-y-3">
                     ${d.items.slice(0, 5).map((it) => `<li class="flex flex-col">
-                        <div class="flex justify-between items-start text-[11px] mb-1">
+                        <div class="flex justify-between items-start mb-1 text-sm">
                             <span class="text-slate-700 font-bold flex-1 pr-2 break-all leading-tight" title="${e(it.nombre)}">${e(it.nombre)}</span>
-                            <span class="font-extrabold text-rose-600 text-[11px] shrink-0">${it.cantidad}</span>
+                            <span class="font-extrabold text-rose-600 shrink-0 text-sm">${it.cantidad}</span>
                         </div>
-                        <div class="w-full h-1.5 bg-rose-50 rounded-full overflow-hidden border border-rose-100 shadow-inner"><div class="h-full bg-rose-500 rounded-full" style="width: ${Math.min((num(it.cantidad) / 5) * 100, 100)}%"></div></div>
+                        <div class="w-full bg-rose-50 rounded-full overflow-hidden border border-rose-100 shadow-inner h-2.5"><div class="h-full bg-rose-500 rounded-full" style="width: ${Math.min((num(it.cantidad) / 5) * 100, 100)}%"></div></div>
+                        ${(it.novedades || []).length ? `<div class="flex flex-wrap gap-1 mt-1.5">
+                            ${it.novedades.map((nov) => `<span class="inline-flex items-start gap-1 rounded-lg border border-rose-300 bg-white px-2 py-1 text-[13px] font-semibold text-slate-800 leading-tight" title="${e(nov.nombre)}"><span class="break-words text-left">${e(nov.nombre)}</span><span class="rounded-full bg-rose-700 px-1.5 py-0.5 text-[11px] font-black text-white shrink-0">${num(nov.total)}</span></span>`).join('')}
+                        </div>` : ''}
                     </li>`).join('')}
                 </ul>
             </div>`).join('')}
@@ -610,18 +618,18 @@ if (activa('novedades')) {
                 const items = nd[del] || [];
                 const totalZona = sum(items, 'total');
                 const maxZona = items.length ? Math.max(...items.map((i) => num(i.total))) : 1;
-                return `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-indigo-100 p-3.5 h-fit">
+                return `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-indigo-100 h-fit p-4">
                     <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                        <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]" title="${e(del)}">${e(del)}</h4>
-                        <span class="bg-indigo-100 text-indigo-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">Tot: ${totalZona}</span>
+                        <h4 class="font-extrabold text-slate-800 uppercase truncate max-w-[70%] text-lg" title="${e(del)}">${e(del)}</h4>
+                        <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black text-xs">Tot: ${totalZona}</span>
                     </div>
-                    <ul class="space-y-2.5">
+                    <ul class="space-y-3.5">
                         ${items.map((it) => `<li class="flex flex-col">
-                            <div class="flex justify-between items-start text-[11px] mb-1">
+                            <div class="flex justify-between items-start mb-1 text-sm">
                                 <span class="text-slate-700 font-bold flex-1 pr-2 break-all leading-tight" title="${e(it.nombre)}">${e(it.nombre)}</span>
-                                <span class="font-extrabold text-indigo-600 text-[11px] shrink-0">${num(it.total)}</span>
+                                <span class="font-extrabold text-indigo-600 shrink-0 text-sm">${num(it.total)}</span>
                             </div>
-                            <div class="w-full h-1.5 bg-indigo-50 rounded-full overflow-hidden border border-indigo-100 shadow-inner"><div class="h-full bg-indigo-500 rounded-full" style="width: ${maxZona > 0 ? Math.min((num(it.total) / maxZona) * 100, 100) : 0}%"></div></div>
+                            <div class="w-full bg-indigo-50 rounded-full overflow-hidden border border-indigo-100 shadow-inner h-2.5"><div class="h-full bg-indigo-500 rounded-full" style="width: ${maxZona > 0 ? Math.min((num(it.total) / maxZona) * 100, 100) : 0}%"></div></div>
                         </li>`).join('')}
                     </ul>
                 </div>`;
@@ -646,21 +654,21 @@ if (activa('novedades_fallidas')) {
         </div>
         ${dels.length === 0 ? `<div class="text-center py-8 text-sm text-slate-500 font-bold italic bg-white rounded-xl border border-rose-100 shadow-sm">No se registraron novedades en servicios fallidos durante el período.</div>` : `
         <div class="overflow-hidden rounded-lg border border-rose-200 bg-white flex-1">
-            <table class="w-full text-[10px] text-left">
+            <table class="w-full text-left text-sm">
                 <thead class="bg-slate-800 text-white"><tr>
-                    <th class="px-3 py-2 uppercase tracking-wider text-[9px] w-48">Delegación</th>
-                    <th class="px-3 py-2 uppercase tracking-wider text-[9px]">Principales novedades (Top 6)</th>
-                    <th class="px-3 py-2 uppercase tracking-wider text-[9px] text-right w-24">Total</th>
+                    <th class="px-3 py-3 uppercase tracking-wider text-xs w-48">Delegación</th>
+                    <th class="px-3 py-3 uppercase tracking-wider text-xs w-24">Total</th>
+                    <th class="px-3 py-3 uppercase tracking-wider text-xs">Principales novedades (Top 6)</th>
                 </tr></thead>
                 <tbody class="divide-y divide-rose-100">
                     ${dels.map((del) => {
                         const items = nf_[del] || [];
                         return `<tr class="break-inside-avoid hover:bg-rose-50/60">
-                            <td class="px-3 py-2 align-top font-black text-rose-800 uppercase">${e(del)}</td>
-                            <td class="px-3 py-2"><div class="flex flex-wrap gap-1.5">
-                                ${items.map((it) => `<span class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[9px] font-medium text-rose-700"><span>${e(it.nombre)}</span><span class="rounded-full bg-rose-600 px-1.5 py-0.5 text-[8px] font-black text-white">${num(it.total)}</span></span>`).join('')}
+                            <td class="px-3 py-3 align-top font-black text-rose-800 uppercase text-sm">${e(del)}</td>
+                            <td class="px-3 py-3 align-top font-black text-rose-700 text-base">${sum(items, 'total')}</td>
+                            <td class="px-3 py-3"><div class="flex flex-wrap gap-2">
+                                ${items.map((it) => `<span class="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-2 py-1 text-[13px] font-semibold text-slate-800"><span>${e(it.nombre)}</span><span class="rounded-full bg-rose-700 px-1.5 py-0.5 text-[11px] font-black text-white">${num(it.total)}</span></span>`).join('')}
                             </div></td>
-                            <td class="px-3 py-2 text-right align-top font-black text-rose-700">${sum(items, 'total')}</td>
                         </tr>`;
                     }).join('')}
                 </tbody>
@@ -689,19 +697,19 @@ if (activa('clientes_novedades')) {
                 const clientes = cn[del] || [];
                 const totalZona = sum(clientes, 'total');
                 const maxZona = clientes.length ? Math.max(...clientes.map((c) => num(c.total))) : 1;
-                return `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-amber-100 p-3.5 h-fit">
+                return `<div class="break-inside-avoid bg-white rounded-xl shadow-sm border border-amber-100 h-fit p-4">
                     <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-1.5">
-                        <h4 class="font-extrabold text-slate-800 text-xs uppercase truncate max-w-[70%]" title="${e(del)}">${e(del)}</h4>
-                        <span class="bg-amber-100 text-amber-700 text-[9.5px] px-2 py-0.5 rounded-full font-black">Top: ${totalZona}</span>
+                        <h4 class="font-extrabold text-slate-800 uppercase truncate max-w-[70%] text-lg" title="${e(del)}">${e(del)}</h4>
+                        <span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-black text-xs">Top: ${totalZona}</span>
                     </div>
-                    <ul class="space-y-3">
+                    <ul class="space-y-4">
                         ${clientes.map((cli) => `<li class="flex flex-col">
-                            <div class="flex justify-between items-start text-[10.5px] mb-1">
+                            <div class="flex justify-between items-start mb-1 text-sm">
                                 <span class="text-slate-700 font-bold flex-1 pr-2 break-words leading-tight" title="${e(cli.cliente)}">${e(cli.cliente)}</span>
-                                <span class="font-extrabold text-amber-600 text-[11px] shrink-0">${num(cli.total)}</span>
+                                <span class="font-extrabold text-amber-600 shrink-0 text-sm">${num(cli.total)}</span>
                             </div>
-                            <div class="w-full h-1.5 bg-amber-50 rounded-full overflow-hidden border border-amber-100 shadow-inner"><div class="h-full bg-amber-500 rounded-full" style="width: ${maxZona > 0 ? Math.min((num(cli.total) / maxZona) * 100, 100) : 0}%"></div></div>
-                            ${(cli.novedades || []).length ? `<div class="flex flex-wrap gap-1 mt-1.5">${cli.novedades.map((n) => `<span class="inline-flex items-center gap-1 rounded-full border border-amber-100 bg-amber-50 px-1.5 py-0.5 text-[8px] font-medium text-amber-800"><span>${e(n.nombre)}</span><span class="rounded-full bg-amber-600 px-1 py-0.5 text-[7.5px] font-black text-white">${num(n.total)}</span></span>`).join('')}</div>` : ''}
+                            <div class="w-full bg-amber-50 rounded-full overflow-hidden border border-amber-100 shadow-inner h-2.5"><div class="h-full bg-amber-500 rounded-full" style="width: ${maxZona > 0 ? Math.min((num(cli.total) / maxZona) * 100, 100) : 0}%"></div></div>
+                            ${(cli.novedades || []).length ? `<div class="flex flex-wrap gap-1 mt-1.5">${cli.novedades.map((n) => `<span class="inline-flex items-center gap-1 rounded-full border py-0.5 border-amber-300 bg-white px-2 text-[13px] font-semibold text-slate-800"><span>${e(n.nombre)}</span><span class="rounded-full bg-amber-600 py-0.5 font-black text-white px-1.5 text-[11px]">${num(n.total)}</span></span>`).join('')}</div>` : ''}
                         </li>`).join('')}
                     </ul>
                 </div>`;
@@ -722,22 +730,22 @@ if (activa('tecnicos')) {
         return ma < mb ? 1 : -1;
     });
     h += `
-    <div class="card-wrapper"><div class="card pt-4 pb-4 px-5 flex flex-col justify-between">
+    <div class="card-wrapper"><div class="card pt-4 pb-4 px-5 flex flex-col justify-between" style="zoom: 1.2;">
         <div class="flex justify-between items-start mb-3 border-b border-gray-100 pb-2.5 shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 text-lg border border-emerald-100">${ICO('hard-hat')}</div>
-                <div><h3 class="text-sm font-bold text-slate-800 leading-tight">Promedio Servicio por Técnico</h3><p class="text-[10px] text-slate-400">Desglose de servicios por tipo y promedios diarios de productividad</p></div>
+                <div class="rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 w-11 h-11 text-xl">${ICO('hard-hat')}</div>
+                <div><h3 class="font-bold text-slate-800 leading-tight text-[17px]">Promedio Servicio por Técnico</h3><p class="text-slate-400 text-xs">Desglose de servicios por tipo y promedios diarios de productividad</p></div>
             </div>
-            <div class="date-badge text-[10px] font-bold text-slate-700 px-2.5 py-1.5">${rango}</div>
+            <div class="date-badge font-bold text-slate-700 px-2.5 py-1.5 text-[11px]">${rango}</div>
         </div>
         <div class="overflow-hidden rounded-lg border border-slate-200 flex-1">
-            <table class="w-full text-[10px] text-center border-collapse">
-                <thead><tr class="text-slate-500 text-[8.5px] uppercase tracking-wider text-left border-b border-slate-200 align-bottom bg-slate-50 font-bold shrink-0">
-                    <th class="py-2 font-black pl-3 w-48 bg-slate-100">Técnico</th>
-                    ${tipos.map((t) => `<th class="py-2 text-center font-black text-emerald-700 bg-emerald-50 border-r border-white align-bottom"><div class="w-16 mx-auto whitespace-normal break-words leading-tight text-[8px] flex items-end justify-center">${e(t)}</div></th>`).join('')}
-                    <th class="py-2 text-center font-black w-14 border-l border-slate-200 align-bottom text-slate-700"><div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>L-V</div></th>
-                    <th class="py-2 text-center font-black w-14 align-bottom text-slate-700"><div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>Sáb</div></th>
-                    <th class="py-2 text-center font-black w-12 text-slate-700 bg-slate-100 align-bottom">Total</th>
+            <table class="w-full text-center border-collapse text-sm">
+                <thead><tr class="text-slate-500 uppercase tracking-wider text-left border-b border-slate-200 align-bottom bg-slate-50 font-bold shrink-0 text-[11px]">
+                    <th class="font-black pl-3 w-48 bg-slate-100 py-2.5">Técnico</th>
+                    ${tipos.map((t) => `<th class="text-center font-black text-emerald-700 bg-emerald-50 border-r border-white align-bottom py-2.5"><div class="w-16 mx-auto whitespace-normal break-words leading-tight flex items-end justify-center text-[10px]">${e(t)}</div></th>`).join('')}
+                    <th class="text-center font-black w-14 border-l border-slate-200 align-bottom text-slate-700 py-2.5"><div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>L-V</div></th>
+                    <th class="text-center font-black w-14 align-bottom text-slate-700 py-2.5"><div class="w-12 mx-auto whitespace-normal leading-tight">Media<br>Sáb</div></th>
+                    <th class="text-center font-black w-12 text-slate-700 bg-slate-100 align-bottom py-2.5">Total</th>
                 </tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     ${tecs.map((t) => {
@@ -746,14 +754,14 @@ if (activa('tecnicos')) {
                         const cLV = mLV > 6 ? 'bg-emerald-500' : mLV >= 5 ? 'bg-yellow-400' : mLV >= 4 ? 'bg-orange-400' : 'bg-red-500';
                         const cSab = mSab > 3 ? 'bg-emerald-500' : mSab >= 2.5 ? 'bg-yellow-400' : mSab >= 2 ? 'bg-orange-400' : 'bg-red-500';
                         return `<tr class="hover:bg-slate-50 transition-colors">
-                            <td class="py-1 pl-3 text-left text-slate-800 font-extrabold whitespace-nowrap text-[10px] border-r border-slate-100 bg-slate-50/50">${e(t.nombre_tecnico)}</td>
+                            <td class="pl-3 text-left text-slate-800 font-extrabold whitespace-nowrap border-r border-slate-100 bg-slate-50/50 py-1.5 text-sm">${e(t.nombre_tecnico)}</td>
                             ${tipos.map((tp) => {
                                 const c = num(t.desglose?.[tp]);
-                                return `<td class="py-1 text-center ${c > 0 ? 'text-slate-800 font-black bg-emerald-50/20' : 'text-slate-200 font-normal'} border-r border-slate-100/50 last:border-r-0 text-[9.5px]">${c > 0 ? c : '-'}</td>`;
+                                return `<td class="text-center ${c > 0 ? 'text-slate-800 font-black bg-emerald-50/20' : 'text-slate-200 font-normal'} border-r border-slate-100/50 last:border-r-0 py-1.5 text-sm">${c > 0 ? c : '-'}</td>`;
                             }).join('')}
-                            <td class="py-1 px-1.5 border-l border-slate-100"><div class="flex items-center justify-center gap-1.5"><span class="font-bold text-slate-700 text-[10px]">${mLV}</span><div class="w-2 h-2 rounded-full shrink-0 ${cLV}"></div></div></td>
-                            <td class="py-1 px-1.5"><div class="flex items-center justify-center gap-1.5"><span class="font-bold text-slate-700 text-[10px]">${mSab}</span><div class="w-2 h-2 rounded-full shrink-0 ${cSab}"></div></div></td>
-                            <td class="py-1 px-1.5 text-center font-black text-slate-900 bg-slate-50/50 text-[10px]">${t.total_general}</td>
+                            <td class="px-1.5 border-l border-slate-100 py-1.5"><div class="flex items-center justify-center gap-1.5"><span class="font-bold text-slate-700 text-sm">${mLV}</span><div class="rounded-full shrink-0 ${cLV} w-3 h-3"></div></div></td>
+                            <td class="px-1.5 py-1.5"><div class="flex items-center justify-center gap-1.5"><span class="font-bold text-slate-700 text-sm">${mSab}</span><div class="rounded-full shrink-0 ${cSab} w-3 h-3"></div></div></td>
+                            <td class="px-1.5 text-center font-black text-slate-900 bg-slate-50/50 py-1.5 text-sm">${t.total_general}</td>
                         </tr>`;
                     }).join('')}
                 </tbody>
