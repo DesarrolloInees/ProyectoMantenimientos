@@ -1,0 +1,22 @@
+{
+  "name": "inees-pruebas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas automatizadas de extremo a extremo de INEES Técnicos (API, permisos, pantallas y flujos).",
+  "scripts": {
+    "pruebas": "playwright test",
+    "pruebas:lectura": "playwright test --project=salud --project=api --project=permisos --project=pantallas-oficina --project=pantallas-motorizado --project=adaptable --project=acceso --project=descargas --project=sin-parametros",
+    "pruebas:escritura": "cross-env PRUEBAS_ESCRITURA=1 playwright test",
+    "pruebas:flujos": "cross-env PRUEBAS_ESCRITURA=1 playwright test --project=flujos",
+    "restaurar": "node restaurar.cjs",
+    "reporte": "playwright show-report reporte-html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "bcryptjs": "^3.0.3",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.24.6",
+    "xlsx": "^0.18.5"
+  }
+}
