@@ -1,7 +1,7 @@
 <?php if (!defined('ENTRADA_PRINCIPAL'))
     die("Acceso denegado."); ?>
 
-<div class="w-full max-w-4xl mx-auto">
+<div class="w-full">
 
     <?php if ($mensajeExito): ?>
         <div class="bg-green-100 text-green-800 p-4 rounded-lg mb-4 shadow-md border-l-4 border-green-500">
@@ -159,129 +159,26 @@
 
     <?php else: ?>
 
-        <!-- ========================================= -->
-        <!-- SECCION: MAQUINAS FUERA DE SERVICIO -->
-        <!-- ========================================= -->
-        <?php if (!empty($listaMaquinasInactivas)): ?>
-            <div class="bg-white p-6 rounded-xl shadow-md border border-red-200 mb-6" id="seccionMaquinasInactivas">
-                <h2 class="text-xl font-bold text-red-800 mb-2 border-b-2 border-red-500 pb-2">
-                    <i class="fas fa-exclamation-triangle mr-2 text-red-600"></i> Maquinas Fuera de Servicio
-                    <span class="ml-2 text-sm font-normal text-red-600">(<?= count($listaMaquinasInactivas) ?>
-                        encontradas)</span>
-                </h2>
-                <p class="text-sm text-gray-600 mb-4 bg-red-50 p-3 rounded border-l-4 border-red-400">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Selecciona una o varias máquinas para buscar <strong>puntos aledaños</strong> — si marcas máquinas de
-                    <strong>zonas distintas</strong>, aparece un botón abajo para verlas todas juntas en el mismo modal.
-                    <br><span class="text-xs text-gray-500">Los puntos que no se programen tendrán su máquina restaurada
-                        automáticamente a "Operativo" al aprobar la programación.</span>
-                </p>
+        <?php
+        // Panel lateral de contingencias: SOLO cuando hay una delegación seleccionada.
+        // El listado llega filtrado por delegación desde el controlador/modelo.
+        $hayInactivas = !empty($delegacionSeleccionada) && !empty($listaMaquinasInactivas);
+        $maquinasPorZona = [];
+        if ($hayInactivas) {
+            foreach ($listaMaquinasInactivas as $maq) {
+                $zonaAgrupada = $maq['zona'] ?: 'Sin Zona';
+                $maquinasPorZona[$zonaAgrupada][] = $maq;
+            }
+        }
+        ?>
 
-                <!-- Herramientas de selección masiva de máquinas -->
-                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                    <p class="text-xs font-semibold text-gray-600 flex items-center">
-                        <i class="fas fa-hand-pointer mr-1 text-red-500"></i>
-                        Usa los botones para marcar todas las máquinas, una zona completa o solo las que necesites.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="seleccionarTodasMaquinasInactivas(true)"
-                            class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded font-bold shadow-sm transition">
-                            <i class="fas fa-check-double mr-1"></i> Marcar Todas
-                        </button>
-                        <button type="button" onclick="seleccionarTodasMaquinasInactivas(false)"
-                            class="text-xs bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-3 py-1.5 rounded font-bold transition">
-                            <i class="fas fa-times mr-1"></i> Desmarcar Todas
-                        </button>
-                    </div>
-                </div>
+        <div class="<?= $hayInactivas ? 'grid grid-cols-1 xl:grid-cols-4 gap-6 items-start' : '' ?>">
 
-                <?php
-                $maquinasPorZona = [];
-                foreach ($listaMaquinasInactivas as $maq) {
-                    $zona = $maq['zona'] ?: 'Sin Zona';
-                    $maquinasPorZona[$zona][] = $maq;
-                }
-                ?>
+            <!-- COLUMNA PRINCIPAL: delegación, clientes y calendario -->
+            <div class="<?= $hayInactivas ? 'xl:col-span-3 min-w-0' : 'min-w-0' ?>">
 
-                <div class="space-y-4">
-                    <?php foreach ($maquinasPorZona as $zona => $maquinas): ?>
-                        <div class="border border-red-200 rounded-lg overflow-hidden maquina-grupo-zona">
-                            <div class="bg-red-100 px-4 py-2 flex flex-wrap justify-between items-center gap-2">
-                                <span class="font-bold text-red-800">
-                                    <i class="fas fa-map-marker-alt mr-1"></i> <?= htmlspecialchars($zona) ?>
-                                    <span class="text-xs font-normal text-red-600">(<?= count($maquinas) ?>
-                                        maquina<?= count($maquinas) > 1 ? 's' : '' ?>)</span>
-                                </span>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="seleccionarMaquinasDeGrupo(this, true)"
-                                        class="text-xs bg-white hover:bg-red-50 text-red-700 border border-red-300 px-3 py-1 rounded font-semibold shadow-sm transition"
-                                        title="Marcar todas las máquinas de esta zona">
-                                        <i class="fas fa-check-square mr-1"></i> Marcar Zona
-                                    </button>
-                                    <button type="button" onclick="seleccionarMaquinasDeGrupo(this, false)"
-                                        class="text-xs bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-3 py-1 rounded font-semibold shadow-sm transition"
-                                        title="Desmarcar todas las máquinas de esta zona">
-                                        <i class="fas fa-square mr-1"></i> Desmarcar Zona
-                                    </button>
-                                    <button type="button" onclick="buscarAledaniosZona('<?= htmlspecialchars($zona, ENT_QUOTES) ?>')"
-                                        class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded font-semibold shadow-sm transition">
-                                        <i class="fas fa-search mr-1"></i> Ver Aledaños
-                                    </button>
-                                </div>
-                            </div>
 
-                            <div class="p-3 bg-white">
-                                <?php foreach ($maquinas as $maq): ?>
-                                    <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg mb-2 border border-red-100 hover:shadow-md transition"
-                                        id="maquina_<?= $maq['id_punto'] ?>">
-                                        <div class="flex items-center space-x-3">
-                                            <input type="checkbox"
-                                                class="w-5 h-5 text-red-600 rounded border-red-300 focus:ring-red-500 check-maquina-inactiva"
-                                                value="<?= $maq['id_punto'] ?>" data-zona="<?= htmlspecialchars($maq['zona']) ?>"
-                                                data-device="<?= htmlspecialchars($maq['device_id']) ?>"
-                                                data-nombre="<?= htmlspecialchars($maq['nombre_punto']) ?>"
-                                                onchange="toggleMaquinaSeleccion(<?= $maq['id_punto'] ?>)">
-                                            <div>
-                                                <div class="font-bold text-gray-900 text-sm">
-                                                    <?= htmlspecialchars($maq['nombre_punto']) ?>
-                                                    <span class="badge badge-danger ml-1 text-xs">FUERA DE SERVICIO</span>
-                                                </div>
-                                                <div class="text-xs text-gray-600">
-                                                    <?= htmlspecialchars($maq['nombre_cliente'] ?? '') ?> |
-                                                    <?= htmlspecialchars($maq['device_id'] ?? '') ?> |
-                                                    <?= htmlspecialchars($maq['nombre_tipo_maquina'] ?? '') ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="text-right flex items-center space-x-2">
-                                            <button type="button"
-                                                onclick="restaurarMaquinaIndividual('<?= htmlspecialchars($maq['device_id'], ENT_QUOTES) ?>')"
-                                                class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded font-semibold shadow-sm transition"
-                                                title="Volver a Operativo (no se va a programar)">
-                                                <i class="fas fa-check-circle mr-1"></i> Restaurar a Operativo
-                                            </button>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
 
-                <!-- La barra flotante "N máquinas · N zonas" se inyecta por JS cuando aplica -->
-                <div id="resultadosAledanios" class="mt-4" style="display:none;"></div>
-            </div>
-        <?php else: ?>
-            <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-lg mb-6">
-                <p class="font-bold text-green-800">
-                    <i class="fas fa-check-circle mr-1"></i> No hay maquinas fuera de servicio actualmente.
-                </p>
-                <p class="text-sm text-green-700">
-                    Puedes importar un Excel en <a href="<?= BASE_URL ?>importarEstadoMaquina"
-                        class="underline font-bold">Importar Estado Maquinas</a> para marcarlas.
-                </p>
-            </div>
-        <?php endif; ?>
 
         <!-- ========================================= -->
         <!-- PASO 1: DELEGACIÓN Y CLIENTES (reparado) -->
@@ -375,6 +272,12 @@
                     <?php endif; ?>
                 </div>
             </form>
+
+            <?php if (!empty($delegacionSeleccionada) && empty($listaMaquinasInactivas)): ?>
+                <p class="text-[11px] text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-1.5 mb-4">
+                    <i class="fas fa-check-circle mr-1"></i> Sin máquinas fuera de servicio en esta delegación.
+                </p>
+            <?php endif; ?>
 
             <?php if (!empty($delegacionSeleccionada) && !empty($listaZonas)): ?>
 
@@ -536,7 +439,108 @@
                     <p class="font-bold text-yellow-800">No hay zonas disponibles en esta delegación</p>
                 </div>
             <?php endif; ?>
-        </div>
+        </div><!-- /card programación -->
+
+            </div><!-- /columna principal -->
+
+            <?php if ($hayInactivas): ?>
+            <aside class="xl:col-span-1 xl:sticky xl:top-20" id="seccionMaquinasInactivas">
+                <div class="bg-white rounded-xl shadow-md border border-red-200 overflow-hidden">
+                    <div class="px-3 py-2.5 bg-gradient-to-r from-red-100 to-red-50 border-b border-red-200 flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-red-800 flex items-center min-w-0">
+                            <i class="fas fa-exclamation-triangle mr-1.5 text-red-600"></i>
+                            <span class="truncate">Maquinas Fuera de Servicio</span>
+                            <span class="ml-1.5 text-[10px] font-bold bg-red-600 text-white px-1.5 py-0.5 rounded-full shrink-0"><?= count($listaMaquinasInactivas) ?></span>
+                        </h2>
+                        <span id="badgeSeleccionInactivas" class="shrink-0"></span>
+                    </div>
+                    <div class="px-2.5 py-1.5 border-b border-red-100 bg-red-50/40 flex items-center justify-between gap-2">
+                        <p class="text-[10px] text-gray-500 leading-tight flex-1">
+                            <i class="fas fa-hand-pointer mr-0.5 text-red-400"></i> Marca para buscar aledaños
+                        </p>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="seleccionarTodasMaquinasInactivas(true)"
+                                class="text-[10px] bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded font-bold transition"
+                                title="Marcar todas las maquinas">
+                                <i class="fas fa-check-double"></i>
+                            </button>
+                            <button type="button" onclick="seleccionarTodasMaquinasInactivas(false)"
+                                class="text-[10px] bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-2 py-1 rounded font-bold transition"
+                                title="Desmarcar todas las maquinas">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-2 space-y-2 overflow-y-auto" style="max-height: calc(100vh - 250px);">
+                        <?php foreach ($maquinasPorZona as $zona => $maquinas): ?>
+                            <div class="border border-red-200 rounded-lg overflow-hidden maquina-grupo-zona bg-white">
+                                <div class="flex items-center justify-between gap-1 px-2 py-1 bg-red-100/70">
+                                    <span class="text-[10px] font-bold text-red-800 truncate" title="<?= htmlspecialchars($zona) ?>">
+                                        <i class="fas fa-map-marker-alt mr-0.5"></i><?= htmlspecialchars($zona) ?>
+                                        <span class="font-normal">(<?= count($maquinas) ?>)</span>
+                                    </span>
+                                    <div class="flex items-center gap-0.5 shrink-0">
+                                        <button type="button" onclick="seleccionarMaquinasDeGrupo(this, true)"
+                                            class="text-[10px] bg-white hover:bg-red-50 text-red-700 border border-red-300 px-1.5 py-0.5 rounded font-semibold transition"
+                                            title="Marcar zona">
+                                            <i class="fas fa-check-square"></i>
+                                        </button>
+                                        <button type="button" onclick="seleccionarMaquinasDeGrupo(this, false)"
+                                            class="text-[10px] bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-1.5 py-0.5 rounded font-semibold transition"
+                                            title="Desmarcar zona">
+                                            <i class="fas fa-square"></i>
+                                        </button>
+                                        <button type="button" onclick="buscarAledaniosZona('<?= htmlspecialchars($zona, ENT_QUOTES) ?>')"
+                                            class="text-[10px] bg-red-600 hover:bg-red-700 text-white px-1.5 py-0.5 rounded font-semibold transition"
+                                            title="Ver aledaños de la zona">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="divide-y divide-red-50">
+                                    <?php foreach ($maquinas as $maq): ?>
+                                        <div class="flex items-center gap-1.5 px-2 py-1.5 hover:bg-red-50/60 transition" id="maquina_<?= $maq['id_punto'] ?>">
+                                            <input type="checkbox"
+                                                class="w-3.5 h-3.5 text-red-600 rounded border-red-300 focus:ring-red-500 check-maquina-inactiva shrink-0"
+                                                value="<?= $maq['id_punto'] ?>"
+                                                data-zona="<?= htmlspecialchars($maq['zona']) ?>"
+                                                data-device="<?= htmlspecialchars($maq['device_id']) ?>"
+                                                data-nombre="<?= htmlspecialchars($maq['nombre_punto']) ?>"
+                                                onchange="toggleMaquinaSeleccion(<?= $maq['id_punto'] ?>)">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-[11px] font-semibold text-gray-800 truncate" title="<?= htmlspecialchars($maq['nombre_punto']) ?>">
+                                                    <?= htmlspecialchars($maq['nombre_punto']) ?>
+                                                </p>
+                                                <p class="text-[10px] text-gray-500 truncate" title="<?= htmlspecialchars(($maq['nombre_cliente'] ?? '') . ' · ' . ($maq['device_id'] ?? '')) ?>">
+                                                    <?= htmlspecialchars($maq['nombre_cliente'] ?? '') ?> · <?= htmlspecialchars($maq['device_id'] ?? '') ?>
+                                                </p>
+                                            </div>
+                                            <button type="button"
+                                                onclick="restaurarMaquinaIndividual('<?= htmlspecialchars($maq['device_id'], ENT_QUOTES) ?>')"
+                                                class="text-green-600 hover:text-green-800 hover:bg-green-50 p-1 rounded shrink-0 transition"
+                                                title="Restaurar a Operativo (no se programa)">
+                                                <i class="fas fa-check-circle text-xs"></i>
+                                            </button>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <!-- La barra flotante "N maquinas - N zonas" se inyecta por JS -->
+                    <div id="resultadosAledanios" class="px-1 py-1" style="display:none;"></div>
+                    <div class="px-2.5 py-1.5 bg-gray-50 border-t border-red-100">
+                        <p class="text-[10px] text-gray-500 leading-tight">
+                            <i class="fas fa-info-circle mr-0.5 text-gray-400"></i>
+                            Vuelven a Operativo cuando el tecnico reporta OPERATIVA o con el boton
+                            <i class="fas fa-check-circle text-green-600"></i>
+                        </p>
+                    </div>
+                </div>
+            </aside>
+            <?php endif; ?>
+
+        </div><!-- /layout programacion -->
 
     <?php endif; ?>
 </div>

@@ -185,6 +185,19 @@ class tecnicoReporteEditarControlador
                     $ordenEdit['id_punto'],
                     $datos['id_tipo_mantenimiento']
                 );
+
+                // Ciclo de contingencias (Opción A): misma regla que al crear el
+                // reporte. Si la edición deja la máquina como OPERATIVA se
+                // restaura; si queda FUERA DE SERVICIO permanece inactiva para
+                // el ciclo de contingencias. El UPDATE solo afecta máquinas del
+                // punto que estén marcadas con activo_operativo = 0.
+                $restauracionMaquina = $this->modelo->restaurarMaquinasOperativasReporte(
+                    $ordenEdit['id_punto'],
+                    $datos['id_estado_maquina'] ?? null
+                );
+                if (empty($restauracionMaquina['status'])) {
+                    error_log('[tecnicoReporteEditar] Restauración de máquina no aplicada: ' . ($restauracionMaquina['msg'] ?? 'sin detalle'));
+                }
             }
 
             // Procesar nueva Firma Canvas (Solo si el técnico dibujó una nueva)

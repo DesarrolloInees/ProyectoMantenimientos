@@ -1,7 +1,7 @@
 <?php if (!defined('ENTRADA_PRINCIPAL'))
     die("Acceso denegado."); ?>
 
-<div class="w-full max-w-7xl mx-auto">
+<div class="w-full">
     <!-- FILTROS -->
     <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-600 mb-6">
         <form method="GET" action="index.php" class="flex flex-col md:flex-row items-end gap-4">

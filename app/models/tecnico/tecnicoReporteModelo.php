@@ -1032,5 +1032,78 @@ class tecnicoReporteModelo
             return false;
         }
     }
+
+    // ==========================================
+    // CICLO DE CONTINGENCIAS: RESTAURACIÓN AUTOMÁTICA
+    // ==========================================
+
+    /**
+     * Restaura a Operativo las máquinas del punto cuando el técnico reporta
+     * un estado final que indica que la máquina quedó funcionando.
+     *
+     * Regla de negocio (Opción A):
+     *   - Solo se restaura si el estado final reportado es "OPERATIVA".
+     *   - Si el técnico reporta "FUERA DE SERVICIO" (u otro estado), las
+     *     máquinas permanecen con activo_operativo = 0 y volverán solas al
+     *     panel de "Máquinas Fuera de Servicio" en la próxima programación.
+     *   - Si la orden se elimina (técnico o administrador) sin reporte, nada
+     *     se restaura: la máquina regresa igualmente al ciclo de contingencias
+     *     gracias a los filtros NOT EXISTS (estado = 2) existentes.
+     *
+     * @param int      $idPunto         Punto atendido
+     * @param int|null $idEstadoMaquina Estado final reportado (estado_maquina.id_estado)
+     * @return array ['status' => bool, 'restauradas' => int, 'msg' => string]
+     */
+    public function restaurarMaquinasOperativasReporte($idPunto, $idEstadoMaquina)
+    {
+        try {
+            $idPunto = (int) $idPunto;
+            $idEstadoMaquina = (int) $idEstadoMaquina;
+
+            if ($idPunto <= 0) {
+                return ['status' => false, 'restauradas' => 0, 'msg' => 'Punto inválido; no se evaluó la restauración.'];
+            }
+
+            if ($idEstadoMaquina <= 0) {
+                // Sin estado final no hay evidencia de reparación:
+                // la máquina se mantiene fuera de servicio.
+                return ['status' => true, 'restauradas' => 0, 'msg' => 'Sin estado final reportado; la máquina se mantiene fuera de servicio.'];
+            }
+
+            $stmtEstado = $this->conn->prepare("SELECT nombre_estado FROM estado_maquina WHERE id_estado = :id LIMIT 1");
+            $stmtEstado->execute([':id' => $idEstadoMaquina]);
+            $estado = $stmtEstado->fetch(PDO::FETCH_ASSOC);
+
+            $nombre = strtoupper(trim((string) ($estado['nombre_estado'] ?? '')));
+            $esOperativa = ($nombre !== ''
+                && strpos($nombre, 'OPERATIV') !== false
+                && strpos($nombre, 'INOPERATIV') === false);
+
+            if (!$esOperativa) {
+                return [
+                    'status' => true,
+                    'restauradas' => 0,
+                    'msg' => 'El estado final (' . ($nombre !== '' ? $nombre : 'N/D') . ') no es operativo; la máquina vuelve al ciclo de contingencias.'
+                ];
+            }
+
+            $sql = "UPDATE maquina
+                    SET activo_operativo = 1, fecha_actualizacion = NOW()
+                    WHERE id_punto = :id_punto
+                      AND estado = 1
+                      AND activo_operativo = 0";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute([':id_punto' => $idPunto]);
+
+            return [
+                'status' => true,
+                'restauradas' => $stmt->rowCount(),
+                'msg' => 'Máquina(s) restaurada(s) a Operativo tras el reporte del técnico.'
+            ];
+        } catch (PDOException $e) {
+            error_log('Error restaurarMaquinasOperativasReporte: ' . $e->getMessage());
+            return ['status' => false, 'restauradas' => 0, 'msg' => 'No se pudo restaurar la máquina: ' . $e->getMessage()];
+        }
+    }
 }
 

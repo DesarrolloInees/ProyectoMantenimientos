@@ -553,7 +553,7 @@ class programacionCrearModelo
     /**
      * Obtener todas las maquinas fuera de servicio con info del punto
      */
-    public function obtenerMaquinasFueraDeServicio()
+    public function obtenerMaquinasFueraDeServicio($id_delegacion = null)
     {
         $sql = "SELECT m.id_maquina, m.device_id,
                         p.id_punto, p.nombre_punto, p.zona, p.direccion,
@@ -571,10 +571,21 @@ class programacionCrearModelo
                     WHERE os.id_punto = p.id_punto 
                     AND os.estado = 2
                 )
-                ORDER BY p.zona ASC, c.nombre_cliente ASC";
+                ";
+
+        $params = [];
+
+        // El panel de contingencias solo muestra las maquinas fuera de servicio
+        // de la delegacion que se esta programando.
+        if (!empty($id_delegacion)) {
+            $sql .= " AND p.id_delegacion = :delegacion";
+            $params[':delegacion'] = $id_delegacion;
+        }
+
+        $sql .= " ORDER BY p.zona ASC, c.nombre_cliente ASC";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

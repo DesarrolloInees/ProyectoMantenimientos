@@ -30,11 +30,17 @@ class programacionCrearControlador
         $listaClientes = [];
         $conteoZonas = [];
         $propuesta = [];
-        $listaMaquinasInactivas = $this->modelo->obtenerMaquinasFueraDeServicio();
 
         // Filtros
         $delegacionSeleccionada = $_REQUEST['delegacion'] ?? '';
         $clientesSeleccionados = $_REQUEST['clientes'] ?? [];
+
+        // El panel de máquinas fuera de servicio solo aparece (y se consulta)
+        // cuando el usuario ya seleccionó una delegación, y solo trae las
+        // máquinas de esa delegación.
+        $listaMaquinasInactivas = !empty($delegacionSeleccionada)
+            ? $this->modelo->obtenerMaquinasFueraDeServicio($delegacionSeleccionada)
+            : [];
 
         // Cargar clientes y zonas si hay delegación
         if (!empty($delegacionSeleccionada)) {
@@ -63,7 +69,10 @@ class programacionCrearControlador
 
         $listaDelegaciones = $this->modelo->obtenerDelegaciones();
         $listaTecnicos = $this->modelo->obtenerTecnicos();
-        $listaMaquinasInactivas = $this->modelo->obtenerMaquinasFueraDeServicio();
+        $delegacionSeleccionada = $_POST['delegacion'] ?? '';
+        $listaMaquinasInactivas = !empty($delegacionSeleccionada)
+            ? $this->modelo->obtenerMaquinasFueraDeServicio($delegacionSeleccionada)
+            : [];
 
         $serviciosDiarios = $_POST['servicios_diarios'] ?? [];
         $propuesta = [];
@@ -111,10 +120,14 @@ class programacionCrearControlador
         $listaClientes = [];
         $conteoZonas = [];
         $propuesta = [];
-        $listaMaquinasInactivas = $this->modelo->obtenerMaquinasFueraDeServicio();
 
         $delegacionSeleccionada = $_POST['delegacion'] ?? '';
         $clientesSeleccionados = $_POST['clientes'] ?? [];
+
+        // Solo consultar máquinas fuera de servicio cuando hay delegación.
+        $listaMaquinasInactivas = !empty($delegacionSeleccionada)
+            ? $this->modelo->obtenerMaquinasFueraDeServicio($delegacionSeleccionada)
+            : [];
 
         if (empty($delegacionSeleccionada)) {
             $errores[] = "Debe seleccionar una delegación.";

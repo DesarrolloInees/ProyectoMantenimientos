@@ -210,6 +210,20 @@ class tecnicoReporteControlador
                 $datos['id_tipo_mantenimiento']
             );
 
+            // Ciclo de contingencias (Opción A): si el técnico reporta que la
+            // máquina quedó OPERATIVA, se restaura automáticamente para que
+            // deje de ser prioritaria en las próximas programaciones.
+            // Si reporta FUERA DE SERVICIO (u otro estado), permanece inactiva
+            // y volverá sola al panel de "Máquinas Fuera de Servicio".
+            // Si la orden se elimina sin reporte, nada se restaura (fallback).
+            $restauracionMaquina = $this->modelo->restaurarMaquinasOperativasReporte(
+                $idPunto,
+                $datos['id_estado_maquina'] ?? null
+            );
+            if (empty($restauracionMaquina['status'])) {
+                error_log('[tecnicoReporte] Restauración de máquina no aplicada: ' . ($restauracionMaquina['msg'] ?? 'sin detalle'));
+            }
+
             if (!empty($datos['numero_remision'])) {
                 $this->modeloMaestro->marcarRemisionComoUsada($datos['numero_remision'], $idOrdenServicio, $idTecnicoActual);
             }
