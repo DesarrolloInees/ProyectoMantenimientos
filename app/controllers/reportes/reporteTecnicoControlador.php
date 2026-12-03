@@ -541,8 +541,10 @@ class reporteTecnicoControlador
                 $prevSalida = $s['salida'];
             }
 
-            // Descontar el almuerzo (1 hora) igual que en la duración de jornada.
-            $this->descontarAlmuerzo($tramos);
+            // Descontar el almuerzo (modo híbrido): se resta al tramo que cruza
+            // la franja 12:00-14:00; si ningún tramo la cruza, se resta del
+            // total acumulado del día (piso 0).
+            $descuentoAlmuerzo = $this->descontarAlmuerzo($tramos);
 
             $total = 0;
             $tramosTxt = [];
@@ -554,9 +556,24 @@ class reporteTecnicoControlador
                 $tramosTxt[] = $this->formatearMinutos($t['min']);
             }
 
+            $total = max(0, $total - $descuentoAlmuerzo);
+            if ($descuentoAlmuerzo > 0) {
+                // Descuento global: se refleja en el detalle para que la suma
+                // de los tramos siga cuadrando con el total mostrado.
+                $tramosTxt[] = '(-' . $this->formatearMinutos($descuentoAlmuerzo) . ' almuerzo)';
+            }
+
+            // 0m (en vez de --) cuando hubo tramos pero el almuerzo los consumió.
+            $totalTxt = '--';
+            if ($total > 0) {
+                $totalTxt = $this->formatearMinutos($total);
+            } elseif (!empty($tramosTxt)) {
+                $totalTxt = '0m';
+            }
+
             $resultado[$tec] = [
                 'total_min' => $total,
-                'total_txt' => $this->formatearMinutos($total),
+                'total_txt' => $totalTxt,
                 'tramos' => $tramosTxt,
             ];
         }
@@ -565,15 +582,25 @@ class reporteTecnicoControlador
     }
 
     /**
-     * Descuenta 1 hora de almuerzo del tramo que cruza la franja 12:00–14:00.
-     * Si ningún tramo la cruza, descuenta del tramo más largo (> 60 min).
-     * Así el desplazamiento no queda inflado por el almuerzo (Opción A).
+     * Descuenta 1 hora de almuerzo de los desplazamientos del técnico
+     * (modo híbrido).
+     *
+     * 1) Si algún tramo cruza la franja 12:00-14:00, se le restan 60 min al
+     *    tramo que más la solapa (mínimo 0). El total cuadra solo, porque el
+     *    detalle muestra ese tramo ya amputado.
+     * 2) Si ningún tramo cruza el mediodía, se restan 60 min del TOTAL
+     *    acumulado del día (piso 0). Los tramos quedan crudos y el descuento
+     *    se devuelve para mostrarlo como "(-Xm almuerzo)" en el detalle.
+     *
+     * Retorna int: minutos descontados por la vía global (0 cuando el
+     * descuento se aplicó a un tramo del mediodía o no hay nada que restar).
      */
     private function descontarAlmuerzo(&$tramos)
     {
         $inicioAlmuerzo = 12 * 60; // 12:00
         $finAlmuerzo = 14 * 60;    // 14:00
 
+        // 1) Tramo que más solapa con la franja del mediodía.
         $objetivo = null;
         $mejorSolape = 0;
         foreach ($tramos as $i => $t) {
@@ -584,20 +611,18 @@ class reporteTecnicoControlador
             }
         }
 
-        // Si ningún tramo cruza el mediodía, usar el tramo más largo (> 60 min).
-        if ($objetivo === null) {
-            $mejorMin = 60;
-            foreach ($tramos as $i => $t) {
-                if ($t['min'] > $mejorMin) {
-                    $mejorMin = $t['min'];
-                    $objetivo = $i;
-                }
-            }
-        }
-
         if ($objetivo !== null) {
             $tramos[$objetivo]['min'] = max(0, $tramos[$objetivo]['min'] - 60);
+            return 0;
         }
+
+        // 2) Ningún tramo cruza el mediodía: restar del total acumulado (piso 0).
+        $totalAcumulado = 0;
+        foreach ($tramos as $t) {
+            $totalAcumulado += $t['min'];
+        }
+
+        return min(60, $totalAcumulado);
     }
 
     /**

@@ -449,7 +449,7 @@
             <?= (int)$dia['metaNuevaArquitectura'] ?> (<?= $dia['esSabado'] ? 'sábado' : 'día hábil o domingo' ?>).
             La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta.
             Solo los festivos no tienen meta; los domingos se evalúan con la meta de lunes a viernes (quien trabaja domingo descansa un día entre semana, por eso la meta del período no aumenta). El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado).
-            Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico, descontando 1 hora de almuerzo (franja 12:00–14:00).
+            Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico. Se descuenta 1 hora de almuerzo: del tramo que cruce la franja 12:00-14:00 (o del total del día si ningún tramo la cruza).
         </p>
     </div>
 
