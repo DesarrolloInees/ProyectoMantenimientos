@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../../core/api';
 
 // Desde V-11.09 también se programa el domingo.
@@ -38,9 +38,9 @@ interface DiaCfg {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-programacion-crear',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   template: `
-    <div class="w-full max-w-4xl mx-auto">
+    <div class="w-full">
       @if (mensajeExito) {
         <div class="bg-green-100 text-green-800 p-4 rounded-lg mb-4 shadow-md"><i class="fas fa-check-circle mr-2"></i>{{ mensajeExito }}</div>
       }
@@ -105,67 +105,10 @@ interface DiaCfg {
           </div>
         </div>
       } @else {
-        <!-- ===================== MÁQUINAS FUERA DE SERVICIO ===================== -->
-        @if (inactivas.length) {
-          <div class="bg-white p-6 rounded-xl shadow-md border border-red-200 mb-6">
-            <h2 class="text-xl font-bold text-red-800 mb-2 border-b-2 border-red-500 pb-2">
-              <i class="fas fa-exclamation-triangle mr-2 text-red-600"></i> Maquinas Fuera de Servicio
-              <span class="ml-2 text-sm font-normal text-red-600">({{ inactivas.length }} encontradas)</span>
-              @if (selInactivas.size > 0) { <span class="ml-2 text-sm font-normal"><span class="bg-red-600 text-white px-2 py-1 rounded-full text-xs">{{ selInactivas.size }} seleccionada{{ selInactivas.size > 1 ? 's' : '' }}</span></span> }
-            </h2>
-            <p class="text-sm text-gray-600 mb-4 bg-red-50 p-3 rounded-md">
-              <i class="fas fa-info-circle mr-1"></i> Selecciona una o varias máquinas para buscar <strong>puntos aledaños</strong> — si marcas máquinas de <strong>zonas distintas</strong>, aparece un botón abajo para verlas todas juntas en el mismo modal.
-              <br /><span class="text-xs text-gray-500">Los puntos que no se programen tendrán su máquina restaurada automáticamente a "Operativo" al aprobar la programación.</span>
-            </p>
-            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-              <p class="text-xs font-semibold text-gray-600 flex items-center"><i class="fas fa-hand-pointer mr-1 text-red-500"></i> Usa los botones para marcar todas las máquinas, una zona completa o solo las que necesites.</p>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" (click)="marcarInactivas(inactivas, true)" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded font-bold shadow-sm transition"><i class="fas fa-check-double mr-1"></i> Marcar Todas</button>
-                <button type="button" (click)="marcarInactivas(inactivas, false)" class="text-xs bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-3 py-1.5 rounded font-bold transition"><i class="fas fa-times mr-1"></i> Desmarcar Todas</button>
-              </div>
-            </div>
-            <div class="space-y-4">
-              @for (g of inactivasPorZona; track g.zona) {
-                <div class="border border-red-200 rounded-lg overflow-hidden">
-                  <div class="bg-red-100 px-4 py-2 flex flex-wrap justify-between items-center gap-2">
-                    <span class="font-bold text-red-800"><i class="fas fa-map-marker-alt mr-1"></i> {{ g.zona }} <span class="text-xs font-normal text-red-600">({{ g.maquinas.length }} maquina{{ g.maquinas.length > 1 ? 's' : '' }})</span></span>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button type="button" (click)="marcarInactivas(g.maquinas, true)" class="text-xs bg-white hover:bg-red-50 text-red-700 border border-red-300 px-3 py-1 rounded font-semibold shadow-sm transition"><i class="fas fa-check-square mr-1"></i> Marcar Zona</button>
-                      <button type="button" (click)="marcarInactivas(g.maquinas, false)" class="text-xs bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-3 py-1 rounded font-semibold shadow-sm transition"><i class="fas fa-square mr-1"></i> Desmarcar Zona</button>
-                      <button type="button" (click)="lanzarAledanios(0, g.zona)" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded font-semibold shadow-sm transition"><i class="fas fa-search mr-1"></i> Ver Aledaños</button>
-                    </div>
-                  </div>
-                  <div class="p-3 bg-white">
-                    @for (m of g.maquinas; track m.id_maquina) {
-                      <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg mb-2 border border-red-100 hover:shadow-md transition">
-                        <div class="flex items-center space-x-3">
-                          <input type="checkbox" class="w-5 h-5 text-red-600 rounded border-red-300" [checked]="selInactivas.has(m.id_punto)" (change)="alternarInactiva(m, $any($event.target).checked)" />
-                          <div>
-                            <div class="font-bold text-gray-900 text-sm">{{ m.nombre_punto }} <span class="ml-1 text-xs bg-red-600 text-white px-1.5 rounded">FUERA DE SERVICIO</span></div>
-                            <div class="text-xs text-gray-600">{{ m.nombre_cliente }} | {{ m.device_id }} | {{ m.nombre_tipo_maquina }}</div>
-                          </div>
-                        </div>
-                        <button type="button" (click)="restaurarMaquina(m.device_id)" class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded font-semibold shadow-sm transition" title="Volver a Operativo (no se va a programar)"><i class="fas fa-check-circle mr-1"></i> Restaurar a Operativo</button>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-          @if (selInactivas.size >= 2) {
-            <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-gray-900 text-white rounded-full shadow-2xl px-5 py-3 flex items-center gap-4">
-              <span class="text-sm font-semibold"><i class="fas fa-check-circle text-green-400 mr-1"></i> {{ selInactivas.size }} máquinas · {{ zonasInactivasSel.length }} zona{{ zonasInactivasSel.length > 1 ? 's' : '' }}</span>
-              <button type="button" (click)="aledaniosSeleccionadas()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-full"><i class="fas fa-search-location mr-1"></i> Ver aledaños de zonas seleccionadas</button>
-            </div>
-          }
-        } @else if (cargado) {
-          <div class="bg-green-50 p-4 rounded-lg mb-6">
-            <p class="font-bold text-green-800"><i class="fas fa-check-circle mr-1"></i> No hay maquinas fuera de servicio actualmente.</p>
-            <p class="text-sm text-green-700">Puedes importar un Excel en <a routerLink="/importarEstadoMaquina" class="underline font-bold">Importar Estado Maquinas</a> para marcarlas.</p>
-          </div>
-        }
-
+        <!-- V-11.12: con máquinas fuera de servicio en la delegación elegida, la programación va a la izquierda (3/4)
+             y el panel de contingencias a la derecha (1/4). Sin delegación no se consulta ni se muestra. -->
+        <div [class]="hayInactivas ? 'grid grid-cols-1 xl:grid-cols-4 gap-6 items-start' : ''">
+          <div [class]="hayInactivas ? 'xl:col-span-3 min-w-0' : 'min-w-0'">
         <!-- ===================== PASO 1: DELEGACIÓN Y CLIENTES ===================== -->
         <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
           <h2 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-indigo-500 pb-2"><i class="fas fa-map-marked-alt mr-2 text-indigo-600"></i> Programación de Rutas por Semana</h2>
@@ -190,7 +133,7 @@ interface DiaCfg {
                 <div class="border border-gray-300 rounded-lg p-3 bg-white max-h-48 overflow-y-auto">
                   @for (c of clientes; track c.id_cliente) {
                     <label class="flex items-start space-x-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
-                      <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded border-gray-300" [checked]="clientesMarcados.has(c.id_cliente)" (change)="alternarCliente(c.id_cliente, $any($event.target).checked)" />
+                      <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded border-gray-300" [checked]="clientesMarcados.has('' + c.id_cliente)" (change)="alternarCliente(c.id_cliente, $any($event.target).checked)" />
                       <span class="text-sm text-gray-700 flex-1"><strong>{{ c.nombre_cliente }}</strong> <span class="text-gray-500">({{ c.puntos_pendientes }} puntos pendientes)</span></span>
                     </label>
                   }
@@ -210,6 +153,10 @@ interface DiaCfg {
               </div>
             }
           </div>
+
+          @if (delegacion && cargado && !inactivas.length) {
+            <p class="text-[11px] text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-1.5 mb-4"><i class="fas fa-check-circle mr-1"></i> Sin máquinas fuera de servicio en esta delegación.</p>
+          }
 
           <!-- ===================== PASO 2: CALENDARIO SEMANAL ===================== -->
           @if (delegacion && zonas.length) {
@@ -295,6 +242,68 @@ interface DiaCfg {
             <div class="bg-yellow-50 p-6 rounded-lg"><p class="font-bold text-yellow-800">No hay zonas disponibles en esta delegación</p></div>
           }
         </div>
+          </div>
+
+          <!-- ===================== MÁQUINAS FUERA DE SERVICIO (panel lateral) ===================== -->
+          @if (hayInactivas) {
+            <aside class="xl:col-span-1 xl:sticky xl:top-20">
+              <div class="bg-white rounded-xl shadow-md border border-red-200 overflow-hidden">
+                <div class="px-3 py-2.5 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-bold text-red-800 flex items-center min-w-0">
+                    <i class="fas fa-exclamation-triangle mr-1.5 text-red-600"></i>
+                    <span class="truncate">Maquinas Fuera de Servicio</span>
+                    <span class="ml-1.5 text-[10px] font-bold bg-red-600 text-white px-1.5 py-0.5 rounded-full shrink-0">{{ inactivas.length }}</span>
+                  </h2>
+                  @if (selInactivas.size > 0) {
+                    <span class="shrink-0 text-[10px] font-bold bg-gray-800 text-white px-1.5 py-0.5 rounded-full">{{ selInactivas.size }} sel.</span>
+                  }
+                </div>
+                <div class="px-2.5 py-1.5 border-b border-red-100 flex items-center justify-between gap-2">
+                  <p class="text-[10px] text-gray-500 leading-tight flex-1"><i class="fas fa-hand-pointer mr-0.5 text-red-400"></i> Marca para buscar aledaños</p>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" (click)="marcarInactivas(inactivas, true)" class="text-[10px] bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded font-bold transition" title="Marcar todas las maquinas" aria-label="Marcar todas las maquinas"><i class="fas fa-check-double"></i></button>
+                    <button type="button" (click)="marcarInactivas(inactivas, false)" class="text-[10px] bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-2 py-1 rounded font-bold transition" title="Desmarcar todas las maquinas" aria-label="Desmarcar todas las maquinas"><i class="fas fa-times"></i></button>
+                  </div>
+                </div>
+                <div class="p-2 space-y-2 overflow-y-auto" style="max-height: calc(100vh - 250px)">
+                  @for (g of inactivasPorZona; track g.zona) {
+                    <div class="border border-red-200 rounded-lg overflow-hidden bg-white">
+                      <div class="flex items-center justify-between gap-1 px-2 py-1 bg-red-50">
+                        <span class="text-[10px] font-bold text-red-800 truncate" [title]="g.zona"><i class="fas fa-map-marker-alt mr-0.5"></i>{{ g.zona }} <span class="font-normal">({{ g.maquinas.length }})</span></span>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                          <button type="button" (click)="marcarInactivas(g.maquinas, true)" class="text-[10px] bg-white hover:bg-red-50 text-red-700 border border-red-300 px-1.5 py-0.5 rounded font-semibold transition" title="Marcar zona" aria-label="Marcar zona"><i class="fas fa-check-square"></i></button>
+                          <button type="button" (click)="marcarInactivas(g.maquinas, false)" class="text-[10px] bg-white hover:bg-gray-100 text-gray-600 border border-gray-300 px-1.5 py-0.5 rounded font-semibold transition" title="Desmarcar zona" aria-label="Desmarcar zona"><i class="fas fa-square"></i></button>
+                          <button type="button" (click)="lanzarAledanios(0, g.zona)" class="text-[10px] bg-red-600 hover:bg-red-700 text-white px-1.5 py-0.5 rounded font-semibold transition" title="Ver aledaños de la zona" aria-label="Ver aledaños de la zona"><i class="fas fa-search"></i></button>
+                        </div>
+                      </div>
+                      <div class="divide-y divide-red-50">
+                        @for (m of g.maquinas; track m.id_maquina) {
+                          <div class="flex items-center gap-1.5 px-2 py-1.5 hover:bg-red-50 transition">
+                            <input type="checkbox" class="w-3.5 h-3.5 text-red-600 rounded border-red-300 shrink-0" [checked]="selInactivas.has('' + m.id_punto)" (change)="alternarInactiva(m, $any($event.target).checked)" [attr.aria-label]="'Marcar ' + m.nombre_punto" />
+                            <div class="min-w-0 flex-1">
+                              <p class="text-[11px] font-semibold text-gray-800 truncate" [title]="m.nombre_punto">{{ m.nombre_punto }}</p>
+                              <p class="text-[10px] text-gray-500 truncate" [title]="(m.nombre_cliente || '') + ' · ' + (m.device_id || '')">{{ m.nombre_cliente }} · {{ m.device_id }}</p>
+                            </div>
+                            <button type="button" (click)="restaurarMaquina(m.device_id)" class="text-green-600 hover:text-green-800 hover:bg-green-50 p-1 rounded shrink-0 transition" title="Restaurar a Operativo (no se programa)" aria-label="Restaurar a Operativo"><i class="fas fa-check-circle text-xs"></i></button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+                <div class="px-2.5 py-1.5 bg-gray-50 border-t border-red-100">
+                  <p class="text-[10px] text-gray-500 leading-tight"><i class="fas fa-info-circle mr-0.5 text-gray-400"></i> Vuelven a Operativo cuando el tecnico reporta OPERATIVA o con el boton <i class="fas fa-check-circle text-green-600"></i></p>
+                </div>
+              </div>
+            </aside>
+          }
+        </div>
+        @if (selInactivas.size >= 2) {
+          <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-gray-900 text-white rounded-full shadow-2xl px-5 py-3 flex items-center gap-4">
+            <span class="text-sm font-semibold"><i class="fas fa-check-circle text-green-400 mr-1"></i> {{ selInactivas.size }} máquinas · {{ zonasInactivasSel.length }} zona{{ zonasInactivasSel.length > 1 ? 's' : '' }}</span>
+            <button type="button" (click)="aledaniosSeleccionadas()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-full"><i class="fas fa-search-location mr-1"></i> Ver aledaños de zonas seleccionadas</button>
+          </div>
+        }
       }
     </div>
 
@@ -499,6 +508,10 @@ export class ProgramacionCrear implements OnInit, OnDestroy {
     const g: Record<string, any[]> = {};
     this.inactivas.forEach((m) => (g[m.zona || 'Sin Zona'] ||= []).push(m));
     return Object.entries(g).map(([zona, maquinas]) => ({ zona, maquinas }));
+  }
+  /** V-11.12: el panel lateral solo aparece con una delegación elegida que tenga máquinas fuera de servicio. */
+  get hayInactivas() {
+    return !!this.delegacion && this.inactivas.length > 0;
   }
   get zonasInactivasSel() {
     return [...new Set(Array.from(this.selInactivas).map((id) => this.zonaPorPunto[id]).filter(Boolean))];

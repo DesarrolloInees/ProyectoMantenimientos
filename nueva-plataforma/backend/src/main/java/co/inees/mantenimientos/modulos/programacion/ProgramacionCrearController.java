@@ -44,7 +44,8 @@ public class ProgramacionCrearController {
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("listaDelegaciones", db.list("SELECT id_delegacion, nombre_delegacion FROM delegacion WHERE estado = 1 ORDER BY nombre_delegacion ASC"));
         r.put("listaTecnicos", db.list("SELECT id_tecnico, nombre_tecnico FROM tecnico WHERE estado = 1 ORDER BY nombre_tecnico ASC"));
-        r.put("listaMaquinasInactivas", maquinasFueraDeServicio());
+        // V-11.12: el panel de máquinas fuera de servicio solo se consulta con una delegación elegida, y solo trae las suyas.
+        r.put("listaMaquinasInactivas", Conv.empty(delegacion) ? List.of() : maquinasFueraDeServicio(delegacion));
         List<Map<String, Object>> clientes = List.of();
         List<Object> zonas = List.of();
         Map<String, Object> conteo = new LinkedHashMap<>();
@@ -388,7 +389,7 @@ public class ProgramacionCrearController {
         return r;
     }
 
-    private List<Map<String, Object>> maquinasFueraDeServicio() {
+    private List<Map<String, Object>> maquinasFueraDeServicio(String delegacion) {
         return db.list("""
                 SELECT m.id_maquina, m.device_id,
                         p.id_punto, p.nombre_punto, p.zona, p.direccion,
@@ -405,7 +406,8 @@ public class ProgramacionCrearController {
                     WHERE os.id_punto = p.id_punto
                     AND os.estado = 2
                 )
-                ORDER BY p.zona ASC, c.nombre_cliente ASC""");
+                AND p.id_delegacion = :delegacion
+                ORDER BY p.zona ASC, c.nombre_cliente ASC""", "delegacion", delegacion);
     }
 
     @SuppressWarnings("unchecked")

@@ -123,7 +123,11 @@ public class TecnicoReporteEditarController {
         }
 
         Map<String, Object> edit = m.obtenerDetalleOrdenParaEdicion(idOrden);
-        if (edit != null && !Conv.empty(edit.get("id_punto"))) m.actualizarTipoMantenimientoPunto(edit.get("id_punto"), d.get("id_tipo_mantenimiento"));
+        if (edit != null && !Conv.empty(edit.get("id_punto"))) {
+            m.actualizarTipoMantenimientoPunto(edit.get("id_punto"), d.get("id_tipo_mantenimiento"));
+            // Ciclo de contingencias (V-11.12): si la edición deja la máquina OPERATIVA, sale de "fuera de servicio".
+            m.restaurarMaquinasOperativasReporte(edit.get("id_punto"), d.get("id_estado_maquina"));
+        }
 
         String firma = req.str("firma_base64", "");
         if (!firma.isEmpty()) {

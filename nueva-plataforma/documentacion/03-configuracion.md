@@ -31,7 +31,7 @@ La URL JDBC agrega `characterEncoding=UTF-8&tinyInt1isBit=false&yearIsDateType=f
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
-| `LEGACY_ROOT` | `../..` (relativo a la carpeta `backend`, o sea la raíz del proyecto PHP) | Carpeta raíz donde están y se guardan `uploads/`, `app/uploads/`, `imagenes/`, `app/logos/`, `app/temp/`. Las rutas que guarda la base son relativas a esta carpeta. |
+| `LEGACY_ROOT` | `../almacenamiento` (relativo a la carpeta `backend`, o sea `nueva-plataforma/almacenamiento`). En producción, la raíz de la instalación PHP | Carpeta raíz donde están y se guardan `uploads/`, `app/uploads/`, `imagenes/`, `app/logos/`, `app/temp/`. Las rutas que guarda la base son relativas a esta carpeta. |
 
 En producción conviene una ruta absoluta, por ejemplo `C:\xampp\htdocs\ProyectoMantenimientos`, para que no dependa de la carpeta desde donde se ejecute el `.jar`.
 

@@ -32,6 +32,7 @@ nueva-plataforma/
 ├── backend/          Spring Boot (API, PDF, Excel, correo, tareas programadas)
 ├── frontend/         Angular (se compila dentro de backend/src/main/resources/static)
 ├── documentacion/    Manuales y referencia
+├── sql/              Cambios de base de datos por fecha (aplicarlos antes de desplegar)
 ├── scripts/          Ventanas auxiliares de iniciar-local.bat
 ├── iniciar-local.bat, detener-local.bat, config-local.ejemplo.bat
 ```

@@ -23,9 +23,50 @@ public class TecnicoProgramacionController {
 
     private static final Logger log = LoggerFactory.getLogger(TecnicoProgramacionController.class);
     private final Db db;
+    private final FlujoServicio flujo;
 
-    public TecnicoProgramacionController(Db db) {
+    public TecnicoProgramacionController(Db db, FlujoServicio flujo) {
         this.db = db;
+        this.flujo = flujo;
+    }
+
+    /** El técnico del usuario ya registró su entrada de hoy (marcar entrada / turno). */
+    private boolean tieneEntradaHoy(int uid) {
+        try {
+            return db.scalarLong("""
+                    SELECT COUNT(*) FROM turno_tecnico tt
+                    INNER JOIN tecnico t ON t.id_tecnico = tt.id_tecnico AND t.usuario_id = :uid
+                    WHERE tt.fecha = :hoy AND tt.estado = 1""", "uid", uid, "hoy", F.hoy()) > 0;
+        } catch (Exception e) {
+            log.error("No se pudo verificar la entrada del día: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /** Agrega a los servicios en curso en qué paso del flujo guiado van («Paso 7 de 19 · Fallas de la máquina»). */
+    private void agregarAvance(List<Map<String, Object>> datos) {
+        if (datos.isEmpty() || !flujo.tablaLista()) return;
+        try {
+            Map<String, Object> p = new LinkedHashMap<>();
+            String in = Db.in("id", datos.stream().map(d -> d.get("id_ordenes_servicio")).toList(), p);
+            Map<String, Map<String, Object>> porOrden = new LinkedHashMap<>();
+            for (var f : db.list("SELECT id_orden_servicio, paso_actual, fallido FROM orden_servicio_flujo WHERE id_orden_servicio IN (" + in + ")", p)) {
+                porOrden.put(Conv.str(f.get("id_orden_servicio")), f);
+            }
+            for (var d : datos) {
+                var f = porOrden.get(Conv.str(d.get("id_ordenes_servicio")));
+                if (f == null) continue;
+                int paso = Conv.toInt(f.get("paso_actual"));
+                List<Integer> ruta = FlujoServicio.ruta(Conv.toInt(f.get("fallido")) == 1);
+                if (!ruta.contains(paso)) continue;
+                d.put("flujo_paso", ruta.indexOf(paso) + 1);
+                d.put("flujo_total", ruta.size());
+                d.put("flujo_titulo", FlujoServicio.TITULOS.get(paso));
+                d.put("flujo_fallido", Conv.toInt(f.get("fallido")));
+            }
+        } catch (Exception e) {
+            log.warn("No se pudo leer el avance del flujo: {}", e.getMessage());
+        }
     }
 
     private static int usuario(Req req) {
@@ -85,6 +126,7 @@ public class TecnicoProgramacionController {
                 log.error("[tecnicoProgramacionModelo] Error en obtenerServiciosProgramadosTecnico: {}", e.getMessage());
                 datos = List.of();
             }
+            if (estadoBD == 2) agregarAvance(datos);
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("data", datos);
             r.put("debug_id", uid);
@@ -212,6 +254,10 @@ public class TecnicoProgramacionController {
         if (uid == 0 || idOrden == 0 || lat.isEmpty() || "0".equals(lat) || lon.isEmpty() || "0".equals(lon)) {
             return Map.of("success", false, "msj", "Faltan permisos de GPS o la sesión expiró.");
         }
+        // Sin la entrada del día (turno_tecnico) no se inicia ningún servicio (pedido del usuario, 09-12-2026).
+        if (!tieneEntradaHoy(uid)) {
+            return Map.of("success", false, "sin_entrada", true, "msj", "Primero marca tu entrada del día en Hoy: sin la hora de entrada no se puede iniciar un servicio.");
+        }
         try {
             db.update("""
                     INSERT INTO ordenes_servicio_complemento
@@ -221,6 +267,7 @@ public class TecnicoProgramacionController {
                     latitud_inicio = IFNULL(latitud_inicio, VALUES(latitud_inicio)),
                     longitud_inicio = IFNULL(longitud_inicio, VALUES(longitud_inicio))""", "id_orden", idOrden, "lat", lat, "lon", lon);
             db.update("UPDATE ordenes_servicio SET hora_entrada = IFNULL(hora_entrada, CURTIME()) WHERE id_ordenes_servicio = :id_orden", "id_orden", idOrden);
+            flujo.registrarLlegada(idOrden);
             return Map.of("success", true);
         } catch (Exception e) {
             log.error("Error iniciarServicioGPS: {}", e.getMessage());

@@ -149,7 +149,7 @@ export class FirmaCanvas implements AfterViewInit {
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-evidencias-tecnico',
   template: `
-    @for (g of grupos; track g.tipo) {
+    @for (g of gruposVisibles; track g.tipo) {
       <div class="mb-3">
         <div class="border border-dashed border-gray-300 rounded-lg p-3 bg-white text-center transition hover:bg-gray-100 relative">
           <i class="fas text-gray-400 text-2xl mb-2" [class]="g.icono"></i>
@@ -170,7 +170,7 @@ export class FirmaCanvas implements AfterViewInit {
         </div>
       </div>
     }
-    @if (!modoEditar) {
+    @if (!modoEditar && mostrarTotal) {
       <div class="text-center pt-2 border-t border-gray-200">
         <span class="text-sm font-bold text-gray-600">Total Evidencias: <span class="text-red-600 text-lg">{{ total }}</span>/10</span>
       </div>
@@ -182,13 +182,27 @@ export class EvidenciasTecnico implements OnInit {
   @Input({ required: true }) idOrden!: number;
   @Input() remision = '';
   @Input() modoEditar = false;
+  /** Grupos que se muestran (por defecto antes, remisión y después). El flujo guiado usa ['soporte'] en el paso 17. */
+  @Input() tipos: string[] = ['antes', 'remision', 'despues'];
+  /** Servicio fallido: el «antes» es la foto del punto y no hay «después». */
+  @Input() fallido = false;
+  @Input() mostrarTotal = true;
+  /** Emite las fotos por tipo cada vez que se cargan (al abrir, subir o borrar). */
+  @Output() cambio = new EventEmitter<Record<string, number>>();
   evidencias: any[] = [];
-  subiendo: Record<string, number[]> = { antes: [], remision: [], despues: [] };
+  subiendo: Record<string, number[]> = { antes: [], remision: [], despues: [], soporte: [] };
   grupos = [
     { tipo: 'antes', titulo: '1. Fotos del "Antes"', icono: 'fa-images' },
     { tipo: 'remision', titulo: '2. Foto de la Remisión', icono: 'fa-file-signature' },
-    { tipo: 'despues', titulo: '3. Fotos del "Después"', icono: 'fa-check-double' }
+    { tipo: 'despues', titulo: '3. Fotos del "Después"', icono: 'fa-check-double' },
+    { tipo: 'soporte', titulo: 'Foto del chat o la llamada a Prosegur', icono: 'fa-images' }
   ];
+
+  get gruposVisibles() {
+    return this.grupos
+      .filter((g) => this.tipos.includes(g.tipo))
+      .map((g) => (this.fallido && g.tipo === 'antes' ? { ...g, titulo: '1. Fotos del punto (fachada o lugar donde no te dieron ingreso)' } : g));
+  }
 
   get total() {
     return this.conteo('antes') + this.conteo('remision') + this.conteo('despues');
@@ -209,6 +223,9 @@ export class EvidenciasTecnico implements OnInit {
   async cargar() {
     const r: any = await this.api.post('tecnicoReporte', 'ajaxObtenerEvidencias', { id_orden: this.idOrden });
     if (r.success) this.evidencias = r.data || [];
+    const n: Record<string, number> = {};
+    this.grupos.forEach((g) => (n[g.tipo] = this.conteo(g.tipo)));
+    this.cambio.emit(n);
   }
 
   seleccionar(e: Event, tipo: string) {

@@ -1,6 +1,6 @@
 # 6. Base de datos
 
-La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: 42 tablas y 55 llaves foráneas. Es la misma base que usa la versión PHP; la migración no cambió el esquema.
+La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: 43 tablas y 56 llaves foráneas. Es la misma base que usa la versión PHP; la migración no cambió el esquema. Desde el 01-12-2026 el servicio guiado agrega la tabla `orden_servicio_flujo` y el tipo de evidencia `soporte` (cambio aditivo, compatible con el PHP: `sql/2026-12-01-flujo-guiado-del-servicio.sql`).
 
 > Este documento se generó leyendo `information_schema` de la base local. Las cantidades de filas son aproximadas (estimación de InnoDB) y sirven solo como referencia de tamaño. Para regenerarlo después de un cambio de esquema, ver la sección [Regenerar este documento](#regenerar-este-documento).
 
@@ -53,6 +53,7 @@ erDiagram
     TIPO_MANTENIMIENTO ||--o{ ORDENES_SERVICIO : "id_tipo_mantenimiento"
     ESTADO_MAQUINA ||--o{ ORDENES_SERVICIO_COMPLEMENTO : "id_estado_inicial"
     ORDENES_SERVICIO ||--o{ ORDENES_SERVICIO_COMPLEMENTO : "id_orden_servicio"
+    ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_FLUJO : "id_orden_servicio"
     ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_NOVEDAD : "id_orden_servicio"
     TIPO_NOVEDAD ||--o{ ORDEN_SERVICIO_NOVEDAD : "id_tipo_novedad"
     ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_REPUESTO : "id_orden_servicio"
@@ -214,6 +215,28 @@ erDiagram
         decimal longitud_fin
         tinyint estado
     }
+    ORDEN_SERVICIO_FLUJO {
+        int id_orden_servicio PK
+        tinyint paso_actual
+        tinyint fallido
+        datetime hora_llegada
+        tinyint ingreso_5_min
+        datetime hora_respuesta_ingreso
+        datetime hora_ingreso
+        varchar fallido_validado_con
+        text fallido_motivo
+        datetime hora_inicio_intervencion
+        text fallas_reportadas
+        tinyint limpieza_realizada
+        tinyint registro_documental
+        varchar sin_componentes_motivo
+        datetime hora_contacto_soporte
+        tinyint soporte_contesto
+        datetime hora_salida
+        longtext datos
+        timestamp creado_en
+        timestamp actualizado_en
+    }
     EVIDENCIA_SERVICIO {
         int id_evidencia PK
         int id_orden_servicio FK
@@ -264,6 +287,7 @@ erDiagram
     CALIFICACION_SERVICIO ||--o{ ORDENES_SERVICIO : "id_calificacion"
     TIPO_MANTENIMIENTO ||--o{ ORDENES_SERVICIO : "id_tipo_mantenimiento"
     ORDENES_SERVICIO ||--o{ ORDENES_SERVICIO_COMPLEMENTO : "id_orden_servicio"
+    ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_FLUJO : "id_orden_servicio"
     ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_NOVEDAD : "id_orden_servicio"
     TIPO_NOVEDAD ||--o{ ORDEN_SERVICIO_NOVEDAD : "id_tipo_novedad"
     ORDENES_SERVICIO ||--o{ ORDEN_SERVICIO_REPUESTO : "id_orden_servicio"
@@ -576,7 +600,7 @@ Restricciones únicas: (codigo_cliente).
 
 #### `punto`
 
-Filas aproximadas: 4451.
+Filas aproximadas: 4474.
 Referencia a: `id_cliente` → `cliente.id_cliente`, `id_delegacion` → `delegacion.id_delegacion`, `id_modalidad` → `modalidad_operativa.id_modalidad`, `id_municipio` → `municipio.id_municipio`, `id_ultimo_tipo_mantenimiento` → `tipo_mantenimiento.id_tipo_mantenimiento`.
 Referenciada por: `facturas_parqueadero.id_punto`, `maquina.id_punto`, `monitoreo_motorizados_live.id_punto`, `ordenes_servicio.id_punto`, `registro_horas_extra.id_punto`.
 
@@ -682,9 +706,9 @@ Referenciada por: `ordenes_servicio.id_modalidad`, `punto.id_modalidad`, `tarifa
 
 #### `ordenes_servicio`
 
-Filas aproximadas: 13148.
+Filas aproximadas: 13560.
 Referencia a: `id_calificacion` → `calificacion_servicio.id_calificacion`, `id_cliente` → `cliente.id_cliente`, `id_estado_maquina` → `estado_maquina.id_estado`, `id_maquina` → `maquina.id_maquina`, `id_modalidad` → `modalidad_operativa.id_modalidad`, `id_punto` → `punto.id_punto`, `id_tecnico` → `tecnico.id_tecnico`, `id_tipo_mantenimiento` → `tipo_mantenimiento.id_tipo_mantenimiento`.
-Referenciada por: `control_remisiones.id_orden_servicio`, `evidencia_servicio.id_orden_servicio`, `ordenes_servicio_complemento.id_orden_servicio`, `orden_servicio_novedad.id_orden_servicio`, `orden_servicio_repuesto.id_orden_servicio`.
+Referenciada por: `control_remisiones.id_orden_servicio`, `evidencia_servicio.id_orden_servicio`, `ordenes_servicio_complemento.id_orden_servicio`, `orden_servicio_flujo.id_orden_servicio`, `orden_servicio_novedad.id_orden_servicio`, `orden_servicio_repuesto.id_orden_servicio`.
 Restricciones únicas: (id_tecnico,numero_remision).
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
@@ -738,16 +762,44 @@ Referencia a: `id_estado_inicial` → `estado_maquina.id_estado`, `id_orden_serv
 | `longitud_fin` | decimal(11,8) | sí |  | NULL | longitud que se rellena cuando se finaliza el servicio |
 | `estado` | tinyint(4) | no |  | 1 | 1: Activo, 0: Borrado lógico |
 
+#### `orden_servicio_flujo`
+
+Avance paso a paso del técnico en cada servicio (flujo guiado en campo). Filas aproximadas: 0.
+Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`.
+
+| Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
+| --- | --- | --- | --- | --- | --- |
+| `id_orden_servicio` | int(11) | no | PK, FK |  | Servicio (ordenes_servicio) que se está diligenciando |
+| `paso_actual` | tinyint(4) | no |  | 1 | Paso en pantalla (1-20 del instructivo); 21 = terminado |
+| `fallido` | tinyint(1) | no |  | 0 | 1 = no dieron ingreso o no dejaron intervenir |
+| `hora_llegada` | datetime | sí |  | NULL | Llegada al punto (deslizar «iniciar servicio», con GPS) |
+| `ingreso_5_min` | tinyint(1) | sí |  | NULL | Paso 1: 1 = dieron ingreso en los primeros 5 minutos, 0 = no |
+| `hora_respuesta_ingreso` | datetime | sí |  | NULL | Cuándo respondió el paso 1 |
+| `hora_ingreso` | datetime | sí |  | NULL | Paso 2: ingreso al punto (la toma el servidor) |
+| `fallido_validado_con` | varchar(80) | sí |  | NULL | Paso 3: persona con la que se validó el fallido |
+| `fallido_motivo` | text | sí |  | NULL | Paso 3: motivo del fallido |
+| `hora_inicio_intervencion` | datetime | sí |  | NULL | Paso 4: inicio de la intervención (la toma el servidor) |
+| `fallas_reportadas` | text | sí |  | NULL | Paso 7: fallas verificadas o que reporta el cliente |
+| `limpieza_realizada` | tinyint(1) | no |  | 0 | Paso 10: la intervención empezó por la limpieza |
+| `registro_documental` | tinyint(1) | no |  | 0 | Paso 11: hizo el registro documental |
+| `sin_componentes_motivo` | varchar(255) | sí |  | NULL | Paso 13: por qué un correctivo no cambió componentes |
+| `hora_contacto_soporte` | datetime | sí |  | NULL | Paso 17: cuándo se comunicó con soporte remoto de Prosegur |
+| `soporte_contesto` | tinyint(1) | sí |  | NULL | Paso 17: 1 = contestó, 0 = no contestó en 15 min (foto de evidencia) |
+| `hora_salida` | datetime | sí |  | NULL | Paso 20: salida del punto (la toma el servidor, con GPS) |
+| `datos` | longtext | sí |  | NULL | JSON con lo diligenciado que al terminar pasa a las tablas del servicio |
+| `creado_en` | timestamp | no |  | current_timestamp() |  |
+| `actualizado_en` | timestamp | no |  | current_timestamp() (se actualiza solo) |  |
+
 #### `evidencia_servicio`
 
-Filas aproximadas: 44069.
+Filas aproximadas: 43947.
 Referencia a: `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`.
 
 | Columna | Tipo | Nulo | Llave | Por defecto | Comentario |
 | --- | --- | --- | --- | --- | --- |
 | `id_evidencia` | int(11) | no | PRI | autoincremental | Auto Incrementable de la tabla eviencia_servicio |
 | `id_orden_servicio` | int(11) | no | FK |  | Id de la orden del servicio a la cual se le están tomando las imágenes |
-| `tipo_evidencia` | enum('antes','componentes','despues','remision','firma') | no |  |  | Tipo de imágen que se está almacenando  |
+| `tipo_evidencia` | enum('antes','componentes','despues','remision','firma','soporte') | no |  |  | Tipo de imágen que se está almacenando  |
 | `ruta_archivo` | varchar(120) | no |  |  | Ruta en la cual de almacenó la imágen |
 | `fecha_subida` | timestamp | no |  | current_timestamp() | Fecha en la cual se subio la imágen al sistema |
 
@@ -983,7 +1035,7 @@ Restricciones únicas: (id_tecnico,id_repuesto).
 
 #### `control_remisiones`
 
-Filas aproximadas: 16739.
+Filas aproximadas: 16654.
 Referencia a: `id_estado` → `estados_remision.id_estado`, `id_instalacion` → `instalaciones_desinstalaciones.id_instalacion`, `id_orden_servicio` → `ordenes_servicio.id_ordenes_servicio`, `id_tecnico` → `tecnico.id_tecnico`.
 Referenciada por: `instalaciones_desinstalaciones.id_control_remision`.
 Restricciones únicas: (id_tecnico,numero_remision).

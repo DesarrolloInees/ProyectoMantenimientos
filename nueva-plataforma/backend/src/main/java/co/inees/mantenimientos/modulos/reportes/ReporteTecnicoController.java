@@ -475,7 +475,9 @@ public class ReporteTecnicoController {
                 }
                 prevSalida = s[1];
             }
-            descontarAlmuerzo(tramos);
+            // Almuerzo (modo híbrido, V-11.11): se resta al tramo que cruza 12:00-14:00; si ninguno la cruza,
+            // se resta del total del día (piso 0).
+            int descuentoAlmuerzo = descontarAlmuerzo(tramos);
             int total = 0;
             List<String> txt = new ArrayList<>();
             for (int[] t : tramos) {
@@ -483,16 +485,27 @@ public class ReporteTecnicoController {
                 total += t[0];
                 txt.add(formatearMinutos(t[0]));
             }
+            total = Math.max(0, total - descuentoAlmuerzo);
+            // Descuento global: se muestra en el detalle para que la suma de los tramos cuadre con el total.
+            if (descuentoAlmuerzo > 0) txt.add("(-" + formatearMinutos(descuentoAlmuerzo) + " almuerzo)");
+            // 0m (en vez de --) cuando hubo tramos pero el almuerzo los consumió.
+            String totalTxt = total > 0 ? formatearMinutos(total) : !txt.isEmpty() ? "0m" : "--";
             Map<String, Object> d = new LinkedHashMap<>();
             d.put("total_min", total);
-            d.put("total_txt", formatearMinutos(total));
+            d.put("total_txt", totalTxt);
             d.put("tramos", txt);
             res.put(e.getKey(), d);
         }
         return res;
     }
 
-    private static void descontarAlmuerzo(List<int[]> tramos) {
+    /**
+     * Descuenta 1 hora de almuerzo de los desplazamientos del técnico (modo híbrido, V-11.11).
+     * 1) Si algún tramo cruza 12:00-14:00, se le restan 60 min al que más la solapa (mínimo 0) y devuelve 0.
+     * 2) Si ninguno la cruza, los tramos quedan crudos y devuelve los minutos a restar del total del día
+     *    (60, o menos si el día suma menos).
+     */
+    private static int descontarAlmuerzo(List<int[]> tramos) {
         int ini = 12 * 60, fin = 14 * 60;
         Integer obj = null;
         int mejor = 0;
@@ -504,16 +517,13 @@ public class ReporteTecnicoController {
                 obj = i;
             }
         }
-        if (obj == null) {
-            int mejorMin = 60;
-            for (int i = 0; i < tramos.size(); i++) {
-                if (tramos.get(i)[0] > mejorMin) {
-                    mejorMin = tramos.get(i)[0];
-                    obj = i;
-                }
-            }
+        if (obj != null) {
+            tramos.get(obj)[0] = Math.max(0, tramos.get(obj)[0] - 60);
+            return 0;
         }
-        if (obj != null) tramos.get(obj)[0] = Math.max(0, tramos.get(obj)[0] - 60);
+        int acumulado = 0;
+        for (int[] t : tramos) acumulado += t[0];
+        return Math.min(60, acumulado);
     }
 
     static String formatearMinutos(int m) {

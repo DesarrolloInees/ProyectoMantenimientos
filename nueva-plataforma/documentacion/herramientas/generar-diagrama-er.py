@@ -57,7 +57,7 @@ DOMINIOS = {
     'Servicios (órdenes)': (('#EFF7F0', '#9CCFA6'), [
         ['calificacion_servicio', 'tipo_mantenimiento', 'tarifa', 'dias_festivos'],
         ['ordenes_servicio'],
-        ['ordenes_servicio_complemento', 'evidencia_servicio', 'orden_servicio_novedad', 'tipo_novedad', 'orden_servicio_repuesto'],
+        ['ordenes_servicio_complemento', 'orden_servicio_flujo', 'evidencia_servicio', 'orden_servicio_novedad', 'tipo_novedad', 'orden_servicio_repuesto'],
     ]),
 }
 # Disposición de las zonas en el modelo completo: dos filas.

@@ -61,7 +61,7 @@ VALUES ('Administrador', '0', 'Administrador', 'admin@ejemplo.com', 'admin',
 Copie `config-local.ejemplo.bat` como `config-local.bat` en la misma carpeta y descomente lo que necesite. Lo más común:
 
 - `DB_USER` / `DB_PASS` si su MySQL tiene contraseña para root o usa otro usuario.
-- `LEGACY_ROOT` si las fotos (`uploads/`, `app/uploads/`, `imagenes/`) están en otra carpeta, por ejemplo `C:\xampp\htdocs\ProyectoMantenimientos`. Por defecto se usa la carpeta que contiene a `nueva-plataforma`.
+- `LEGACY_ROOT` si las fotos (`uploads/`, `app/uploads/`, `imagenes/`) están en otra carpeta, por ejemplo `C:\xampp\htdocs\ProyectoMantenimientos`. Por defecto se usa `nueva-plataforma\almacenamiento` (ignorada por git), así que en local las fotos de servicios anteriores no se ven hasta apuntar a la carpeta de la instalación PHP.
 - `SMTP_PASS` si va a probar correos (recuperar contraseña, solicitudes de inventario).
 
 `config-local.bat` está en `.gitignore`: no se sube al repositorio. Todas las variables están en [03-configuracion.md](03-configuracion.md).

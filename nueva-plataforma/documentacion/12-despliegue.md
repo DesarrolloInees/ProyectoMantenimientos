@@ -98,8 +98,12 @@ Al cambiar de versión:
 Las versiones nuevas pueden traer archivos `.sql` (páginas nuevas en `rutas`, permisos, columnas). Siempre:
 
 1. **Respaldar** la base: `mysqldump -u USUARIO -p --single-transaction --routines inees_mantenimientos > respaldo_AAAA-MM-DD.sql`.
-2. Aplicar los `.sql` en orden de fecha.
+2. Aplicar los `.sql` en orden de fecha. Están en la carpeta `sql/` (nombre `AAAA-MM-DD-descripcion.sql`) y se pueden ejecutar más de una vez.
 3. Desplegar el `.jar` nuevo (paso 6).
+
+| Archivo | Qué agrega | Si no se aplica |
+| --- | --- | --- |
+| `sql/2026-12-01-flujo-guiado-del-servicio.sql` | Tabla `orden_servicio_flujo` y el tipo de evidencia `soporte` (servicio guiado de 20 pasos). Aditivo: el PHP sigue igual | El técnico no puede abrir sus servicios: la pantalla avisa que falta este cambio |
 
 ## 6. Actualizar a una versión nueva
 

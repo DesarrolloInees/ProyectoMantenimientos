@@ -44,9 +44,10 @@ spring:
     default-encoding: UTF-8
 
 inees:
-  # Carpeta raíz de la instalación PHP (donde viven uploads/, app/uploads/,
-  # imagenes/firmas, app/logos). Se reutilizan las MISMAS rutas que guarda la BD.
-  legacy-root: ${LEGACY_ROOT:../..}
+  # Carpeta de archivos (uploads/, app/uploads/, imagenes/firmas, app/logos), con las MISMAS
+  # rutas relativas que guarda la BD. En producción, la raíz de la instalación PHP. En local,
+  # por defecto nueva-plataforma/almacenamiento (relativo a backend/, ignorada por git).
+  legacy-root: ${LEGACY_ROOT:../almacenamiento}
   mail-from-name: Sistema I-Nexis
   groq-api-key: ${GROQ_API_KEY:}
   groq-api-key-2: ${GROQ_API_KEY_2:}

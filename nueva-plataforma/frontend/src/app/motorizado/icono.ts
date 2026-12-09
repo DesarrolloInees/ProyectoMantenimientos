@@ -28,6 +28,17 @@ import {
   Timer,
   Wrench,
   X,
+  // Servicio guiado (20 pasos).
+  Ban,
+  Camera,
+  ClipboardCheck,
+  Cpu,
+  DoorOpen,
+  Headset,
+  MessageSquare,
+  Signature,
+  Sparkles,
+  Star,
   // Oficina: armazón, menús e inicios.
   Banknote,
   Bike,
@@ -115,7 +126,17 @@ const ICONOS: Record<string, IconNode> = {
   search: Search,
   timer: Timer,
   wrench: Wrench,
-  x: X
+  x: X,
+  ban: Ban,
+  camera: Camera,
+  'clipboard-check': ClipboardCheck,
+  cpu: Cpu,
+  'door-open': DoorOpen,
+  headset: Headset,
+  'message-square': MessageSquare,
+  signature: Signature,
+  sparkles: Sparkles,
+  star: Star
 };
 
 const SVG = 'http://www.w3.org/2000/svg';

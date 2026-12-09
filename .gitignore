@@ -1,6 +1,6 @@
 # Rama V2 (Spring Boot + Angular): solo se versiona la carpeta nueva-plataforma.
-# La plataforma PHP de la raiz sigue versionada en la rama main y permanece en disco
-# (el backend nuevo usa sus carpetas uploads/, app/uploads/ e imagenes/ via LEGACY_ROOT).
+# La plataforma PHP sigue versionada en la rama main. En local, las fotos y archivos
+# que sube la plataforma quedan en nueva-plataforma/almacenamiento/ (LEGACY_ROOT).
 /*
 !/.gitignore
 !/nueva-plataforma/

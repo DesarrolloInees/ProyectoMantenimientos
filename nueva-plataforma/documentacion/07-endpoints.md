@@ -685,6 +685,19 @@ Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/supervisor/Super
 
 ## tecnico
 
+### FlujoServicioController
+
+Flujo guiado del servicio (ver {@link FlujoServicio}). Vive en la página {@code tecnicoReporte}: hereda sus permisos. <pre> GET  /api/tecnicoReporte?accion=flujo&orden=N           orden, avance, catálogos y fotos POST /api/tecnicoReporte?accion=flujoPaso       (JSON)  {id_orden, paso, accion?, datos}  guarda el paso y avanza POST /api/tecnicoReporte?accion=flujoVolver             {id_orden}                        vuelve al paso anterior POST /api/tecnicoReporte?accion=flujoFinalizar          {id_orden, latitud, longitud}     paso 20: salida y cierre </pre>
+
+Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/tecnico/FlujoServicioController.java`
+
+| URL | Método | accion | Método Java |
+| --- | --- | --- | --- |
+| `/api/tecnicoReporte` | GET | `flujo` | `FlujoServicioController.flujo` |
+| `/api/tecnicoReporte` | POST | `flujoFinalizar` | `FlujoServicioController.flujoFinalizar` |
+| `/api/tecnicoReporte` | POST | `flujoPaso` | `FlujoServicioController.flujoPaso` |
+| `/api/tecnicoReporte` | POST | `flujoVolver` | `FlujoServicioController.flujoVolver` |
+
 ### TecnicoProgramacionController
 
 Port de tecnicoProgramacionControlador.php + tecnicoProgramacionModelo.php
@@ -706,23 +719,19 @@ Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/tecnico/TecnicoP
 
 ### TecnicoReporteController
 
-Port de tecnicoReporteControlador.php (el técnico atiende y finaliza el servicio desde el celular)
+Port de tecnicoReporteControlador.php: fotos y novedades del servicio (las usan el flujo guiado y la edición). Atender y terminar el servicio ya no es un formulario único: va paso a paso en {@link FlujoServicioController}.
 
 Archivo: `backend/src/main/java/co/inees/mantenimientos/modulos/tecnico/TecnicoReporteController.java`
 
 | URL | Método | accion | Método Java |
 | --- | --- | --- | --- |
-| `/api/tecnicoReporte` | GET | `index` | `TecnicoReporteController.index` |
 | `/api/tecnicoReporte` | POST | `ajaxEliminarFotoUnica` | `TecnicoReporteController.ajaxEliminarFotoUnica` |
 | `/api/tecnicoReporte` | POST | `ajaxGuardarNovedadTecnico` | `TecnicoReporteController.ajaxGuardarNovedadTecnico` |
-| `/api/tecnicoReporte` | POST | `ajaxLimpiarEvidenciasOrden` | `TecnicoReporteController.ajaxLimpiarEvidenciasOrden` |
 | `/api/tecnicoReporte` | POST | `ajaxObtenerCatalogoNovedades` | `TecnicoReporteController.ajaxObtenerCatalogoNovedades` |
 | `/api/tecnicoReporte` | POST | `ajaxObtenerEvidencias` | `TecnicoReporteController.ajaxObtenerEvidencias` |
 | `/api/tecnicoReporte` | POST | `ajaxObtenerNovedadesTecnico` | `TecnicoReporteController.ajaxObtenerNovedadesTecnico` |
 | `/api/tecnicoReporte` | POST | `ajaxSubirFotoUnica` | `TecnicoReporteController.ajaxSubirFotoUnica` |
-| `/api/tecnicoReporte` | POST | `ajaxVerificarModificacion` | `TecnicoReporteController.ajaxVerificarModificacion` |
 | `/api/tecnicoReporte` | POST | `ajaxVerificarNovedad` | `TecnicoReporteController.ajaxVerificarNovedad` |
-| `/api/tecnicoReporte` | POST | `guardar` | `TecnicoReporteController.guardar` |
 
 ### TecnicoReporteEditarController
 

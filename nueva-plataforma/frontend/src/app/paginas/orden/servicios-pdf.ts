@@ -93,7 +93,7 @@ import { DtAbajo, DtArriba, TablaDatos, Th } from '../../shared/tabla';
             <tbody>
               @for (r of dt.pagina; track r.id_ordenes_servicio; let impar = $odd) {
                 <tr [class.bg-gray-50]="impar" class="hover:bg-gray-100 border-b">
-                  <td class="text-center align-middle py-2"><input type="checkbox" class="cursor-pointer" [checked]="sel.has(r.id_ordenes_servicio)" (change)="alternar(r, $any($event.target).checked)" /></td>
+                  <td class="text-center align-middle py-2"><input type="checkbox" class="cursor-pointer" [checked]="sel.has('' + r.id_ordenes_servicio)" (change)="alternar(r, $any($event.target).checked)" /></td>
                   <td class="text-center font-bold text-gray-600">{{ r.id_ordenes_servicio }}</td>
                   <td class="text-center font-bold text-indigo-600">{{ r.numero_remision }}</td>
                   <td class="text-center">{{ r.fecha_visita }}</td>

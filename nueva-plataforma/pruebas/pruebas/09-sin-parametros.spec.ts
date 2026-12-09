@@ -16,7 +16,8 @@ const TODAS = pantallas().filter((p) => REQUIEREN_PARAMETRO.has(p.pagina));
  * enlace directo no hay historial y la pestaña queda en blanco. Marcadas como falla esperada: cuando se corrijan, la
  * prueba avisará («pasó inesperadamente») para quitar la marca.
  */
-const H01 = new Set(['servicioEditar', 'tecnicoReporte', 'tecnicoReporteEditar']);
+// tecnicoReporte salió de la lista el 01-12-2026: el servicio guiado muestra el aviso con «Volver a Hoy» sin history.back().
+const H01 = new Set(['servicioEditar', 'tecnicoReporteEditar']);
 
 for (const rol of ['admin', 'tecnico'] as const) {
   test.describe(`SPA · ${rol}`, () => {

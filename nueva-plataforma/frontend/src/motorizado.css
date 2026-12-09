@@ -691,6 +691,12 @@
   transition: box-shadow 0.15s ease-out;
 }
 
+/* Debe ganarle a «.m-app button { touch-action: manipulation }»: con manipulation el navegador toma el gesto
+   como desplazamiento, cancela el arrastre con el dedo (pointercancel) y el pulgar vuelve al inicio. */
+.m-app .m-desl-pulgar {
+  touch-action: none;
+}
+
 .m-desl-azul .m-desl-pulgar {
   color: var(--azul-noche);
 }
@@ -1269,6 +1275,375 @@
   100% {
     background-position: -100% 0;
   }
+}
+
+/* ---------------------------------------------------------------- servicio guiado (20 pasos)
+   Un paso por pantalla: arriba el punto y el avance en tramos; abajo el paso con una sola acción
+   principal. Lo que guarda una hora se desliza. Ver paginas/tecnico/servicio-guiado.ts. */
+.m-guia {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.m-guia-punto {
+  margin-top: 0;
+}
+
+.m-guia-punto .m-parada {
+  font-size: 17px;
+}
+
+.m-guia-cuenta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.m-guia-cuenta b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.m-guia-fallido {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92570a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Un tramo por paso: verde lo hecho, azul de la nube el actual. */
+.m-tramos {
+  display: flex;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.m-tramo {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--linea);
+  transition: background-color 0.2s ease-out;
+}
+
+.m-tramo-hecho {
+  background: var(--verde);
+}
+
+.m-tramo-actual {
+  background: var(--azul-nube);
+}
+
+.m-guia-paso {
+  display: grid;
+  gap: 14px;
+}
+
+.m-guia-paso > .m-fila-titulo {
+  margin-bottom: 0;
+}
+
+.m-guia-paso .m-curso,
+.m-guia-paso .m-error,
+.m-guia-paso .m-acciones,
+.m-guia-paso .m-datos {
+  margin-top: 0;
+}
+
+.m-curso-sigue {
+  margin-top: 6px;
+  padding-left: 2px;
+}
+
+/* Opciones grandes (una sola respuesta) */
+.m-opciones {
+  display: grid;
+  gap: 8px;
+}
+
+.m-opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--linea-2);
+  border-radius: var(--radio-boton);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+
+.m-opcion:hover {
+  border-color: var(--azul-claro);
+}
+
+.m-opcion[aria-checked='true'] {
+  border-color: var(--azul-nube);
+  background: var(--azul-tinte);
+  color: var(--azul-noche);
+}
+
+.m-opcion-marca {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--linea-2);
+  background: var(--superficie);
+  transition:
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.m-opcion[aria-checked='true'] .m-opcion-marca {
+  border-color: var(--azul-nube);
+  box-shadow: inset 0 0 0 4px var(--superficie), inset 0 0 0 12px var(--azul-nube);
+}
+
+/* Campos */
+.m-campo {
+  display: grid;
+  gap: 6px;
+}
+
+.m-etiqueta {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.m-opcional {
+  font-weight: 400;
+  color: var(--mut);
+}
+
+.m-entrada {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--linea-2);
+  border-radius: var(--radio-boton);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
+  line-height: 1.4;
+}
+
+textarea.m-entrada {
+  resize: vertical;
+}
+
+.m-entrada:focus {
+  outline: none;
+  border-color: var(--azul-nube);
+  box-shadow: 0 0 0 3px rgb(54 138 186 / 0.25);
+}
+
+.m-entrada::placeholder {
+  color: #8a96a2;
+}
+
+.m-entrada-con {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.m-entrada-con .m-rapida {
+  flex: none;
+  height: 48px;
+}
+
+.m-campos-dos {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 420px) {
+  .m-campos-dos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Respuestas rápidas */
+.m-rapidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.m-rapida {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid var(--linea-2);
+  background: var(--fondo);
+  color: var(--tinta-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.m-rapida:hover {
+  border-color: var(--azul-claro);
+  color: var(--azul-noche);
+}
+
+/* Confirmaciones obligatorias */
+.m-confirmar {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--linea-2);
+  border-radius: var(--radio-boton);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+
+.m-confirmar input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--verde);
+}
+
+.m-confirmar b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.m-confirmar .m-sub {
+  display: block;
+  margin-top: 3px;
+}
+
+.m-confirmar-si {
+  border-color: var(--verde);
+  background: var(--verde-tinte);
+}
+
+.m-nota {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--azul-tinte);
+  color: var(--azul-noche);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Verificación de la máquina (paso 5): tres opciones de 3 dígitos lado a lado */
+.m-opciones-codigo {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.m-opcion-codigo {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 92px;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.m-codigo {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--azul-noche);
+}
+
+.m-nota-bloqueo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.m-nota-bloqueo app-icono {
+  margin-top: 1px;
+}
+
+.m-guia-novedades {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.m-firma {
+  overflow: hidden;
+  border: 1.5px dashed var(--linea-2);
+  border-radius: var(--radio-boton);
+  background: var(--fondo);
+}
+
+.m-guia-resumen > div {
+  grid-template-columns: 96px 1fr;
+}
+
+.m-guia-confirmar {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radio-boton);
+  background: #fef3c7;
+}
+
+.m-guia-confirmar .m-sub {
+  color: #92570a;
+}
+
+.m-guia-acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 10px;
+}
+
+.m-guia-acciones-sola {
+  grid-template-columns: 1fr;
+}
+
+.m-boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.m-boton-peligro {
+  background: var(--error);
+  color: #fff;
+}
+
+.m-boton-peligro:hover {
+  background: var(--error-texto);
 }
 
 @keyframes m-latido {

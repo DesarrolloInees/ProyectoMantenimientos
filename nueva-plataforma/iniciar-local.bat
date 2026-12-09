@@ -46,7 +46,7 @@ if not defined DB_PORT set "DB_PORT=3306"
 if not defined DB_NAME set "DB_NAME=inees_mantenimientos"
 if not defined DB_USER set "DB_USER=root"
 if not defined INEES_LOCAL set "INEES_LOCAL=%USERPROFILE%\inees-local"
-if not defined LEGACY_ROOT set "LEGACY_ROOT=%RAIZ%\.."
+if not defined LEGACY_ROOT set "LEGACY_ROOT=%RAIZ%\almacenamiento"
 
 REM --------------------------------------------------------------- 1. Java 21
 set "JAVA_OK="

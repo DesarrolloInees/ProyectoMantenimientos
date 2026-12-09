@@ -23,8 +23,9 @@ REM set "DB_SERVIDOR_ARGS=--defaults-file=C:\xampp\mysql\bin\my.ini --standalone
 REM ---- Puerto del backend ----
 REM set "PORT=8080"
 
-REM ---- Carpeta raiz del proyecto PHP (uploads/, app/uploads/, imagenes/) ----
-REM Por defecto es la carpeta que contiene a nueva-plataforma.
+REM ---- Carpeta de archivos: fotos, firmas y logos (uploads/, app/uploads/, imagenes/) ----
+REM Por defecto es nueva-plataforma\almacenamiento (ignorada por git). Para ver las fotos
+REM reales, apunte a la carpeta de la instalacion PHP.
 REM set "LEGACY_ROOT=C:\xampp\htdocs\ProyectoMantenimientos"
 
 REM ---- Correo (recuperar contrasena, solicitudes de inventario, alertas) ----

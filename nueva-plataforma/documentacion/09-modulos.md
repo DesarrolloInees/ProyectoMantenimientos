@@ -72,7 +72,7 @@ Backend: `admin/RemisionInventarioController`, `inventario/SolicitarInventarioCo
 
 | Página | Qué hace |
 | --- | --- |
-| `programacionCrear` (Programación de Rutas Diarias) | Arma la programación por técnico y día: elige zonas, puntos y puntos aledaños; previsualiza y guarda órdenes con `estado = 2`. También restaura máquinas o puntos marcados fuera de operación. |
+| `programacionCrear` (Programación de Rutas Diarias) | Arma la programación por técnico y día: elige zonas, puntos y puntos aledaños; previsualiza y guarda órdenes con `estado = 2`. También restaura máquinas o puntos marcados fuera de operación. Desde V-11.12 el panel de máquinas fuera de servicio solo aparece con una delegación elegida, trae solo las de esa delegación y va en una columna a la derecha. |
 | `programacionConsolidado` | Lista todo lo programado: editar técnico, punto o fecha, eliminar órdenes programadas y exportar el Excel maestro |
 | `programacionMapa` | Puntos en un mapa (Leaflet) para programar visualmente (beta) |
 | `planeacionVer` | Planeación estratégica: estrategias y tareas en un diagrama de Gantt con avance y estado |
@@ -87,11 +87,40 @@ Backend: `programacion/ProgramacionCrearController`, `ProgramacionConsolidadoCon
 | --- | --- | --- |
 | Botón "Marcar Entrada" (`turno`) | Registra la hora de llegada del día con GPS y novedad | `turno_tecnico` |
 | `tecnicoProgramacion` (Mi Programación Diaria) | Ve sus servicios del día, inicia uno (guarda GPS de inicio), agrega servicios extra, elimina los que no corresponden | `ordenes_servicio`, `ordenes_servicio_complemento` |
-| `tecnicoReporte` (Atender Servicio) | Reporta el servicio: estado de la máquina, actividades, fotos (se optimizan y giran a vertical), firma, repuestos usados, remisión, novedades, GPS de fin. Guarda un borrador mientras trabaja | `ordenes_servicio`, `ordenes_servicio_complemento`, `evidencia_servicio`, `orden_servicio_repuesto`, `orden_servicio_novedad`, `control_remisiones`, `inventario_tecnico` |
+| `tecnicoReporte` (Servicio en curso) | Servicio guiado: los 20 pasos del instructivo, uno por pantalla y en orden, desde que llega hasta que sale (ver abajo). Al terminar escribe el servicio igual que el formulario anterior | `orden_servicio_flujo`, `ordenes_servicio`, `ordenes_servicio_complemento`, `evidencia_servicio`, `orden_servicio_repuesto`, `orden_servicio_novedad`, `control_remisiones` |
 | `tecnicoReporteEditar` | Corrige un reporte ya enviado | Las mismas |
 | `turnoReportes` (administración) | Reporte de turnos por técnico y fecha, con Excel y PDF | `turno_tecnico` |
 
-Backend: `tecnico/TecnicoProgramacionController`, `TecnicoReporteController` (+ `TecnicoReporteModelo`), `TecnicoReporteEditarController`, `turno/TurnoController` (+ `TurnoModelo`). Frontend: `tecnico/tecnico-programacion.ts`, `tecnico-reporte.ts`, `tecnico-compartido.ts`, `turno/turno-reportes.ts`, `layout/turno-modal.ts`.
+Backend: `tecnico/TecnicoProgramacionController`, `FlujoServicioController` (+ `FlujoServicio`), `TecnicoReporteController` (+ `TecnicoReporteModelo`), `TecnicoReporteEditarController`, `turno/TurnoController` (+ `TurnoModelo`). Frontend: `tecnico/servicio-guiado.ts`, `tecnico/tecnico-programacion.ts`, `tecnico-reporte.ts` (edición), `tecnico-compartido.ts`, `turno/turno-reportes.ts`, `layout/turno-modal.ts`.
+
+### Servicio guiado (desde el 01-12-2026)
+
+Antes de todo, el técnico debe haber marcado la **entrada del día** (`turno_tecnico`): sin ella Hoy no muestra «Desliza para iniciar servicio» y `ajaxIniciarServicio` lo rechaza (`sin_entrada`). El técnico ya no llena un formulario único: cada servicio sigue los 20 pasos del instructivo «Orden en que se deberían diligenciar los servicios», uno por pantalla. No puede saltarse pasos ni terminar el servicio si falta algo: el servidor (`FlujoServicio.java`) valida cada paso y vuelve a revisar todo antes de cerrar. Requiere el cambio de base `sql/2026-12-01-flujo-guiado-del-servicio.sql`.
+
+| Paso | Qué pide | Dónde queda |
+| --- | --- | --- |
+| 1 | ¿Dieron ingreso en los primeros 5 minutos? (sí / no) | `orden_servicio_flujo.ingreso_5_min` |
+| 2 | Hora de ingreso al punto: se desliza y la hora la toma el servidor. Si no dan ingreso → fallido | `hora_ingreso` → `ordenes_servicio.hora_entrada` |
+| 3 | Solo fallido: con quién se validó y por qué | `fallido_validado_con`, `fallido_motivo` → actividades |
+| 4 | Inicio de la intervención (deslizar). Si no dejan intervenir → fallido | `hora_inicio_intervencion` |
+| 5 | Número, serial de máquina, router y UPS («No tiene» = N/A) | complemento |
+| 6 | Remisión (solo las DISPONIBLES del técnico) | `numero_remision` (queda USADA al terminar) |
+| 7 | Fallas verificadas o que reporta el cliente | `fallas_reportadas` |
+| 8 | Estado inicial (operativa / fuera de servicio) y la **foto del «antes»** (en fallido, la foto del punto): sin la foto no se avanza | complemento, `evidencia_servicio` (antes) |
+| 9 | Novedad del estado inicial (o «sin novedad») | complemento |
+| 10 | Intervención: confirmar que empezó por la limpieza + qué hizo + novedades del catálogo | `limpieza_realizada`, actividades |
+| 11 | Confirmar el registro documental | `registro_documental` |
+| 12 | Tipo de servicio realizado (sin «Fallido» ni «Garantía») | `id_tipo_mantenimiento` |
+| 13 | Componentes cambiados; en correctivo, obligatorio al menos uno o explicar por qué no | repuestos, `sin_componentes_motivo` |
+| 14 | Fotos: remisión y después (el antes ya se tomó en el paso 8); mínimo 3: una del antes, una de la remisión y una del después (fallido: foto del punto y remisión) | `evidencia_servicio` |
+| 15 | Pendientes y cómo queda la máquina (estado final). Si queda OPERATIVA, las máquinas del punto que estaban fuera de servicio vuelven solas a operativas (V-11.12; también al editar el reporte) | complemento, `id_estado_maquina`, `maquina.activo_operativo` |
+| 16 | Modalidad urbana / interurbana (viene marcada la del punto) | `id_modalidad` (tarifa y viáticos) |
+| 17 | Soporte remoto de Prosegur: nombre de quien atendió; si no contestan, se registra la hora de la comunicación y a los 15 minutos se deja la foto del chat o la llamada | `soporte_remoto`, `hora_contacto_soporte`, evidencia `soporte` |
+| 18 | Calificación del cliente | `id_calificacion` |
+| 19 | Nombre de quien firma, celular (opcional) y firma | `administrador_punto`, evidencia `firma` |
+| 20 | Hora de salida: se desliza con GPS obligatorio y se cierra el servicio | `hora_salida`, `latitud_fin` |
+
+Ruta del fallido: 1, 2, 3, 6, 8, 14, 15, 16, 17, 18, 19, 20 (tipo «Fallido», sin máquina, fallas ni intervención). Se puede volver a corregir un paso con «Atrás», salvo a los que registran una hora (1, 2 y 4). Lo escrito en un paso se guarda en el celular hasta que se envía. El PDF del servicio muestra el bloque «Registro en Sitio» con esta cronología.
 
 Las fotos se guardan en `uploads/imagenes_servicios/<año>/...` y la firma del técnico en `imagenes/firmas/`.
 
@@ -142,7 +171,7 @@ Backend: `supervisor/SupervisorController`, `tareas/TareasProgramadas`.
 | `reporteEjecutivo` | Tablero con gráficas: servicios, novedades, puntos, clientes, top de fallas | Pantalla + 4 Excel |
 | `generarReporte` | Elige secciones y genera el PDF ejecutivo (plantilla `reporte-ejecutivo.html`) | PDF |
 | `reporteFacturacion` | Analizador de facturación por periodo, cliente y tipo | Pantalla, Excel, PDF (pdfmake) |
-| `reporteTecnico` | Servicios por técnico (PDF diario: los domingos tienen la meta de lunes a viernes; solo los festivos van sin meta) | Pantalla, Excel, PDF |
+| `reporteTecnico` | Servicios por técnico (PDF diario: los domingos tienen la meta de lunes a viernes; solo los festivos van sin meta). El desplazamiento descuenta 1 hora de almuerzo del tramo que cruza 12:00-14:00 o, si ninguno la cruza, del total del día (V-11.11) | Pantalla, Excel, PDF |
 | `reporteTiposDia` | Tipos de servicio por día (una tabla y una gráfica por tipo, fila por técnico y columna por día) y validación de conexión remota (campo «soporte remoto» del servicio) | Pantalla, Excel, PDF |
 | `reporteHistorial` | Historial de mantenimientos por punto | Pantalla, Excel |
 | `reporteRepuesto`, `reporteRepuestos`, `reporteTrazabilidad` | Uso de repuestos, inventario y trazabilidad de lo suministrado | Pantalla, Excel, PDF |

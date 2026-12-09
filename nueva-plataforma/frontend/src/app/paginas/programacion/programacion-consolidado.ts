@@ -17,7 +17,7 @@ function fechaLocal(f: string | null | undefined): Date | null {
   selector: 'app-programacion-consolidado',
   imports: [FormsModule, SelectBuscar],
   template: `
-    <div class="w-full max-w-7xl mx-auto">
+    <div class="w-full">
       <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 mb-6">
         <div class="flex flex-col md:flex-row items-end gap-4">
           <div class="w-full md:w-1/5"><label class="block text-sm font-semibold text-gray-700 mb-1">Fecha Inicio</label><input type="date" [(ngModel)]="f.fecha_inicio" class="w-full border border-gray-300 rounded-lg shadow-sm p-2" /></div>

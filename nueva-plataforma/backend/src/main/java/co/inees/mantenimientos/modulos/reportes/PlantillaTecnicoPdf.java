@@ -196,7 +196,7 @@ final class PlantillaTecnicoPdf {
                     .append("). La barra muestra los servicios sin fallidos (color sólido) y los fallidos (tono claro) sobre esa meta. ")
                     .append("Solo los festivos no tienen meta; los domingos se evalúan con la meta de lunes a viernes (quien trabaja domingo descansa un día entre semana, por eso la meta del período no aumenta). ")
                     .append("El % de cumplimiento se calcula con el total de servicios del día (los fallidos cuentan como servicio realizado). ")
-                    .append("Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico, descontando 1 hora de almuerzo (franja 12:00–14:00).</p></div>");
+                    .append("Desplazamiento = tiempo entre la salida de un servicio y la entrada al siguiente del mismo técnico. Se descuenta 1 hora de almuerzo: del tramo que cruce la franja 12:00-14:00 (o del total del día si ningún tramo la cruza).</p></div>");
 
             // Tabla de fallidos
             Map<String, List<Map<String, Object>>> fallidos = (Map<String, List<Map<String, Object>>>) d.get("fallidos");

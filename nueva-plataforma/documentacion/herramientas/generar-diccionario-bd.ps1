@@ -29,7 +29,7 @@ function Q($sql) {
 
 $grupos = [ordered]@{
   'Operación: clientes, puntos y máquinas' = @('cliente','punto','maquina','tipo_maquina','estado_maquina','delegacion','municipio','modalidad_operativa')
-  'Servicios (órdenes)' = @('ordenes_servicio','ordenes_servicio_complemento','evidencia_servicio','orden_servicio_novedad','tipo_novedad','orden_servicio_repuesto','calificacion_servicio','tipo_mantenimiento','tarifa','dias_festivos')
+  'Servicios (órdenes)' = @('ordenes_servicio','ordenes_servicio_complemento','orden_servicio_flujo','evidencia_servicio','orden_servicio_novedad','tipo_novedad','orden_servicio_repuesto','calificacion_servicio','tipo_mantenimiento','tarifa','dias_festivos')
   'Técnicos y control en campo' = @('tecnico','turno_tecnico','monitoreo_motorizados_live','registro_horas_extra','evidencia_horas_extra','estados_aprobacion_he','facturas_parqueadero')
   'Repuestos, inventario y remisiones' = @('repuesto','inventario_tecnico','control_remisiones','estados_remision','instalaciones_desinstalaciones','control_devolucion_repuestos','solicitudes_inventario','solicitud_inventario_detalle')
   'Costos' = @('costos_operativos','gastos_administrativos')
@@ -49,7 +49,7 @@ $sb = New-Object System.Text.StringBuilder
 function L($s = '') { [void]$sb.AppendLine($s) }
 L '# 6. Base de datos'
 L ''
-L "La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: $($todas.Count) tablas y $($fks.Count) llaves foráneas. Es la misma base que usa la versión PHP; la migración no cambió el esquema."
+L "La plataforma usa la base MariaDB/MySQL **inees_mantenimientos**: $($todas.Count) tablas y $($fks.Count) llaves foráneas. Es la misma base que usa la versión PHP; la migración no cambió el esquema. Desde el 01-12-2026 el servicio guiado agrega la tabla ``orden_servicio_flujo`` y el tipo de evidencia ``soporte`` (cambio aditivo, compatible con el PHP: ``sql/2026-12-01-flujo-guiado-del-servicio.sql``)."
 L ''
 L '> Este documento se generó leyendo `information_schema` de la base local. Las cantidades de filas son aproximadas (estimación de InnoDB) y sirven solo como referencia de tamaño. Para regenerarlo después de un cambio de esquema, ver la sección [Regenerar este documento](#regenerar-este-documento).'
 L ''

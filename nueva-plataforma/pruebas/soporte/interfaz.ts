@@ -40,13 +40,27 @@ export async function deslizarConTeclado(page: Page, texto: string | RegExp) {
   await page.keyboard.press('Enter');
 }
 
-/** Arrastra el pulgar del deslizador hasta el final, como lo haría el dedo. */
+/**
+ * Arrastra el pulgar del deslizador hasta el final. En un contexto táctil lo hace con eventos de toque reales (como el
+ * dedo o el modo dispositivo de Chrome): con el mouse no se detecta si el navegador cancela el gesto por touch-action.
+ */
 export async function deslizarConGesto(page: Page, texto: string | RegExp) {
   const pulgar = page.getByRole('button', { name: texto }).first();
   await pulgar.scrollIntoViewIfNeeded();
   const pista = pulgar.locator('xpath=..');
   const p = (await pulgar.boundingBox())!;
   const t = (await pista.boundingBox())!;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+    const cdp = await page.context().newCDPSession(page);
+    const y = p.y + p.height / 2;
+    const x0 = p.x + p.width / 2;
+    const x1 = t.x + t.width - p.width / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+    for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 12, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    return;
+  }
   await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2);
   await page.mouse.down();
   await page.mouse.move(t.x + t.width - p.width / 2, p.y + p.height / 2, { steps: 12 });

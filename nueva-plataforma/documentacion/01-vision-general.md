@@ -72,10 +72,10 @@ Puntos clave del diseño:
 ## Estructura de carpetas
 
 ```text
-ProyectoMantenimientos/                 ← raíz del proyecto PHP (LEGACY_ROOT)
-├── app/, index.php, ...                ← plataforma PHP original (sigue intacta)
-├── uploads/, app/uploads/, imagenes/   ← archivos subidos (compartidos con Java)
+ProyectoMantenimientos/                 ← en esta rama solo contiene nueva-plataforma (el PHP vive en main)
 └── nueva-plataforma/
+    ├── almacenamiento/                 ← archivos subidos en local (LEGACY_ROOT; ignorada por git)
+    ├── sql/                            ← cambios de base de datos por fecha
     ├── iniciar-local.bat               ← arranca todo en local
     ├── detener-local.bat               ← detiene todo
     ├── config-local.ejemplo.bat        ← plantilla de configuración local

@@ -21,7 +21,7 @@ export const ENTORNO = {
     database: leer('DB_NOMBRE', 'inees_mantenimientos')
   },
   mariadbBin: leer('MARIADB_BIN'),
-  legacyRoot: leer('LEGACY_ROOT', path.resolve(RAIZ, '..', '..')),
+  legacyRoot: leer('LEGACY_ROOT', path.resolve(RAIZ, '..', 'almacenamiento')),
   // Sin valor por defecto: la clave de los usuarios zz_qa_* (uno es administrador) no va en el repositorio.
   qaClave: leer('QA_CLAVE'),
   chrome: leer('CHROME_PATH', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'),

@@ -17,6 +17,8 @@ import co.inees.mantenimientos.core.Db;
 import co.inees.mantenimientos.core.F;
 import co.inees.mantenimientos.core.Pdf;
 import co.inees.mantenimientos.core.PdfMarca;
+import co.inees.mantenimientos.core.Req;
+import co.inees.mantenimientos.modulos.tecnico.VerificacionMaquina;
 
 /**
  * Port de app/helpers/servicioPdfGenerator.php + app/views/orden/plantillaPdfServicio.php
@@ -112,6 +114,19 @@ public class ServicioPdfGenerator {
         }
     }
 
+    /** Registro en sitio del flujo guiado (orden_servicio_flujo). Null si el servicio no pasó por el flujo o la tabla no existe. */
+    private Map<String, Object> flujo(int idOrden) {
+        try {
+            return db.one("""
+                    SELECT fallido, hora_llegada, ingreso_5_min, hora_ingreso, fallido_validado_con, hora_inicio_intervencion,
+                           fallas_reportadas, limpieza_realizada, registro_documental, soporte_contesto, hora_salida, datos
+                    FROM orden_servicio_flujo
+                    WHERE id_orden_servicio = :id AND hora_salida IS NOT NULL""", "id", idOrden);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private List<Map<String, Object>> novedades(int idOrden) {
         try {
             return db.list("""
@@ -164,7 +179,7 @@ public class ServicioPdfGenerator {
         Map<String, Object> d = datosOrden != null ? datosOrden : obtenerDatosCompletosOrden(idOrden);
         if (d == null) return new Resultado(false, "La orden no existe.", null, null, null);
         try {
-            String html = renderizar(d, evidencias(idOrden), novedades(idOrden), repuestos(idOrden));
+            String html = renderizar(d, evidencias(idOrden), novedades(idOrden), repuestos(idOrden), flujo(idOrden));
             byte[] contenido = pdf.generar(html);
             return new Resultado(true, null, construirNombreArchivo(d, idOrden), contenido, d);
         } catch (Exception e) {
@@ -238,8 +253,50 @@ public class ServicioPdfGenerator {
         return Conv.h(Conv.str(v));
     }
 
+    private static String horaDe(Object fechaHora, String siNo) {
+        String t = Conv.str(fechaHora);
+        return t.length() >= 16 ? t.substring(11, 16) : siNo;
+    }
+
+    /** Cronología del servicio en el punto: llegada, ingreso, intervención, salida, limpieza, soporte y fallas. */
+    private String registroEnSitio(Map<String, Object> f) {
+        boolean fallido = Conv.toInt(f.get("fallido")) == 1;
+        String cinco = f.get("ingreso_5_min") == null ? "" : Conv.toInt(f.get("ingreso_5_min")) == 1 ? " · en 5 min" : " · después de 5 min";
+        String soporte = f.get("soporte_contesto") == null ? "No registrado"
+                : Conv.toInt(f.get("soporte_contesto")) == 1 ? "Contestó" : "Sin respuesta en 15 min";
+        String[][] celdas = {
+                { "Llegada al Punto", horaDe(f.get("hora_llegada"), "N/A") },
+                { "Ingreso al Punto", f.get("hora_ingreso") == null ? "Sin ingreso" : horaDe(f.get("hora_ingreso"), "N/A") + cinco },
+                { "Inicio Intervención", horaDe(f.get("hora_inicio_intervencion"), "No hubo") },
+                { "Salida del Punto", horaDe(f.get("hora_salida"), "N/A") },
+                { "Limpieza / Registro Documental", fallido ? "No aplica"
+                        : (Conv.toInt(f.get("limpieza_realizada")) == 1 ? "Sí" : "No") + " / " + (Conv.toInt(f.get("registro_documental")) == 1 ? "Sí" : "No") },
+                { "Soporte Remoto Prosegur", soporte } };
+        StringBuilder s = new StringBuilder("<section class=\"sv-bloque no-break\"><div class=\"sv-bloque-cab\"><h3>Registro en Sitio</h3>");
+        if (fallido) s.append("<span class=\"mx-chip ambar\">Servicio fallido</span>");
+        s.append("</div><div class=\"sv-equipos\">");
+        for (String[] c : celdas) {
+            s.append("<div class=\"sv-equipo\"><span class=\"mx-etiqueta\">").append(c[0]).append("</span><span class=\"sv-equipo-valor\">")
+                    .append(Conv.h(c[1])).append("</span></div>");
+        }
+        s.append("</div>");
+        if (fallido && !Conv.empty(f.get("fallido_validado_con"))) {
+            s.append("<div class=\"sv-texto\"><span class=\"mx-etiqueta\">Fallido Validado Con</span><p>").append(h(f.get("fallido_validado_con"))).append("</p></div>");
+        }
+        Object datos = Req.jsonDecode(Conv.str(f.get("datos")));
+        String verif = datos instanceof Map<?, ?> m ? VerificacionMaquina.resumen(Conv.map(m.get("verif"))) : "";
+        if (!verif.isEmpty()) {
+            s.append("<div class=\"sv-texto\"><span class=\"mx-etiqueta\">Verificación de la Máquina</span><p>").append(Conv.h(verif)).append("</p></div>");
+        }
+        if (!Conv.empty(f.get("fallas_reportadas"))) {
+            s.append("<div class=\"sv-texto\"><span class=\"mx-etiqueta\">Fallas Verificadas o Reportadas por el Cliente</span><p>")
+                    .append(h(f.get("fallas_reportadas"))).append("</p></div>");
+        }
+        return s.append("</section>").toString();
+    }
+
     private String renderizar(Map<String, Object> d, List<Map<String, Object>> evidencias, List<Map<String, Object>> novedades,
-            List<Map<String, Object>> repuestos) {
+            List<Map<String, Object>> repuestos, Map<String, Object> flujo) {
         String fecha = F.dmy(d.get("fecha_visita"));
         String rem = h(d.get("numero_remision"));
         StringBuilder s = new StringBuilder(40_000);
@@ -276,6 +333,9 @@ public class ServicioPdfGenerator {
                     .append(o(d.get(c[1]), c[2])).append("</span></div>");
         }
         s.append("</div></section>");
+
+        // REGISTRO EN SITIO (flujo guiado: solo servicios diligenciados paso a paso)
+        if (flujo != null) s.append(registroEnSitio(flujo));
 
         // DIAGNÓSTICO
         s.append("<section class=\"sv-bloque\"><div class=\"sv-bloque-cab\"><h3>Diagnóstico y Mantenimiento</h3></div><div class=\"sv-estados no-break\">")
@@ -344,6 +404,7 @@ public class ServicioPdfGenerator {
             grupos.put("antes", "Antes del Servicio");
             grupos.put("remision", "Remisión");
             grupos.put("despues", "Después del Servicio");
+            grupos.put("soporte", "Soporte Remoto sin Respuesta");
             for (var g : grupos.entrySet()) {
                 List<Map<String, Object>> fotos = evidencias.stream().filter(e -> g.getKey().equals(e.get("tipo_evidencia"))).toList();
                 if (fotos.isEmpty()) continue;

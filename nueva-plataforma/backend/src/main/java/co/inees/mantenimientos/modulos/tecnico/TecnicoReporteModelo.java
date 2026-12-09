@@ -609,6 +609,34 @@ public class TecnicoReporteModelo {
         }
     }
 
+    // ================================================================ CICLO DE CONTINGENCIAS (V-11.12)
+
+    /**
+     * Restaura a Operativo las máquinas del punto cuando el técnico reporta el estado final OPERATIVA (Opción A de
+     * tecnicoReporteModelo::restaurarMaquinasOperativasReporte). Con FUERA DE SERVICIO (u otro estado) siguen con
+     * activo_operativo = 0 y vuelven solas al panel de "Máquinas Fuera de Servicio". Nunca interrumpe el guardado:
+     * si falla, solo queda en el log. Devuelve cuántas máquinas restauró.
+     */
+    public int restaurarMaquinasOperativasReporte(Object idPunto, Object idEstadoMaquina) {
+        int punto = Conv.toInt(idPunto), estado = Conv.toInt(idEstadoMaquina);
+        if (punto <= 0 || estado <= 0) return 0; // sin estado final no hay evidencia de reparación
+        try {
+            Map<String, Object> e = db.one("SELECT nombre_estado FROM estado_maquina WHERE id_estado = :id LIMIT 1", "id", estado);
+            String nombre = Conv.str(e == null ? null : e.get("nombre_estado")).trim().toUpperCase();
+            boolean operativa = !nombre.isEmpty() && nombre.contains("OPERATIV") && !nombre.contains("INOPERATIV");
+            if (!operativa) return 0;
+            return db.update("""
+                    UPDATE maquina
+                    SET activo_operativo = 1, fecha_actualizacion = NOW()
+                    WHERE id_punto = :id_punto
+                      AND estado = 1
+                      AND activo_operativo = 0""", "id_punto", punto);
+        } catch (Exception ex) {
+            log.error("Restauración de máquina no aplicada (punto {}): {}", punto, ex.getMessage());
+            return 0;
+        }
+    }
+
     /** ordenCrearModelo::marcarRemisionComoUsada */
     public void marcarRemisionComoUsada(Object numero, int idOrden, int idTecnico) {
         db.update("""

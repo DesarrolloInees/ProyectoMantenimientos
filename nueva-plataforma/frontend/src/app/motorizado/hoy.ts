@@ -35,6 +35,11 @@ interface Servicio {
   hora_entrada: string | null;
   hora_salida: string | null;
   tiempo_servicio: string | null;
+  /** Servicio guiado: en qué paso va (posición en su ruta), cuántos tiene y cuál sigue. */
+  flujo_paso?: number;
+  flujo_total?: number;
+  flujo_titulo?: string;
+  flujo_fallido?: number;
 }
 
 type Franja = 'hecho' | 'actual' | 'pendiente';
@@ -135,7 +140,10 @@ const MENSAJES_GPS: Record<number, string> = {
             </div>
           </div>
           @if (s.hora_entrada) {
-            <p class="m-curso"><span class="m-punto-vivo"></span>Llegaste a las {{ hhmm(s.hora_entrada) }}</p>
+            <p class="m-curso"><span class="m-punto-vivo"></span>Llegaste a las {{ hhmm(s.hora_entrada) }}{{ avance(s) }}</p>
+            @if (s.flujo_titulo) {
+              <p class="m-sub m-curso-sigue">Sigue: {{ s.flujo_titulo }}</p>
+            }
           }
           <dl class="m-datos">
             <div><dt>Dirección</dt><dd>{{ s.direccion_punto || 'Sin dirección registrada' }}</dd></div>
@@ -150,6 +158,10 @@ const MENSAJES_GPS: Record<number, string> = {
               <button type="button" class="m-boton m-boton-pri" (click)="continuar(s)">
                 Continuar servicio<app-icono nombre="arrow-right" />
               </button>
+            } @else if (!turnoCargado()) {
+              <span class="m-hueso m-hueso-boton"></span>
+            } @else if (!turno.turnoDelDia()) {
+              <p class="m-nota m-nota-bloqueo"><app-icono nombre="clock" />Primero marca tu entrada del día (arriba): sin ella no se puede iniciar el servicio.</p>
             } @else {
               <app-deslizar
                 texto="Desliza para iniciar servicio"
@@ -204,7 +216,7 @@ const MENSAJES_GPS: Record<number, string> = {
                       <span class="m-fila-nombre">{{ s.nombre_punto }}</span>
                       <span class="m-fila-sub">
                         @if (s.hora_entrada) {
-                          <b class="m-fila-estado">En curso</b>
+                          <b class="m-fila-estado">En curso{{ avance(s) }}</b>
                         } @else if (s === siguiente()) {
                           <b class="m-fila-estado">Siguiente</b>
                         }
@@ -263,7 +275,7 @@ const MENSAJES_GPS: Record<number, string> = {
             @if (s.estado == 1) {
               <p class="m-curso m-curso-hecho"><app-icono nombre="check" [trazo]="2.5" />Terminado{{ s.hora_salida ? ' a las ' + hhmm(s.hora_salida) : '' }}</p>
             } @else if (s.hora_entrada) {
-              <p class="m-curso"><span class="m-punto-vivo"></span>Llegaste a las {{ hhmm(s.hora_entrada) }}</p>
+              <p class="m-curso"><span class="m-punto-vivo"></span>Llegaste a las {{ hhmm(s.hora_entrada) }}{{ avance(s) }}</p>
             }
             <dl class="m-datos">
               <div><dt>Dirección</dt><dd>{{ s.direccion_punto || 'Sin dirección registrada' }}</dd></div>
@@ -282,6 +294,9 @@ const MENSAJES_GPS: Record<number, string> = {
                 <a class="m-boton m-boton-sec" [href]="mapa(s)" target="_blank" rel="noopener"><app-icono nombre="navigation" />Cómo llegar</a>
                 @if (s.hora_entrada) {
                   <button type="button" class="m-boton m-boton-pri" (click)="continuar(s)">Continuar servicio<app-icono nombre="arrow-right" /></button>
+                } @else if (!turno.turnoDelDia()) {
+                  <p class="m-nota m-nota-bloqueo"><app-icono nombre="clock" />Primero marca tu entrada del día: sin ella no se puede iniciar el servicio.</p>
+                  <button type="button" class="m-boton m-boton-pri" (click)="irAMarcarEntrada()">Marcar mi entrada<app-icono nombre="arrow-right" /></button>
                 } @else {
                   <app-deslizar
                     texto="Desliza para iniciar servicio"
@@ -451,6 +466,12 @@ export class HoyMotorizado implements OnInit, AfterViewInit, OnDestroy {
     this.iniciando.set(null);
   }
 
+  /** Desde la hoja de un punto: cierra la hoja y lleva al panel de «Marca tu entrada». */
+  irAMarcarEntrada() {
+    this.cerrarHoja();
+    setTimeout(() => document.getElementById('m-jornada-titulo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+  }
+
   continuar(s: Servicio) {
     document.documentElement.style.overflow = '';
     this.router.navigate(['/tecnicoReporte'], { queryParams: { orden: s.id_ordenes_servicio } });
@@ -495,6 +516,11 @@ export class HoyMotorizado implements OnInit, AfterViewInit, OnDestroy {
   unir(previo: string | null, ...partes: (string | null | undefined)[]) {
     const texto = partes.filter((p) => !!p && String(p).trim()).join(' · ');
     return previo !== null && texto ? ' · ' + texto : texto;
+  }
+
+  /** « · paso 7 de 19» del servicio guiado, si ya lo empezó. */
+  avance(s: Servicio) {
+    return s.flujo_paso ? ` · paso ${s.flujo_paso} de ${s.flujo_total}` : '';
   }
 
   hhmm(h: string | null) {

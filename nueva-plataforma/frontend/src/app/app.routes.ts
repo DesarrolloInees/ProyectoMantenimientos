@@ -78,7 +78,7 @@ export const routes: Routes = [
       pag('servicioEditar', 'Editar Complementos de Orden', () => import('./paginas/orden/servicio-editar').then((m) => m.ServicioEditar)),
       pag('serviciosPdf', 'Generador de PDFs', () => import('./paginas/orden/servicios-pdf').then((m) => m.ServiciosPdf)),
       pag('tecnicoProgramacion', 'Mi Programación Diaria', () => import('./paginas/tecnico/tecnico-programacion').then((m) => m.TecnicoProgramacion)),
-      pag('tecnicoReporte', 'Atender Servicio', () => import('./paginas/tecnico/tecnico-reporte').then((m) => m.TecnicoReporte)),
+      pag('tecnicoReporte', 'Servicio en curso', () => import('./paginas/tecnico/servicio-guiado').then((m) => m.ServicioGuiado)),
       pag('tecnicoReporteEditar', 'Editar Reporte de Servicio', () => import('./paginas/tecnico/tecnico-reporte').then((m) => m.TecnicoReporteEditar)),
       pag('programacionCrear', 'Programación de Rutas Diarias - Contingencias', () => import('./paginas/programacion/programacion-crear').then((m) => m.ProgramacionCrear)),
       pag('remisionesPendientes', 'Remisiones Salteadas', () => import('./paginas/reportes/reportes-simples').then((m) => m.RemisionesPendientes)),
