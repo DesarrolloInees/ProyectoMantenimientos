@@ -5,8 +5,8 @@ if (!defined('ENTRADA_PRINCIPAL')) die("Acceso denegado.");
 
 require_once __DIR__ . '/../../config/conexion.php';
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
+// El envío de correos se realiza de forma centralizada mediante
+// Microsoft Graph API (ver app/config/conexion.php → enviarCorreoGraph()).
 
 class solicitarCodigoControlador
 {
@@ -65,34 +65,15 @@ class solicitarCodigoControlador
 
     private function ejecutarEnvioEmail($email, $codigo)
     {
-        // Cargar autoload desde la raíz del proyecto
-        require_once __DIR__ . '/../../../vendor/autoload.php';
-
-        // Obtener configuración SMTP centralizada
-        $smtp = getConfiguracionSmtp();
-
-        $mail = new PHPMailer(true);
         try {
-            $mail->isSMTP();
-            $mail->Host       = $smtp['host'];
-            $mail->SMTPAuth   = true;
-            $mail->Username   = $smtp['user'];
-            $mail->Password   = $smtp['pass'];
-            $mail->SMTPSecure = ($smtp['secure'] === 'tls')
-                ? PHPMailer::ENCRYPTION_STARTTLS
-                : PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port       = $smtp['port'];
-            $mail->CharSet    = 'UTF-8';
+            $asunto = 'Tu código de recuperación I-Nexis';
+            $cuerpoHtml = "Hola,<br><br>Tu código para recuperar tu contraseña es: <b>$codigo</b><br>Expira en 15 min.";
+            $textoAlternativo = "Hola, tu código para recuperar tu contraseña es: $codigo. Expira en 15 min.";
 
-            $mail->setFrom($smtp['from'], $smtp['from_name']);
-            $mail->addAddress($email);
-            $mail->isHTML(true);
-            $mail->Subject = 'Tu código de recuperación I-Nexis';
-            $mail->Body    = "Hola,<br><br>Tu código para recuperar tu contraseña es: <b>$codigo</b><br>Expira en 15 min.";
-
-            $mail->send();
-        } catch (Exception $e) {
-            error_log("Error PHPMailer enviar código: " . $mail->ErrorInfo);
+            // Envío centralizado vía Microsoft Graph API (OAuth2)
+            enviarCorreoGraph([$email], $asunto, $cuerpoHtml, $textoAlternativo);
+        } catch (\Throwable $e) {
+            error_log("Error enviando código de recuperación (Graph): " . $e->getMessage());
         }
     }
 }

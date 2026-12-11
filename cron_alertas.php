@@ -6,7 +6,7 @@ $_SERVER['REQUEST_METHOD'] = 'POST';
 
 // Cargar variables de entorno (.env) — necesario porque este cron
 // no pasa por index.php, donde normalmente se carga Dotenv.
-// Así getConfiguracionSmtp() puede leer SMTP_PASS.
+// Así enviarCorreoGraph() puede leer MS_TENANT_ID / MS_CLIENT_ID / MS_CLIENT_SECRET.
 if (file_exists(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
     if (class_exists(Dotenv\Dotenv::class) && file_exists(__DIR__ . '/.env')) {

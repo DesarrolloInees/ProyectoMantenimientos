@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../../vendor/autoload.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../models/inventario/solicitarInventarioModelo.php';
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
+// El envío de correos se realiza de forma centralizada mediante
+// Microsoft Graph API (ver app/config/conexion.php → enviarCorreoGraph()).
 
 class solicitarInventarioControlador
 {
@@ -193,21 +193,7 @@ class solicitarInventarioControlador
                 </div>
             </div>";
 
-            $smtp = getConfiguracionSmtp();
-
-            $mail = new PHPMailer(true);
-            $mail->isSMTP();
-            $mail->Host       = $smtp['host'];
-            $mail->SMTPAuth   = true;
-            $mail->Username   = $smtp['user'];
-            $mail->Password   = $smtp['pass'];
-            $mail->SMTPSecure = ($smtp['secure'] === 'tls')
-                ? PHPMailer::ENCRYPTION_STARTTLS
-                : PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port       = $smtp['port'];
-            $mail->CharSet    = 'UTF-8';
-
-            $mail->setFrom($smtp['from'], 'Sistema I-Nexis - Solicitud Inventario');
+            $asunto = 'Nueva Solicitud de Inventario #' . $idSolicitud . ' - ' . $solicitante;
 
             $destinatarios = [
                 'almacen@inees.co',
@@ -218,20 +204,14 @@ class solicitarInventarioControlador
                 'auxadministrativo@inees.co'
             ];
 
-            foreach ($destinatarios as $correo) {
-                $mail->addAddress(trim($correo));
-            }
-
-            $mail->isHTML(true);
-            $mail->Subject = 'Nueva Solicitud de Inventario #' . $idSolicitud . ' - ' . $solicitante;
-            $mail->Body    = $cuerpoHtml;
-
-            $mail->send();
+            // Envío centralizado vía Microsoft Graph API (OAuth2)
+            enviarCorreoGraph($destinatarios, $asunto, $cuerpoHtml, null, [
+                'from_name' => 'Sistema I-Nexis - Solicitud Inventario',
+            ]);
             return true;
-        } catch (Exception $e) {
-            // Registrar el error real de SMTP para depuración
-            error_log("Error enviando notificación de solicitud de inventario: " . $e->getMessage());
-            error_log("ErrorInfo SMTP: " . $mail->ErrorInfo);
+        } catch (\Throwable $e) {
+            // Registrar el error real para depuración
+            error_log("Error enviando notificación de solicitud de inventario (Graph): " . $e->getMessage());
 
             // Guardar en archivo visible (solo desarrollo)
             $dirTemp = __DIR__ . '/../../temp';
@@ -239,8 +219,8 @@ class solicitarInventarioControlador
                 @mkdir($dirTemp, 0777, true);
             }
             @file_put_contents(
-                $dirTemp . '/error_smtp_inventario.log',
-                "[" . date('Y-m-d H:i:s') . "] " . $e->getMessage() . " | ErrorInfo: " . $mail->ErrorInfo . "\n",
+                $dirTemp . '/error_mail_inventario.log',
+                "[" . date('Y-m-d H:i:s') . "] " . $e->getMessage() . "\n",
                 FILE_APPEND
             );
 

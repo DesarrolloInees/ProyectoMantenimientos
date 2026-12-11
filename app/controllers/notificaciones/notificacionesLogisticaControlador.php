@@ -4,11 +4,9 @@ if (!defined('ENTRADA_PRINCIPAL'))
 
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../models/notificaciones/notificacionesLogisticaModelo.php';
-// Asegúrate de que el path al autoload de PHPMailer sea el correcto según tu proyecto
+// El envío de correos se realiza de forma centralizada mediante
+// Microsoft Graph API (ver app/config/conexion.php → enviarCorreoGraph()).
 require_once __DIR__ . '/../../../vendor/autoload.php';
-
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
 
 date_default_timezone_set('America/Bogota');
 
@@ -31,7 +29,6 @@ class NotificacionesLogisticaControlador
         include "app/views/plantillaVista.php";
     }
 
-    // Helper para enviar el correo (Basado en tu código original)
     // Helper para enviar el correo
     private function enviarNotificacion($destinatarios, $asunto, $cuerpoMensaje)
     {
@@ -39,24 +36,9 @@ class NotificacionesLogisticaControlador
         $redirigirCorreos = false; // PONER EN FALSE PARA PRODUCCIÓN
         $miCorreoDePruebas = 'aquilesbedoya37@gmail.com';
 
-        $mail = new PHPMailer(true);
         try {
-            $smtp = getConfiguracionSmtp();
-            $mail->isSMTP();
-            $mail->Host = $smtp['host'];
-            $mail->SMTPAuth = true;
-            $mail->Username = $smtp['user'];
-            $mail->Password = $smtp['pass'];
-            $mail->SMTPSecure = ($smtp['secure'] === 'tls')
-                ? PHPMailer::ENCRYPTION_STARTTLS
-                : PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port = $smtp['port'];
-            $mail->CharSet = 'UTF-8';
-
-            $mail->setFrom($smtp['from'], 'Alertas I-Nexis Logística');
-
             if ($redirigirCorreos) {
-                $mail->addAddress($miCorreoDePruebas);
+                $destinatariosFinales = [$miCorreoDePruebas];
                 $paraLog = is_array($destinatarios) ? implode(', ', $destinatarios) : $destinatarios;
                 $asunto = "[PRUEBA - Para: {$paraLog}] " . $asunto;
             } else {
@@ -64,24 +46,18 @@ class NotificacionesLogisticaControlador
                 if (is_string($destinatarios)) {
                     $destinatarios = preg_split('/[;,]+/', $destinatarios);
                 }
-
-                // Agregamos cada destinatario individualmente
-                foreach ($destinatarios as $correo) {
-                    $correoLimpio = trim($correo);
-                    if (!empty($correoLimpio)) {
-                        $mail->addAddress($correoLimpio);
-                    }
-                }
+                $destinatariosFinales = $destinatarios;
             }
 
-            $mail->isHTML(true);
-            $mail->Subject = $asunto;
-            $mail->Body = $cuerpoMensaje . "<br><br><hr><small>Mensaje automático generado el " . date('Y-m-d H:i:s') . "</small>";
+            $cuerpoMensaje .= "<br><br><hr><small>Mensaje automático generado el " . date('Y-m-d H:i:s') . "</small>";
 
-            $mail->send();
+            // Envío centralizado vía Microsoft Graph API (OAuth2)
+            enviarCorreoGraph($destinatariosFinales, $asunto, $cuerpoMensaje, null, [
+                'from_name' => 'Alertas I-Nexis Logística',
+            ]);
             return true;
-        } catch (Exception $e) {
-            error_log("[Notificaciones Logística] Error enviando correo: " . $mail->ErrorInfo);
+        } catch (\Throwable $e) {
+            error_log("[Notificaciones Logística] Error enviando correo (Graph): " . $e->getMessage());
             return false;
         }
     }

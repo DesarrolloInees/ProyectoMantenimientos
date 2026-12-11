@@ -127,7 +127,7 @@
                         } else {
                             $('#tituloEstado').html('<i class="fas fa-exclamation-triangle mr-2 text-danger"></i>Error al enviar correo');
                             $('#tituloEstado').removeClass('text-success').addClass('text-danger');
-                            $('#subtituloEstado').text('Se detectaron datos, pero hubo un fallo al intentar enviar el correo (Revisa PHPMailer).');
+                            $('#subtituloEstado').text('Se detectaron datos, pero hubo un fallo al intentar enviar el correo (Revisa la configuración de correo).');
                         }
 
                         if(resp.html_generado) {
