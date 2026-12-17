@@ -10,6 +10,8 @@ class serviciosPdfControlador
 {
     const MAX_SERVICIOS_ZIP = 1000;
     const LOTE_PDF_DEFAULT = 3;
+    const LOTE_FOTOS_DEFAULT = 25;
+    const MAX_FOTOS_ZIP = 5000;
     const TTL_TRABAJO_SEGUNDOS = 7200;
 
     private $modelo;
@@ -268,6 +270,9 @@ class serviciosPdfControlador
             die('No se encontraron los archivos generados.');
         }
 
+        set_time_limit(0);
+        $sinCompresion = (($trabajo['tipo'] ?? 'pdf') === 'fotos');
+
         if (!class_exists('ZipArchive')) {
             die('La extensión ZIP de PHP no está habilitada en el servidor.');
         }
@@ -295,6 +300,10 @@ class serviciosPdfControlador
 
             if ($zip->addFile($rutaAbsoluta, $rutaRelativa)) {
                 $agregados++;
+
+                if ($sinCompresion && method_exists($zip, 'setCompressionName')) {
+                    @$zip->setCompressionName($rutaRelativa, ZipArchive::CM_STORE);
+                }
             }
         }
 
@@ -313,7 +322,8 @@ class serviciosPdfControlador
             die('No se generó ningún PDF. Revisa los filtros e intenta de nuevo.' . $detalle);
         }
 
-        $nombreZip = 'Servicios_' . date('Ymd_His') . '.zip';
+        $prefijoNombreZip = !empty($trabajo['nombre_zip']) ? (string) $trabajo['nombre_zip'] : ('Servicios_' . date('Ymd_His'));
+        $nombreZip = $prefijoNombreZip . '.zip';
 
         while (ob_get_level()) {
             ob_end_clean();
@@ -342,6 +352,265 @@ class serviciosPdfControlador
         }
 
         $this->responderJson(['status' => 'ok']);
+    }
+
+    // ======================================================
+    // DESCARGA ZIP DE FOTOS DE REMISIÓN (DELEGACIÓN/MES/DÍA)
+    // ======================================================
+
+    public function crearTrabajoZipFotos()
+    {
+        $this->iniciarJson();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->responderJson(['status' => 'error', 'msg' => 'Método no permitido.']);
+        }
+
+        [$idRol, $mesesRestriccion] = $this->obtenerRestriccion();
+        $filtros = $this->leerFiltros();
+        $ids = $this->leerIdsSeleccionados();
+        $modo = !empty($ids) ? 'ids' : 'filtros';
+        $advertencia = null;
+
+        if ($modo === 'ids') {
+            $servicios = $this->modelo->obtenerServiciosPorIds($ids, $idRol, $mesesRestriccion);
+
+            if (count($servicios) > self::MAX_SERVICIOS_ZIP) {
+                $servicios = array_slice($servicios, 0, self::MAX_SERVICIOS_ZIP);
+                $advertencia = 'Se limitó la descarga a ' . self::MAX_SERVICIOS_ZIP . ' servicios.';
+            }
+        } else {
+            $servicios = $this->modelo->listarServiciosParaPdf(
+                $idRol,
+                $mesesRestriccion,
+                $filtros,
+                self::MAX_SERVICIOS_ZIP + 1
+            );
+
+            if (count($servicios) > self::MAX_SERVICIOS_ZIP) {
+                $servicios = array_slice($servicios, 0, self::MAX_SERVICIOS_ZIP);
+                $advertencia = 'La selección supera el máximo permitido y se limitó a ' . self::MAX_SERVICIOS_ZIP . ' servicios.';
+            }
+        }
+
+        if (empty($servicios)) {
+            $this->responderJson(['status' => 'error', 'msg' => 'No se encontraron servicios con los filtros seleccionados.']);
+        }
+
+        $idsServicios = array_map(fn($s) => (int) $s['id_ordenes_servicio'], $servicios);
+        $fotos = $this->modelo->obtenerFotosRemisionPorServicios($idsServicios);
+
+        if (empty($fotos)) {
+            $this->responderJson(['status' => 'error', 'msg' => 'Los servicios encontrados no tienen fotos de remisión.']);
+        }
+
+        if (count($fotos) > self::MAX_FOTOS_ZIP) {
+            $fotos = array_slice($fotos, 0, self::MAX_FOTOS_ZIP);
+            $advertencia = 'Se limitó la descarga a ' . self::MAX_FOTOS_ZIP . ' fotos de remisión.';
+        }
+
+        $items = [];
+        foreach ($fotos as $foto) {
+            $items[] = [
+                'id_orden' => (int) $foto['id_ordenes_servicio'],
+                'numero_remision' => (string) ($foto['numero_remision'] ?? ''),
+                'fecha_visita' => (string) ($foto['fecha_visita'] ?? ''),
+                'nombre_delegacion' => (string) ($foto['nombre_delegacion'] ?? ''),
+                'ruta_archivo' => (string) ($foto['ruta_archivo'] ?? '')
+            ];
+        }
+
+        $token = bin2hex(random_bytes(16));
+        $base = $this->rutaBaseTrabajos();
+        $this->asegurarDirectorio($base);
+        $this->limpiarTrabajosViejos();
+        $this->asegurarDirectorio($this->rutaDirectorioTrabajo($token));
+
+        $trabajo = [
+            'token' => $token,
+            'usuario_id' => isset($_SESSION['usuario_id']) ? (int) $_SESSION['usuario_id'] : null,
+            'creado' => time(),
+            'modo' => $modo,
+            'tipo' => 'fotos',
+            'filtros' => $filtros,
+            'items' => $items,
+            'offset' => 0,
+            'total' => count($items),
+            'errores' => [],
+            'nombre_zip' => 'Fotos_Remisiones_' . date('Ymd_His'),
+            'completado' => false
+        ];
+
+        $this->guardarTrabajo($trabajo);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        echo json_encode([
+            'status' => 'ok',
+            'token' => $token,
+            'total' => $trabajo['total'],
+            'advertencia' => $advertencia
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    public function procesarLoteZipFotos()
+    {
+        $this->iniciarJson();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->responderJson(['status' => 'error', 'msg' => 'Método no permitido.']);
+        }
+
+        $token = $_POST['token'] ?? '';
+        $trabajo = $this->leerTrabajo($token);
+
+        if (!$trabajo) {
+            $this->responderJson(['status' => 'error', 'msg' => 'El trabajo de descarga no existe o expiró.']);
+        }
+
+        if (($trabajo['tipo'] ?? '') !== 'fotos' || empty($trabajo['items'])) {
+            $this->responderJson(['status' => 'error', 'msg' => 'El trabajo de descarga no corresponde a fotos de remisión.']);
+        }
+
+        if (!empty($trabajo['completado'])) {
+            $this->responderJson([
+                'status' => 'ok',
+                'procesados' => (int) $trabajo['total'],
+                'total' => (int) $trabajo['total'],
+                'completado' => true
+            ]);
+        }
+
+        $lote = (int) ($_POST['lote'] ?? self::LOTE_FOTOS_DEFAULT);
+        $lote = max(1, min(50, $lote));
+        $offset = (int) $trabajo['offset'];
+        $total = (int) $trabajo['total'];
+
+        if ($offset >= $total) {
+            $trabajo['completado'] = true;
+            $this->guardarTrabajo($trabajo);
+            $this->responderJson(['status' => 'ok', 'procesados' => $total, 'total' => $total, 'completado' => true]);
+        }
+
+        $itemsLote = array_slice($trabajo['items'], $offset, $lote);
+        $directorio = $this->rutaDirectorioTrabajo($token);
+        $this->asegurarDirectorio($directorio);
+
+        set_time_limit(0);
+        @ini_set('memory_limit', '512M');
+
+        $copiadas = 0;
+        $errores = [];
+        $actual = null;
+
+        foreach ($itemsLote as $item) {
+            $referencia = ($item['numero_remision'] !== '')
+                ? 'Remisión ' . $item['numero_remision']
+                : 'Orden ' . $item['id_orden'];
+
+            $rutaOrigen = $this->resolverRutaFisicaFoto($item['ruta_archivo']);
+
+            if ($rutaOrigen === null) {
+                $errores[] = $referencia . ': el archivo no existe en el servidor (' . $item['ruta_archivo'] . ').';
+                continue;
+            }
+
+            $extension = strtolower(pathinfo($rutaOrigen, PATHINFO_EXTENSION));
+            if ($extension === '') {
+                $extension = 'jpg';
+            }
+
+            $nombreBase = $this->pdfGenerator->construirBaseFotoRemision($item['numero_remision'], (int) $item['id_orden']);
+            $carpeta = $this->pdfGenerator->construirRutaRelativaFoto($item);
+
+            $rutaRelativa = $this->resolverNombreUnicoFoto(
+                $directorio,
+                $carpeta . '/' . $nombreBase . '.' . $extension
+            );
+
+            $rutaAbsoluta = $directorio . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rutaRelativa);
+            $this->asegurarDirectorio(dirname($rutaAbsoluta));
+
+            if (!@copy($rutaOrigen, $rutaAbsoluta)) {
+                $errores[] = $referencia . ': no se pudo copiar el archivo (' . $item['ruta_archivo'] . ').';
+                continue;
+            }
+
+            $copiadas++;
+            $actual = basename($rutaRelativa);
+        }
+
+        $trabajo = $this->leerTrabajo($token);
+
+        if (!$trabajo) {
+            $this->responderJson(['status' => 'error', 'msg' => 'El trabajo de descarga expiró mientras se copiaban las fotos.']);
+        }
+
+        $trabajo['offset'] = $offset + count($itemsLote);
+
+        if (!empty($errores)) {
+            $trabajo['errores'] = array_merge($trabajo['errores'], $errores);
+        }
+
+        $trabajo['completado'] = $trabajo['offset'] >= (int) $trabajo['total'];
+        $this->guardarTrabajo($trabajo);
+
+        echo json_encode([
+            'status' => 'ok',
+            'procesados' => (int) $trabajo['offset'],
+            'total' => (int) $trabajo['total'],
+            'generados' => $copiadas,
+            'errores' => count($errores),
+            'actual' => $actual,
+            'completado' => (bool) $trabajo['completado']
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    private function resolverRutaFisicaFoto($rutaRelativa)
+    {
+        $rutaRelativa = ltrim(str_replace('\\', '/', trim((string) $rutaRelativa)), '/');
+
+        if ($rutaRelativa === '') {
+            return null;
+        }
+
+        if (stripos($rutaRelativa, 'app/') === 0) {
+            $candidata = dirname(__DIR__, 3) . '/' . $rutaRelativa;
+        } else {
+            $candidata = dirname(__DIR__, 2) . '/' . $rutaRelativa;
+        }
+
+        $real = realpath($candidata);
+
+        return ($real !== false && is_file($real)) ? $real : null;
+    }
+
+    private function resolverNombreUnicoFoto($directorio, $rutaRelativa, $limite = 50)
+    {
+        $rutaAbsoluta = $directorio . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rutaRelativa);
+
+        if (!file_exists($rutaAbsoluta)) {
+            return $rutaRelativa;
+        }
+
+        $info = pathinfo($rutaRelativa);
+        $prefijo = (isset($info['dirname']) && $info['dirname'] !== '.') ? $info['dirname'] . '/' : '';
+        $extension = isset($info['extension']) && $info['extension'] !== '' ? '.' . $info['extension'] : '';
+
+        for ($i = 2; $i <= $limite; $i++) {
+            $candidata = $prefijo . $info['filename'] . '_' . $i . $extension;
+            $absolutaCandidata = $directorio . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $candidata);
+
+            if (!file_exists($absolutaCandidata)) {
+                return $candidata;
+            }
+        }
+
+        return $prefijo . $info['filename'] . '_' . uniqid() . $extension;
     }
 
     private function iniciarJson()

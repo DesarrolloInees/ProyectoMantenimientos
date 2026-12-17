@@ -371,4 +371,45 @@ class serviciosPdfModelo
             return [];
         }
     }
+
+    // ==========================================
+    // FOTOS DE REMISIÓN PARA DESCARGA EN ZIP
+    // ==========================================
+    public function obtenerFotosRemisionPorServicios($ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $ids), fn($id) => $id > 0)));
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $sql = "SELECT
+                    o.id_ordenes_servicio,
+                    o.numero_remision,
+                    o.fecha_visita,
+                    COALESCE(d_directo.nombre_delegacion, d_maq.nombre_delegacion, 'SIN ASIGNAR') AS nombre_delegacion,
+                    e.id_evidencia,
+                    e.ruta_archivo,
+                    e.fecha_subida
+                FROM evidencia_servicio e
+                INNER JOIN ordenes_servicio o ON o.id_ordenes_servicio = e.id_orden_servicio
+                LEFT JOIN maquina m ON o.id_maquina = m.id_maquina
+                LEFT JOIN punto p_maq ON m.id_punto = p_maq.id_punto
+                LEFT JOIN delegacion d_maq ON p_maq.id_delegacion = d_maq.id_delegacion
+                LEFT JOIN punto p_directo ON o.id_punto = p_directo.id_punto
+                LEFT JOIN delegacion d_directo ON p_directo.id_delegacion = d_directo.id_delegacion
+                WHERE e.tipo_evidencia = 'remision'
+                    AND o.id_ordenes_servicio IN ($placeholders)
+                ORDER BY o.fecha_visita ASC, o.id_ordenes_servicio ASC, e.fecha_subida ASC, e.id_evidencia ASC";
+
+        try {
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute($ids);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log("Error SQL en obtenerFotosRemisionPorServicios: " . $e->getMessage());
+            return [];
+        }
+    }
 }

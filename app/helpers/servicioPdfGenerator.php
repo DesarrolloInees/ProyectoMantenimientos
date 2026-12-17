@@ -157,4 +157,45 @@ class ServicioPdfGenerator
 
         return $texto !== '' ? $texto : $fallback;
     }
+
+    public function construirBaseFotoRemision($numeroRemision, $idOrden)
+    {
+        $numero = trim((string) $numeroRemision);
+
+        if ($numero !== '' && preg_match('/^\d+$/', $numero)) {
+            return sprintf('REM-%05d', (int) $numero);
+        }
+
+        if ($numero !== '') {
+            return 'REM-' . $this->limpiarSegmento($numero, 'SIN_REMISION');
+        }
+
+        return 'REM-ORDEN-' . (int) $idOrden;
+    }
+
+    public function construirRutaRelativaFoto($datosFoto)
+    {
+        $meses = [
+            1 => 'ENERO', 2 => 'FEBRERO', 3 => 'MARZO', 4 => 'ABRIL',
+            5 => 'MAYO', 6 => 'JUNIO', 7 => 'JULIO', 8 => 'AGOSTO',
+            9 => 'SEPTIEMBRE', 10 => 'OCTUBRE', 11 => 'NOVIEMBRE', 12 => 'DICIEMBRE'
+        ];
+
+        $delegacion = strtoupper($this->limpiarSegmento(
+            $datosFoto['nombre_delegacion'] ?? ($datosFoto['delegacion'] ?? ''),
+            'SIN_DELEGACION'
+        ));
+
+        $carpetaMes = 'SIN_MES';
+        $carpetaDia = 'SIN_FECHA';
+
+        $fecha = $datosFoto['fecha_visita'] ?? '';
+        if ($fecha !== '' && ($marca = strtotime((string) $fecha)) !== false) {
+            $numeroMes = (int) date('n', $marca);
+            $carpetaMes = sprintf('%02d', $numeroMes) . '.' . ($meses[$numeroMes] ?? 'MES');
+            $carpetaDia = date('d-m-Y', $marca);
+        }
+
+        return implode('/', [$delegacion, $carpetaMes, $carpetaDia]);
+    }
 }

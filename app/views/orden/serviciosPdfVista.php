@@ -107,11 +107,19 @@ $opciones = $opciones ?? [
                     Limpiar selección
                 </button>
             </div>
-            <button type="button" id="btnDescargarZip"
-                class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow flex items-center justify-center gap-2">
-                <i class="fas fa-file-archive"></i>
-                <span id="textoBotonZip">Descargar ZIP con filtros</span>
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" id="btnDescargarZip"
+                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow flex items-center justify-center gap-2">
+                    <i class="fas fa-file-archive"></i>
+                    <span id="textoBotonZip">Descargar ZIP con filtros</span>
+                </button>
+
+                <button type="button" id="btnDescargarZipFotos"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow flex items-center justify-center gap-2">
+                    <i class="fas fa-camera-retro"></i>
+                    <span id="textoBotonZipFotos">Descargar ZIP de fotos</span>
+                </button>
+            </div>
         </div>
 
         <div id="mensajeFiltros" class="hidden mt-3 p-3 rounded text-sm font-bold text-center"></div>
@@ -139,11 +147,11 @@ $opciones = $opciones ?? [
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6">
         <div class="flex items-center gap-3 mb-4">
             <div class="h-10 w-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
-                <i class="fas fa-file-pdf"></i>
+                <i id="modalIcono" class="fas fa-file-pdf"></i>
             </div>
             <div>
-                <h3 class="text-lg font-bold text-gray-800">Generando ZIP de servicios</h3>
-                <p class="text-xs text-gray-500">No cierres esta ventana mientras se generan los PDFs.</p>
+                <h3 id="modalTitulo" class="text-lg font-bold text-gray-800">Generando ZIP de servicios</h3>
+                <p id="modalTexto" class="text-xs text-gray-500">No cierres esta ventana mientras se generan los PDFs.</p>
             </div>
         </div>
 
@@ -179,6 +187,33 @@ $opciones = $opciones ?? [
         let tokenTrabajo = null;
         let procesando = false;
         let cancelado = false;
+
+        const CONFIG_TRABAJO = {
+            pdf: {
+                accionCrear: 'crearTrabajoZip',
+                accionLote: 'procesarLoteZip',
+                lote: 3,
+                icono: 'fas fa-file-pdf',
+                titulo: 'Generando ZIP de servicios',
+                texto: 'No cierres esta ventana mientras se generan los PDFs.',
+                listo: 'ZIP de PDFs generado correctamente. Revisa las descargas de tu navegador.'
+            },
+            fotos: {
+                accionCrear: 'crearTrabajoZipFotos',
+                accionLote: 'procesarLoteZipFotos',
+                lote: 25,
+                icono: 'fas fa-camera-retro',
+                titulo: 'Generando ZIP de fotos de remisión',
+                texto: 'No cierres esta ventana mientras se copian las fotos al ZIP.',
+                listo: 'ZIP de fotos generado correctamente. Revisa las descargas de tu navegador.'
+            }
+        };
+
+        let tipoTrabajoActual = 'pdf';
+
+        function configTrabajo() {
+            return CONFIG_TRABAJO[tipoTrabajoActual] || CONFIG_TRABAJO.pdf;
+        }
 
         function esc(valor) {
             return $('<div>').text(valor === null || valor === undefined ? '' : String(valor)).html();
@@ -218,10 +253,12 @@ $opciones = $opciones ?? [
             if (cantidad > 0) {
                 $('#textoSeleccion').html('<strong>' + cantidad + '</strong> servicios seleccionados manualmente.');
                 $('#textoBotonZip').text('Descargar ZIP (' + cantidad + ' seleccionados)');
+                $('#textoBotonZipFotos').text('ZIP fotos (' + cantidad + ' seleccionados)');
                 $('#btnLimpiarSeleccion').removeClass('hidden');
             } else {
                 $('#textoSeleccion').text('Sin servicios seleccionados. Se descargará todo lo que coincida con los filtros.');
                 $('#textoBotonZip').text('Descargar ZIP con filtros');
+                $('#textoBotonZipFotos').text('Descargar ZIP de fotos');
                 $('#btnLimpiarSeleccion').addClass('hidden');
             }
         }
@@ -436,6 +473,11 @@ $opciones = $opciones ?? [
         }
 
         function abrirModal() {
+            const cfg = configTrabajo();
+
+            $('#modalIcono').attr('class', cfg.icono);
+            $('#modalTitulo').text(cfg.titulo);
+            $('#modalTexto').text(cfg.texto);
             $('#modalProgreso').removeClass('hidden');
             $('#btnCancelarZip').text('Cancelar').prop('disabled', false);
             $('#barraProgreso').removeClass('bg-red-600').addClass('bg-blue-600').css('width', '0%');
@@ -479,7 +521,7 @@ $opciones = $opciones ?? [
 
             setTimeout(function () {
                 finalizarTrabajo();
-                mostrarMensaje('ZIP generado correctamente. Revisa las descargas de tu navegador.', 'ok');
+                mostrarMensaje(configTrabajo().listo, 'ok');
             }, 4000);
         }
 
@@ -488,15 +530,17 @@ $opciones = $opciones ?? [
                 return;
             }
 
+            const cfg = configTrabajo();
+
             $.ajax({
                 url: endpoint,
                 method: 'POST',
                 dataType: 'json',
                 timeout: 0,
                 data: {
-                    accion: 'procesarLoteZip',
+                    accion: cfg.accionLote,
                     token: tokenTrabajo,
-                    lote: 3
+                    lote: cfg.lote
                 }
             }).done(function (resp) {
                 if (cancelado) {
@@ -504,14 +548,14 @@ $opciones = $opciones ?? [
                 }
 
                 if (!resp || resp.status !== 'ok') {
-                    fallarTrabajo(resp && resp.msg ? resp.msg : 'Error desconocido al generar los PDFs.');
+                    fallarTrabajo(resp && resp.msg ? resp.msg : 'Error desconocido durante la generación.');
                     return;
                 }
 
                 actualizarProgreso(
                     resp.procesados,
                     resp.total,
-                    resp.actual ? 'Generando: ' + resp.actual : 'Generando PDFs...'
+                    resp.actual ? 'Procesando: ' + resp.actual : 'Procesando...'
                 );
 
                 if (resp.completado) {
@@ -527,7 +571,7 @@ $opciones = $opciones ?? [
             });
         }
 
-        $('#btnDescargarZip').on('click', function () {
+        function iniciarTrabajoZip(tipo) {
             if (procesando) {
                 return;
             }
@@ -540,8 +584,11 @@ $opciones = $opciones ?? [
                 return;
             }
 
+            tipoTrabajoActual = (tipo === 'fotos') ? 'fotos' : 'pdf';
+
+            const cfg = configTrabajo();
             const datos = obtenerFiltros();
-            datos.accion = 'crearTrabajoZip';
+            datos.accion = cfg.accionCrear;
 
             if (seleccionados.size > 0) {
                 datos.ids = Array.from(seleccionados);
@@ -570,11 +617,19 @@ $opciones = $opciones ?? [
                     mostrarMensaje(resp.advertencia, 'warning');
                 }
 
-                actualizarProgreso(0, resp.total, 'Iniciando generación de PDFs...');
+                actualizarProgreso(0, resp.total, 'Iniciando procesamiento...');
                 procesarLotes();
             }).fail(function () {
                 fallarTrabajo('No se pudo iniciar el trabajo de descarga.');
             });
+        }
+
+        $('#btnDescargarZip').on('click', function () {
+            iniciarTrabajoZip('pdf');
+        });
+
+        $('#btnDescargarZipFotos').on('click', function () {
+            iniciarTrabajoZip('fotos');
         });
 
         $('#btnCancelarZip').on('click', function () {
